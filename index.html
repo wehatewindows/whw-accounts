@@ -455,6 +455,203 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .ann-row.arrive{animation:arriveRow .32s cubic-bezier(.2,.7,.2,1) both}
 .pbtn,.primary,.pill-btn,.edit-pill,.pill-out{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s,opacity .15s}
 .pbtn:active,.primary:active,.pill-btn:active,.edit-pill:active,.pill-out:active,.hrow.hbtn:active{transform:scale(.97)}
+/* ===== Round five: navigation, menus, editors, critical prompts ===== */
+.side .nav{position:relative}
+.side .nav .chat{position:relative;z-index:1;background:transparent}
+.side .nav .chat.on{background:transparent}
+.side .nav .chat:not(.on):hover{background:rgba(0,0,0,.04)}
+.side .nav .chat:active{transform:scale(.985)}
+.ind{position:absolute;left:0;top:0;border-radius:12px;background:var(--chip);z-index:0;pointer-events:none;opacity:0;transition:transform .42s cubic-bezier(.2,.8,.2,1),width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
+.dot-badge{margin-left:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#111;color:#fff;font:600 12px/20px var(--f);text-align:center;flex:none;animation:badgeIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes badgeIn{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.ghost{animation:pageOut .18s ease-in both;pointer-events:none}
+.round:active,.pbtn:active,.primary:active{transform:scale(.96)}
+.switch:active::after{width:24px}
+.switch::after{transition:transform .2s ease,width .15s ease}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pill-btn,.pbtn,.primary{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .12s,color .15s}
+
+/* Custom dropdowns and calendar */
+.dd{position:relative;min-width:0}
+.dd.block{display:block;width:100%}
+.dd-btn{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 14px;border:1px solid var(--fborder);border-radius:12px;background:var(--panel);color:var(--ink);font:500 15px/1.2 var(--f);cursor:pointer;text-align:left;transition:border-color .15s,box-shadow .15s,transform .12s}
+.dd-btn:hover{border-color:var(--mute)}
+.dd-btn:active{transform:scale(.99)}
+.dd.open .dd-btn{border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.dd-val{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dd-val.ph{color:var(--mute)}
+.dd-btn svg{width:16px;height:16px;fill:none;stroke:var(--mute);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .25s cubic-bezier(.2,.7,.2,1)}
+.dd:not(.dp).open .dd-btn svg{transform:rotate(180deg)}
+.dd-menu{position:absolute;z-index:45;top:calc(100% + 6px);left:0;min-width:100%;max-height:260px;overflow:auto;padding:6px;box-sizing:border-box;background:var(--card);border:1px solid var(--border);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.14);opacity:0;transform:translateY(-6px) scale(.985);transform-origin:top left;pointer-events:none;visibility:hidden;transition:opacity .16s ease,transform .18s cubic-bezier(.2,.8,.2,1),visibility 0s .18s}
+.dd.open>.dd-menu{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition-delay:0s}
+.dd-opt{display:flex;align-items:center;width:100%;min-height:38px;padding:0 12px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:500 15px/1.2 var(--f);text-align:left;cursor:pointer;transition:background-color .12s}
+.dd-opt:hover{background:var(--chip)}
+.dd-opt.on{background:var(--chip);font-weight:600}
+.cal-menu{width:296px;padding:12px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.cal-m{font:600 15px var(--f)}
+.cal-nav{width:30px;height:30px;border:0;border-radius:9px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink);transition:background-color .12s,transform .1s}
+.cal-nav:hover{background:var(--chip)}
+.cal-nav:active{transform:scale(.9)}
+.cal-nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cal-dow,.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-dow span{font:500 12px var(--f);color:var(--mute);padding:6px 0}
+.cd{height:34px;border:0;border-radius:9px;background:transparent;font:500 14px var(--f);color:var(--ink);cursor:pointer;transition:background-color .12s,transform .1s}
+.cd:hover{background:var(--chip)}
+.cd:active{transform:scale(.9)}
+.cd.today{box-shadow:inset 0 0 0 1px var(--mute)}
+.cd.on{background:var(--ink);color:var(--page)}
+.cd.blank{cursor:default}
+.cal-foot{display:flex;justify-content:space-between;margin-top:8px;padding:0 4px}
+.cal-foot button{border:0;background:none;font:500 14px var(--f);color:var(--ink);cursor:pointer;padding:6px 4px;border-radius:8px}
+.cal-foot button:hover{background:var(--chip)}
+
+/* Rich text editor and attachments */
+.rte-wrap{position:relative;border:1px solid var(--fborder);border-radius:14px;background:var(--panel);overflow:hidden}
+.rte-bar{display:flex;gap:4px;padding:6px;border-bottom:1px solid var(--border)}
+.rte-bar button{width:32px;height:30px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:600 14px var(--f);cursor:pointer;display:grid;place-items:center;transition:background-color .12s,transform .1s}
+.rte-bar button:hover{background:var(--chip)}
+.rte-bar button:active{transform:scale(.9)}
+.rte-bar button.on{background:var(--ink);color:var(--page)}
+.rte-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.rte{min-height:110px;padding:12px 14px;outline:none;font:15px/1.5 var(--f);color:var(--ink);overflow-wrap:anywhere}
+.rte:empty::before{content:attr(data-ph);color:var(--mute)}
+.rte ul,.doc-body ul{margin:4px 0 4px 20px;padding:0}
+.rte a,.doc-body a{color:inherit;text-decoration:underline}
+.linkbar{display:flex;gap:8px;align-items:center;padding:8px;border-top:1px solid var(--border);background:var(--chip)}
+.linkbar[hidden]{display:none}
+.linkbar .in{flex:1;min-width:0}
+.att-wrap{display:flex;flex-direction:column;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.att{display:inline-flex;align-items:center;gap:8px;max-width:100%;padding:6px 6px 6px 10px;border-radius:10px;background:var(--chip);font:500 13px var(--f);color:var(--ink);animation:rise .24s cubic-bezier(.2,.7,.2,1) both}
+.att svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.att-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.att-x{width:22px;height:22px;border:0;border-radius:50%;background:transparent;display:grid;place-items:center;cursor:pointer;transition:background-color .12s,transform .1s}
+.att-x:hover{background:var(--sel)}
+.att-x:active{transform:scale(.85)}
+.att-x svg{width:12px;height:12px;stroke-width:2.4}
+.att-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.att-add .in{flex:1;min-width:180px}
+.field-btn{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;padding:6px 10px;border:1px solid var(--fborder);border-radius:12px;background:var(--panel);color:var(--ink);font:500 15px var(--f);cursor:pointer;text-align:left;box-sizing:border-box;transition:border-color .15s,transform .12s}
+.field-btn:hover{border-color:var(--mute)}
+.field-btn:active{transform:scale(.99)}
+.field-btn .ph{color:var(--mute);padding:0 4px}
+.chip-u{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--chip);font:500 13px var(--f);color:var(--ink);animation:rise .24s cubic-bezier(.2,.7,.2,1) both}
+.chip-u .av,.chip-u .av-sm{width:24px;height:24px;font-size:10px}
+
+/* Assignee picker */
+.modal-card.wide{width:560px;max-width:100%}
+.pick-search{margin-bottom:12px}
+.pick-list{max-height:380px;overflow:auto;margin:0 -6px;padding:0 6px}
+.pg{margin-bottom:14px}
+.pg-h{margin:0 0 4px;font:600 13px var(--f);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.pp-g{margin:6px 0 10px}
+.pp-h{display:block;padding:4px 2px;font:500 13px var(--f);color:var(--mute)}
+.pick-u{display:flex;align-items:center;gap:12px;width:100%;padding:8px 10px;border:1px solid transparent;border-radius:12px;background:transparent;color:var(--ink);text-align:left;cursor:pointer;transition:background-color .15s,border-color .15s,transform .12s;margin-bottom:2px}
+.pick-u:hover{background:var(--chip)}
+.pick-u:active{transform:scale(.99)}
+.pick-u.on{border-color:var(--ink)}
+.pick-u .tick{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);display:grid;place-items:center;flex:none;transition:background-color .2s,border-color .2s}
+.pick-u .tick svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .3s ease}
+.pick-u.on .tick{background:var(--ink);border-color:var(--ink)}
+.pick-u.on .tick svg{stroke-dashoffset:0}
+.pick-u .grow{min-width:0}
+
+/* Critical prompts, styled like the enroll prompt */
+.crit-ico{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--chip);margin:0 0 18px}
+.crit-ico svg{width:24px;height:24px;fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.crit-ico.danger{background:#fbe9e7}
+.crit-ico.danger svg{stroke:var(--danger)}
+.crit-ico img{width:52px;height:52px;display:block}
+.modal-card.shake{animation:shake .42s cubic-bezier(.36,.07,.19,.97) both}
+@keyframes shake{10%,90%{transform:translateX(-2px)}20%,80%{transform:translateX(4px)}30%,50%,70%{transform:translateX(-6px)}40%,60%{transform:translateX(6px)}}
+.modal-card .field{margin:14px 0 0}
+.err-line{min-height:18px;margin:10px 0 0;font:500 14px var(--f);color:var(--danger)}
+.link-btn{border:0;background:none;padding:0;font:inherit;color:#2a5bd7;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
+.link-btn:hover{color:var(--ink)}
+.modal-actions.split{justify-content:space-between;align-items:center;flex-wrap:wrap}
+.modal-actions.split>div{display:flex;gap:10px;flex-wrap:wrap}
+.doc-body p{margin:0 0 12px;font:15px/1.6 var(--f);color:var(--ink)}
+.doc-body h4{margin:18px 0 6px;font:600 15px var(--f)}
+.doc-scroll{max-height:52vh;overflow:auto;padding-right:4px}
+
+/* Copyable values */
+.copyable{display:inline-flex;align-items:center;gap:10px;padding:9px 12px;border:0;border-radius:10px;background:var(--chip);font:600 16px var(--f);color:var(--ink);cursor:pointer;transition:background-color .15s,transform .1s,color .15s}
+.copyable:hover{background:var(--sel)}
+.copyable:active{transform:scale(.97)}
+.copyable svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.copyable.copied{color:#2fa35a}
+.copyable.copied svg{transform:scale(1.15)}
+
+/* People list: expandable rows */
+.acc-row{display:flex;align-items:stretch;gap:6px;margin-bottom:2px}
+.acc-row .acc{flex:1;min-width:0}
+.acc-chev{width:36px;border:0;border-radius:10px;background:transparent;color:var(--mute);display:grid;place-items:center;cursor:pointer;transition:background-color .15s,transform .1s}
+.acc-chev:hover{background:var(--chip)}
+.acc-chev:active{transform:scale(.9)}
+.acc-chev svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.acc-chev.open svg{transform:rotate(180deg)}
+.acc-more{margin:0 0 8px;padding:6px 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
+.arow{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--border)}
+.arow:last-child{border-bottom:0}
+.arow .grow{min-width:0}
+.arow .meta{display:block}
+.arow .name{display:block;font:500 15px/1.3 var(--f)}
+.arow .btn-col{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.arow .switch-wrap{flex:none}
+.pill-note{display:inline-block;margin-top:4px;padding:3px 9px;border-radius:999px;background:var(--chip);font:500 12px var(--f);color:var(--mute)}
+.hist-item{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.hist-item:last-child{border-bottom:0}
+.hist-item .dot{width:8px;height:8px;border-radius:50%;background:var(--mute);margin-top:7px;flex:none}
+.hist-item .grow{min-width:0}
+
+/* Notices and banners */
+.banner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 14px;border-radius:12px;background:var(--panel);border:1px solid var(--border);font:500 14px/1.4 var(--f);color:var(--ink);animation:rise .28s cubic-bezier(.2,.7,.2,1) both}
+.banner .grow{min-width:0;flex:1}
+.banner .meta{display:block;color:var(--mute);font-weight:400}
+.banner.warn{border-color:#f0c9c4;background:#fdf3f1}
+
+/* Tasks */
+.task-row{align-items:center;transition:background-color .15s}
+.task-open{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:transparent;padding:0;text-align:left;color:var(--ink);cursor:pointer;font:inherit}
+.task-open .grow{min-width:0;display:block}
+.task-open:hover .name{text-decoration:underline;text-underline-offset:3px}
+.task-check{width:22px;height:22px;border-radius:50%;border:1.5px solid var(--mute);background:transparent;display:grid;place-items:center;cursor:pointer;flex:none;padding:0;transition:background-color .2s,border-color .2s,transform .15s}
+.task-check:hover{border-color:var(--ink)}
+.task-check:active{transform:scale(.86)}
+.task-check svg{width:12px;height:12px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .32s ease .04s}
+.task-check.on{background:var(--ink);border-color:var(--ink);animation:pop .32s cubic-bezier(.2,.8,.2,1)}
+.task-check.on svg{stroke-dashoffset:0}
+@keyframes pop{0%{transform:scale(.8)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.task-row.done .name{color:var(--mute);text-decoration:line-through;text-decoration-thickness:1px}
+.minus-round{width:28px;height:28px;border-radius:50%;border:0;background:var(--chip);display:grid;place-items:center;cursor:pointer;flex:none;padding:0;transition:background-color .15s,transform .12s}
+.minus-round:hover{background:var(--sel)}
+.minus-round:active{transform:scale(.88)}
+.minus-round svg{width:14px;height:14px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
+.sub-item{padding:12px 0;border-bottom:1px solid var(--border)}
+.sub-item:last-child{border-bottom:0}
+.sub-item .name{font:600 15px var(--f);display:block}
+.sub-item .doc-body{margin-top:6px}
+
+/* Announcements */
+.live{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:#111;color:#fff;font:600 12px/1.2 var(--f);white-space:nowrap;animation:rise .24s ease both}
+.live::before{content:"";width:6px;height:6px;border-radius:50%;background:#4ade80;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.ended{display:inline-flex;align-items:center;padding:3px 10px;border-radius:999px;background:var(--chip);color:var(--mute);font:500 12px/1.2 var(--f);white-space:nowrap}
+.ann-row{align-items:center}
+.ann-row .grow{min-width:0}
+.ann-row .name p{margin:0}
+.ann-row .meta{display:block}
+.ann-actions{display:flex;align-items:center;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.ann-link-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ann-link-row .in{flex:1;min-width:140px}
+.dur-wrap{min-width:190px}
+.ann-opts-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin:14px 0}
+.ann-opts-row .ann-opt{display:flex;align-items:center;gap:12px;font:500 15px var(--f)}
+
+/* Stay fluid on small screens */
+@media (max-width:760px){.dd-menu{min-width:220px}}
+
 </style>
 </head>
 <body>
@@ -469,18 +666,46 @@ body.leaving{opacity:0;transition:opacity .35s ease}
   <button type="button" data-view="phone" aria-pressed="false">Phone</button>
 </div>
 <div class="stage"><div class="frame auth" id="app"></div></div>
-<input type="file" id="photo-file" accept="image/*" hidden>
 <div id="modal" class="modal" hidden></div>
 
 <script>
 const BADGE = 'data:image/png;base64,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';
 const WHWAI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ3MiIHgxPSIwIiB5MT0iMCIgeDI9IjIwMCIgeTI9IjIwMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzZlOWRmOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhhYThmYiIvPjwvbGluZWFyR3JhZGllbnQ+CjxtYXNrIGlkPSJnYXAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmZmZmZmYiLz4KPHJlY3QgeD0iMCIgeT0iOTQiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTIiIGZpbGw9IiMwMDAwMDAiLz4KPC9tYXNrPgo8L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dzKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9Ijg0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMTIiIG1hc2s9InVybCgjZ2FwKSIvPgo8cGF0aCBkPSJNMTAwIDUwIFExMDUgOTUgMTUwIDEwMCBRMTA1IDEwNSAxMDAgMTUwIFE5NSAxMDUgNTAgMTAwIFE5NSA5NSAxMDAgNTAgWiIgZmlsbD0iI2ZmZmZmZiIvPgo8L3N2Zz4K';
+/* ---------- constants and data ---------- */
+const DAY = 86400000;
+const TASK_CLEAR_MS = 3 * DAY;
+const RANKS = ['SHR', 'HR', 'MR', 'LR'];
+const COLORS = ['#3f6ce0', '#2fa35a', '#e2574c', '#d9822b', '#8e5cd9', '#0e9aa7', '#d6336c', '#4b5563'];
+const KEYS = [['view', 'View people list'], ['hire', 'Hire, convert and change positions'], ['assign', 'Assign tasks'], ['services', 'Manage services']];
+const NOTICE_TEXT = 'This temporary password is displayed only once and expires after 72 hours. The user must change their password upon first sign-in.';
+const DURATIONS = [{v:'0', l:'Until cleared'}, {v:'1', l:'1 hour'}, {v:'24', l:'24 hours'}, {v:'168', l:'7 days'}];
+const PRIS = [{v:'Normal', l:'Normal'}, {v:'High', l:'High'}];
+const ACCOUNT_CREATION = [{v:'open', l:'Open sign-up'}, {v:'invite', l:'Invite only'}, {v:'closed', l:'Closed'}];
+const DOCS = {
+  privacy: {title: 'Privacy Policy', paras: [
+    ['h', 'What we collect'],
+    ['p', 'Your username, name, profile initials and color, your position if you are staff, and your sign-in activity. If you enroll in We Hate Windows AI, we also store your WHWAI chats and settings for your account.'],
+    ['h', 'How we use it'],
+    ['p', 'We use this information to run your account, show you the screens your position allows, keep your data secure and send announcements.'],
+    ['h', 'Who can see it'],
+    ['p', 'Staff can see account details that their position allows. Administrators cannot read your WHWAI chats.'],
+    ['h', 'Your choices'],
+    ['p', 'You can download your data, clear your WHWAI chat history or unenroll at any time. Deleting your own account removes its data. Deleting someone else\u2019s account waits 24 hours before it takes effect, and it can be cancelled during that time.'],
+    ['p', 'This summary is provided for the prototype. The final legal wording must be reviewed before release.']
+  ]},
+  terms: {title: 'Terms of Use', paras: [
+    ['h', 'Using We Hate Windows'],
+    ['p', 'Your account is for your own use. Keep your password private and do not share your sign-in with anyone else.'],
+    ['h', 'Staff responsibilities'],
+    ['p', 'Staff may use the tools their position allows. Use those tools only for the work they are meant for, and keep account changes accurate.'],
+    ['h', 'Services'],
+    ['p', 'Services such as We Hate Windows AI can be turned on or off by an administrator. Enrolling a service stores its data on your account until you unenroll.'],
+    ['h', 'Changes'],
+    ['p', 'These terms may change. Announcements are shown to everyone when a change takes effect.'],
+    ['p', 'This summary is provided for the prototype. The final legal wording must be reviewed before release.']
+  ]}
+};
 
-const COLORS = ['#3f6ce0','#2fa35a','#e2574c','#d9822b','#8e5cd9','#0e9aa7','#d6336c','#4b5563'];
-const RANKS = ['SHR','HR','MR','LR'];
-const KEYS = [['view','View staff list'],['hire','Hire, convert and change positions'],['assign','Assign tasks'],['services','Manage services']];
-
-// Positions in ladder order. SHR powers are fixed and cannot be edited.
 const POSITIONS = [
   {name:'Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
   {name:'Vice Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
@@ -495,29 +720,32 @@ const POSITIONS = [
   {name:'Employee', rank:'LR', powers:{view:true,hire:false,assign:false,services:false}}
 ];
 
+const T0 = Date.parse('2026-12-29T10:00:00-10:00');
+const T1 = Date.parse('2026-12-20T10:00:00-10:00');
 // Placeholder accounts. Every placeholder password is "placeholder".
 let accounts = [
-  {u:'mayak', name:'Maya Kim', pos:null, color:'#2559c9', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'ivanp', name:'Ivan Petrov', pos:null, color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'ellism', name:'Ellis Marsh', pos:'CEO', color:'#3f6ce0', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'priyas', name:'Priya Shah', pos:'Administration Department', color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'tomb', name:'Tom Brandt', pos:'Administration Department', color:'#0e9aa7', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'leen', name:'Lee Nguyen', pos:'Chief Financial Officer', color:'#0e9aa7', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'kaid', name:'Kai Dunn', pos:'Website Manager', color:'#d9822b', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'ruthv', name:'Ruth Vance', pos:'Employee Assistant', color:'#d6336c', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'samt', name:'Sam Teo', pos:'Supervisor', color:'#2fa35a', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'jor', name:'Jo Reyes', pos:'Employee', color:'#4b5563', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'ashn', name:'Ash Nair', pos:null, color:'#e2574c', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
-  {u:'noorh', name:'Noor Haddad', pos:null, color:'#0e9aa7', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'}
+  {u:'mayak', name:'Maya Kim', pos:null, color:'#2559c9', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'ivanp', name:'Ivan Petrov', pos:null, color:'#8e5cd9', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'ellism', name:'Ellis Marsh', pos:'CEO', color:'#3f6ce0', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'priyas', name:'Priya Shah', pos:'Administration Department', color:'#8e5cd9', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'tomb', name:'Tom Brandt', pos:'Administration Department', color:'#0e9aa7', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'leen', name:'Lee Nguyen', pos:'Chief Financial Officer', color:'#0e9aa7', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'kaid', name:'Kai Dunn', pos:'Website Manager', color:'#d9822b', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'ruthv', name:'Ruth Vance', pos:'Employee Assistant', color:'#d6336c', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'samt', name:'Sam Teo', pos:'Supervisor', color:'#2fa35a', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'jor', name:'Jo Reyes', pos:'Employee', color:'#4b5563', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'ashn', name:'Ash Nair', pos:null, color:'#e2574c', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
+  {u:'noorh', name:'Noor Haddad', pos:null, color:'#0e9aa7', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null}
 ];
 
+// Tasks: to and subs are keyed by username. doneAt drives the 3-day automatic clear.
 let tasks = [
-  {id:1, title:'Approve the Q1 staff list', details:'', to:'ellism', from:'priyas', due:'2027-01-04', pri:'High', done:false},
-  {id:2, title:'Review the WHWai access list', details:'', to:'ellism', from:'tomb', due:'2027-01-09', pri:'Normal', done:false},
-  {id:3, title:'Sign the position powers draft', details:'', to:'ellism', from:'ellism', due:'2026-12-15', pri:'Normal', done:true},
-  {id:4, title:'Update the CFO contact sheet', details:'', to:'leen', from:'ellism', due:'2027-01-08', pri:'Normal', done:false},
-  {id:5, title:'Welcome ashn to the team', details:'', to:'ashn', from:'ellism', due:'2026-12-18', pri:'Normal', done:true},
-  {id:6, title:'Finish the onboarding checklist', details:'', to:'jor', from:'samt', due:'2027-01-06', pri:'Normal', done:false}
+  {id:1, title:'Approve the Q1 staff list', details:'', attachments:[], to:['ellism'], from:'priyas', due:'2027-01-04', pri:'High', done:false, doneAt:null, cleared:false, subs:{}},
+  {id:2, title:'Review the WHWai access list', details:'', attachments:[], to:['ellism'], from:'tomb', due:'2027-01-09', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}},
+  {id:3, title:'Sign the position powers draft', details:'', attachments:[], to:['ellism'], from:'ellism', due:'2026-12-15', pri:'Normal', done:true, doneAt:T0, cleared:false, subs:{}},
+  {id:4, title:'Update the CFO contact sheet', details:'', attachments:[], to:['leen'], from:'ellism', due:'2027-01-08', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}},
+  {id:5, title:'Welcome ashn to the team', details:'', attachments:[], to:['ashn'], from:'ellism', due:null, pri:'Normal', done:true, doneAt:Date.parse('2026-12-29T09:00:00-10:00'), cleared:false, subs:{}},
+  {id:6, title:'Finish the onboarding checklist', details:'', attachments:[], to:['jor'], from:'samt', due:'2027-01-06', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}}
 ];
 let nextTaskId = 7;
 
@@ -525,30 +753,36 @@ const S = {
   me: null,
   screen: 'signin',
   auth: '',
-  mgr: {sel:null, mode:null, q:'', type:'all', rank:'all'},
-  notice: null,
-  editTask: null,
   authVals: {},
   lastScreen: null,
+  lastAuthed: null,
+  mgr: {sel:null, mode:null, q:'', type:'all', rank:'all', view:'detail', hist:null, open:false},
+  expanded: null,
+  notice: null,
+  editTask: null,
   profileOpen: false,
   revealProfile: false,
   focusIni: false,
-  confirm: null,
+  modal: null,
+  docPrev: null,
   staffOpen: true,
   view: 'desktop',
-  // WHWai settings and announcement toggles. Placeholder values until the backend is connected.
+  from: null,
+  vals: {},            // current values of custom dropdowns and date pickers, keyed by name
+  draft: {title:'', to:[], files:[], role:'user'},
+  rte: {task:'', turnin:'', ann:''},
+  att: {task:[], turnin:[]},
+  enrollState: null,
+  indPos: null,
+  annNew: null,
+  whatsNew: 'Smoother replies and a faster chat history.',
   sw: {enabled: true, early: false, stim: false, offToday: true, dismiss: true},
-  ann: {
-    text: '',
-    linkOpen: false,
-    prev: [
-      {id: 1, text: 'Scheduled maintenance tonight', date: 'Dec 28, 2026'},
-      {id: 2, text: 'Stimulation mode update', date: 'Dec 22, 2026'}
-    ]
-  }
+  ann: {linkOpen: false, link: {text:'', url:''}, prev: [
+    {id: 1, html: 'Scheduled maintenance tonight. We Hate Windows will be unavailable for a short time.', at: T0, until: null, cleared: false, dismissable: true, link: null},
+    {id: 2, html: 'Stimulation mode update', at: T1, until: T1 + DAY, cleared: true, dismissable: true, link: null}
+  ]}
 };
 let nextAnnId = 3;
-const av = k => esc(S.authVals[k] ?? '');
 
 const I = {
   user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>',
@@ -560,12 +794,30 @@ const I = {
   apps:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
   bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
   clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
-  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>'
+  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  chevDown:'<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>',
+  chevL:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>',
+  chevR:'<svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
+  copy:'<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  minus:'<svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>',
+  x:'<svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  clip:'<svg viewBox="0 0 24 24"><path d="M21 11 12.5 19.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/></svg>',
+  file:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>',
+  link:'<svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>',
+  list:'<svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>',
+  warn:'<svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  trash:'<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>',
+  key:'<svg viewBox="0 0 24 24"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></svg>',
+  ban:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg>',
+  doc:'<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>'
 };
 
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byU = u => accounts.find(a => a.u === u) || null;
+const who = u => (byU(u) ? byU(u).name : u);
 const posOf = name => POSITIONS.find(p => p.name === name) || null;
 const isStaff = a => !!(a && a.pos);
 const rankOf = a => (a && a.pos) ? posOf(a.pos).rank : null;
@@ -573,28 +825,39 @@ const isSHR = a => rankOf(a) === 'SHR';
 const can = (a, k) => !!(a && a.pos && posOf(a.pos).powers[k]);
 const canHire = a => can(a, 'hire');
 const canAssign = a => can(a, 'assign');
-// Role rules. CEO and Vice CEO are the only ones who can set or remove SHR positions.
-// Everyone else can only handle lower ranks than their own. Nobody changes their own position.
 const isCEO = a => !!(a && (a.pos === 'CEO' || a.pos === 'Vice CEO'));
-const rankIdx = a => isStaff(a) ? RANKS.indexOf(rankOf(a)) : 99;   // regular users rank lowest
+const rankIdx = a => isStaff(a) ? RANKS.indexOf(rankOf(a)) : 99;
 const canSetPos = (me, p) => {
   if (!me || !p) return false;
   if (p.rank === 'SHR') return isCEO(me);
   return RANKS.indexOf(p.rank) > rankIdx(me);
 };
+// Who may change an account: CEO and Vice CEO manage everyone; others manage only lower ranks.
 const canManage = (me, target) => {
   if (!me || !target || me.u === target.u) return false;
   if (isSHR(target)) return isCEO(me);
   if (isCEO(me)) return true;
   return rankIdx(target) > rankIdx(me);
 };
+// Manage Permissions belongs to SHR. Only SHR can see regular (non-employee) users.
+const seesEveryone = me => isSHR(me);
 const autoInitials = name => String(name).split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 3);
 const initialsOf = a => a.initials || autoInitials(a.name);
-const avStyle = a => `--avbg:${a.color};` + (a.photo ? `background-image:url("${a.photo}");` : '');
-const avatar = (a, cls) => `<span class="${cls}" style="${avStyle(a)}">${a.photo ? '' : esc(initialsOf(a))}</span>`;
-const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const av = k => esc(S.authVals[k] ?? '');
+const avatar = (a, cls) => `<span class="${cls}" style="--avbg:${a.color}">${esc(initialsOf(a))}</span>`;
+const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
+const fmtStamp = ms => new Date(ms).toLocaleString('en-US', {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
+const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const usernameOk = u => /^[a-z]{3,20}$/.test(u);
 const tempPw = () => 'Brisk-Heron-' + (1000 + Math.floor(Math.random() * 9000));
+const log = (a, text) => { if (a) a.history.unshift({at: Date.now(), text}); };
+const remaining = ms => {
+  const m = Math.max(0, Math.round(ms / 60000));
+  if (m < 60) return `${m}m`;
+  const h = Math.floor(m / 60), r = m % 60;
+  if (h < 48) return `${h}h ${r}m`;
+  return `${Math.floor(h / 24)}d ${h % 24}h`;
+};
 
 function sortAcc(list){
   return list.slice().sort((x, y) => {
@@ -608,16 +871,1685 @@ function sortAcc(list){
   });
 }
 
+// Keeps only the formatting the announcement and task editors can produce.
+const ALLOWED = {B:'b', STRONG:'b', I:'i', EM:'i', U:'u', A:'a', UL:'ul', OL:'ol', LI:'li', BR:'br', P:'p', DIV:'div'};
+function sanitize(html){
+  const doc = new DOMParser().parseFromString(`<body>${html || ''}</body>`, 'text/html');
+  const walk = node => {
+    [...node.childNodes].forEach(ch => {
+      if (ch.nodeType === 3) return;
+      if (ch.nodeType !== 1) { ch.remove(); return; }
+      walk(ch);
+      const keep = ALLOWED[ch.tagName];
+      if (!keep) { ch.replaceWith(...ch.childNodes); return; }
+      const el = doc.createElement(keep);
+      if (keep === 'a') {
+        const h = ch.getAttribute('href') || '';
+        if (/^https?:\/\//i.test(h)) { el.setAttribute('href', h); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); }
+      }
+      el.append(...ch.childNodes);
+      ch.replaceWith(el);
+    });
+  };
+  walk(doc.body);
+  return doc.body.innerHTML;
+}
+const plain = html => { const d = document.createElement('div'); d.innerHTML = sanitize(html); return d.textContent.trim(); };
+
+/* ---------- custom dropdowns and calendar ---------- */
+function valOf(name, def){ return S.vals[name] !== undefined ? S.vals[name] : def; }
+function ddHtml(name, opts, def, cls = ''){
+  const v = valOf(name, def);
+  const cur = opts.find(o => o.v === v) || opts[0];
+  return `<div class="dd block ${cls}" data-dd="${name}">
+    <button type="button" class="dd-btn" data-dd-btn aria-haspopup="listbox" aria-expanded="false"><span class="dd-val">${esc(cur.l)}</span>${I.chevDown}</button>
+    <div class="dd-menu" role="listbox">${opts.map(o => `<button type="button" role="option" class="dd-opt ${o.v === cur.v ? 'on' : ''}" data-dd-opt="${esc(o.v)}" aria-selected="${o.v === cur.v}">${esc(o.l)}</button>`).join('')}</div>
+    <input type="hidden" name="${name}" value="${esc(cur.v)}">
+  </div>`;
+}
+function calHtml(month, sel){
+  const [y, m] = month.split('-').map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const label = first.toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
+  const today = todayIso();
+  let cells = '';
+  for (let i = 0; i < first.getUTCDay(); i++) cells += '<span class="cd blank" aria-hidden="true"></span>';
+  for (let d = 1; d <= days; d++) {
+    const iso = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    cells += `<button type="button" class="cd ${iso === sel ? 'on' : ''} ${iso === today ? 'today' : ''}" data-cal-day="${iso}" aria-label="${fmtDate(iso)}">${d}</button>`;
+  }
+  return `<div class="cal-head"><button type="button" class="cal-nav" data-cal-nav="-1" aria-label="Previous month">${I.chevL}</button><span class="cal-m">${label}</span><button type="button" class="cal-nav" data-cal-nav="1" aria-label="Next month">${I.chevR}</button></div>
+    <div class="cal-dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+    <div class="cal-grid">${cells}</div>
+    <div class="cal-foot"><button type="button" data-cal-clear>No date</button><button type="button" data-cal-today>Today</button></div>`;
+}
+// An optional date. An empty value means no due date.
+function dateHtml(name, def){
+  const v = valOf(name, def) || '';
+  const month = (v || todayIso()).slice(0, 7);
+  return `<div class="dd dp block" data-dp="${name}" data-month="${month}">
+    <button type="button" class="dd-btn" data-dd-btn aria-haspopup="dialog" aria-expanded="false"><span class="dd-val ${v ? '' : 'ph'}">${v ? fmtDate(v) : 'No due date'}</span>${I.cal}</button>
+    <div class="dd-menu cal-menu" role="dialog">${calHtml(month, v)}</div>
+    <input type="hidden" name="${name}" value="${esc(v)}">
+  </div>`;
+}
+function closeDd(except){
+  document.querySelectorAll('.dd.open').forEach(w => {
+    if (w === except) return;
+    w.classList.remove('open');
+    const b = w.querySelector('[data-dd-btn]'); if (b) b.setAttribute('aria-expanded', 'false');
+  });
+}
+function toggleDd(wrap){
+  const open = !wrap.classList.contains('open');
+  closeDd(wrap);
+  wrap.classList.toggle('open', open);
+  const b = wrap.querySelector('[data-dd-btn]'); if (b) b.setAttribute('aria-expanded', String(open));
+}
+function setDd(name, v){
+  S.vals[name] = v;
+}
+function pickDd(wrap, v){
+  const name = wrap.dataset.dd;
+  wrap.querySelector('input[type="hidden"]').value = v;
+  const opt = wrap.querySelector(`[data-dd-opt="${CSS.escape(v)}"]`);
+  wrap.querySelectorAll('.dd-opt').forEach(o => { const on = o === opt; o.classList.toggle('on', on); o.setAttribute('aria-selected', String(on)); });
+  if (opt) wrap.querySelector('.dd-val').textContent = opt.textContent;
+  setDd(name, v);
+  closeDd();
+  if (name === 'due') { S.draft.due = v; }
+}
+function pickDate(wrap, iso){
+  const name = wrap.dataset.dp;
+  wrap.querySelector('input[type="hidden"]').value = iso || '';
+  const lbl = wrap.querySelector('.dd-val');
+  lbl.textContent = iso ? fmtDate(iso) : 'No due date';
+  lbl.classList.toggle('ph', !iso);
+  setDd(name, iso || '');
+  wrap.dataset.month = (iso || todayIso()).slice(0, 7);
+  wrap.querySelector('.cal-menu').innerHTML = calHtml(wrap.dataset.month, iso || '');
+  closeDd();
+}
+
+/* ---------- rich text and attachments ---------- */
+function rteHtml(name, ph){
+  return `<div class="rte-wrap" data-rte="${name}">
+    <div class="rte-bar" role="toolbar" aria-label="Formatting">
+      <button type="button" data-fmt="bold" aria-label="Bold" aria-pressed="false"><b>B</b></button>
+      <button type="button" data-fmt="italic" aria-label="Italic" aria-pressed="false"><i>I</i></button>
+      <button type="button" data-fmt="underline" aria-label="Underline" aria-pressed="false"><u>U</u></button>
+      <button type="button" data-fmt="list" aria-label="Bulleted list">${I.list}</button>
+      <button type="button" data-fmt="link" aria-label="Insert link">${I.link}</button>
+    </div>
+    <div class="rte" contenteditable="true" role="textbox" aria-multiline="true" data-ph="${esc(ph || '')}" data-rte-body="${name}">${sanitize(S.rte[name] || '')}</div>
+    <div class="linkbar" data-linkbar="${name}" hidden>
+      <input class="in sm" type="url" placeholder="https://" aria-label="Link address" data-link-in>
+      <button type="button" class="pbtn" data-act="apply-link" data-rte="${name}">Add link</button>
+      <button type="button" class="pbtn" data-act="cancel-link" data-rte="${name}">Cancel</button>
+    </div>
+  </div>`;
+}
+function attHtml(name){
+  const list = S.att[name] || [];
+  return `<div class="att-wrap">
+    ${list.length ? `<div class="chips">${list.map((f, i) => `<span class="att">${f.kind === 'link' ? I.link : I.file}<span class="att-n" title="${esc(f.name)}">${esc(f.name)}</span><button type="button" class="att-x" data-act="att-remove" data-att="${name}" data-i="${i}" aria-label="Remove ${esc(f.name)}">${I.x}</button></span>`).join('')}</div>` : ''}
+    <div class="att-add">
+      <input class="in sm" type="url" placeholder="Paste a link (https://)" aria-label="Link to attach" data-link-att="${name}">
+      <button type="button" class="pbtn" data-act="att-link" data-att="${name}">Add link</button>
+      <button type="button" class="pbtn" data-act="att-file" data-att="${name}">Attach file</button>
+    </div>
+    <input type="file" hidden data-att-file="${name}" accept="image/*,.pdf,.doc,.docx,.txt,.md,.csv,.xlsx,.pptx">
+  </div>`;
+}
+function attListHtml(list){
+  if (!list || !list.length) return '';
+  return `<div class="chips">${list.map(f => f.kind === 'link'
+    ? `<a class="att" href="${esc(f.url)}" target="_blank" rel="noopener">${I.link}<span class="att-n">${esc(f.name)}</span></a>`
+    : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`).join('')}</div>`;
+}
+function downloadText(name, text, type = 'application/json'){
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------- modals ---------- */
+function closeModal(after){
+  const el = document.getElementById('modal');
+  if (!S.modal && !after) return;
+  S.modal = null;
+  el.classList.add('closing');
+  setTimeout(() => {
+    if (!S.modal) { el.hidden = true; el.innerHTML = ''; el.classList.remove('closing'); }
+    if (after) after();
+  }, 200);
+}
+function openModal(m){
+  S.modal = m;
+  renderModal();
+}
+function criticalHtml(m){
+  const icon = m.logo ? `<span class="crit-ico"><img src="${WHWAI}" alt=""></span>` : `<span class="crit-ico ${m.danger ? 'danger' : ''}">${m.icon || I.warn}</span>`;
+  return `${icon}
+    <h2 id="mtitle">${esc(m.title)}</h2>
+    <p>${esc(m.body)}</p>
+    ${m.fine ? `<p class="fine">${esc(m.fine)}</p>` : ''}
+    ${m.needPw ? `<div class="field"><label class="lab-s" for="crit-pw">Your password</label><input id="crit-pw" class="in" type="password" autocomplete="current-password" data-crit-pw></div>` : ''}
+    <p class="err-line" data-crit-err role="alert"></p>
+    <div class="enroll-foot"><span></span><div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="${m.danger ? 'pbtn danger-fill' : 'primary'}" data-act="crit-ok">${esc(m.ok)}</button></div></div>`;
+}
+function docHtml(key){
+  const d = DOCS[key];
+  const body = d.paras.map(([k, t]) => k === 'h' ? `<h4>${esc(t)}</h4>` : `<p>${esc(t)}</p>`).join('');
+  return `<h2 id="mtitle">${esc(d.title)}</h2>
+    <div class="doc-scroll doc-body">${body}</div>
+    <div class="modal-actions"><button type="button" class="primary" data-act="doc-back">Back</button></div>`;
+}
+function whatsNewHtml(){
+  return `<h2 id="mtitle">Edit what's new</h2>
+    <p>Shown to people when they open We Hate Windows AI.</p>
+    <textarea class="in ta" aria-label="What's new" data-whatsnew>${esc(S.whatsNew)}</textarea>
+    <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="save-whatsnew">Save</button></div>`;
+}
+function warnHtml(m){
+  const a = byU(m.u);
+  return `<h2 id="mtitle">Warn ${esc(a ? a.name : m.u)}</h2>
+    <p>The warning appears on their account the next time they open it.</p>
+    <textarea class="in ta" aria-label="Warning message" data-warn-text placeholder="Describe what they need to fix"></textarea>
+    <p class="err-line" data-warn-err role="alert"></p>
+    <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="send-warn" data-u="${esc(m.u)}">Send warning</button></div>`;
+}
+function editTaskHtml(id){
+  const t = tasks.find(x => x.id === id);
+  return `<h2 id="mtitle">Edit task</h2>
+    <form data-form="edit-task" data-id="${id}" novalidate>
+      <div class="field"><label class="lab-s" for="etitle">Title</label><input id="etitle" class="in" name="title" value="${esc(t ? t.title : '')}" required></div>
+      <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+    </form>`;
+}
+function turninHtml(id){
+  const t = tasks.find(x => x.id === id);
+  return `<h2 id="mtitle">Turn in</h2>
+    <p>${esc(t ? t.title : '')}</p>
+    <div class="field"><span class="lab-s">Your work</span>${rteHtml('turnin', 'Describe what you finished')}</div>
+    <div class="field"><span class="lab-s">Attachments</span>${attHtml('turnin')}</div>
+    <p class="err-line" data-turn-err role="alert"></p>
+    <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="submit-turnin" data-id="${id}">Turn in</button></div>`;
+}
+
+/* ---------- screens ---------- */
+const SIGN_IN_OK = true;
+
+function bannerHtml(a){
+  const out = [];
+  if (a.pendingDel) {
+    out.push(`<div class="banner warn"><span class="grow">Your account is scheduled for deletion on ${fmtStamp(a.pendingDel.due)}.<span class="meta">Requested by ${esc(who(a.pendingDel.by))}. Cancel it before then to keep your account.</span></span><button type="button" class="pbtn" data-act="cancel-del" data-u="${esc(a.u)}">Cancel deletion</button></div>`);
+  }
+  a.warnings.forEach((w, i) => {
+    out.push(`<div class="banner warn"><span class="grow">Warning from ${esc(who(w.by))}: ${esc(w.text)}<span class="meta">${fmtStamp(w.at)}</span></span><button type="button" class="pbtn" data-act="ack-warn" data-i="${i}">Dismiss</button></div>`);
+  });
+  return out.join('');
+}
+
+function sidebar(me){
+  const sc = S.screen;
+  const svc = can(me, 'services');
+  const openTasks = tasks.filter(t => t.to.includes(me.u) && !t.done && !t.cleared).length;
+  let nav = `<button class="chat ${sc === 'account' ? 'on' : ''}" data-go="account">${I.user}Account</button>
+    <button class="chat ${['privacy', 'whwai-data'].includes(sc) ? 'on' : ''}" data-go="privacy">${I.shield}Data &amp; privacy</button>`;
+  if (svc) {
+    nav += `<button class="chat ${['services', 'whwai'].includes(sc) ? 'on' : ''}" data-go="services">${I.apps}Services</button>
+    <button class="chat ${sc === 'announce' ? 'on' : ''}" data-go="announce">${I.bell}Announcements</button>`;
+  }
+  if (isStaff(me)) {
+    const inRanking = sc === 'ranking' || sc === 'powers';
+    nav += `<button class="chat parent" type="button" data-act="toggle-staff" aria-expanded="${S.staffOpen}">${I.staff}People</button>`;
+    nav += `<div class="grp-body ${S.staffOpen ? '' : 'closed'}"><div class="grp-inner">
+      <button class="chat sub ${inRanking ? 'on' : ''}" data-go="ranking">Ranking</button>
+      ${canHire(me) ? `<button class="chat sub ${sc === 'manage' ? 'on' : ''}" data-go="manage">Manage</button>` : ''}
+    </div></div>`;
+    nav += `<button class="chat ${sc === 'tasks' ? 'on' : ''}" data-go="tasks">${I.tasks}Tasks${openTasks ? `<span class="dot-badge" aria-label="${openTasks} assigned">${openTasks}</span>` : ''}</button>`;
+  }
+  return `<aside class="side">
+    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>
+    <nav class="nav">${nav}</nav>
+    <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
+  </aside>`;
+}
+
+function accountHtml(a){
+  const staff = isStaff(a);
+  return `${bannerHtml(a)}
+  <div class="card profile">
+    <button type="button" class="pc-av" id="pav" data-act="toggle-profile" aria-expanded="${S.profileOpen}" style="--avbg:${a.color}" aria-label="Edit profile">
+      <span id="ptxt">${esc(initialsOf(a))}</span>
+      <span class="pc-pencil" aria-hidden="true">${I.pencil}</span>
+    </button>
+    <div class="grow">
+      <div class="pname-row"><h2 class="pname">${esc(a.name)}</h2>${staff ? '<span class="pill ink">Employee</span>' : ''}</div>
+      <p class="puser">${esc(a.u)}</p>
+      ${staff ? `<p class="ppos">${esc(a.pos)} · ${rankOf(a)}</p>` : ''}
+    </div>
+    <button type="button" class="edit-pill" data-act="toggle-profile" aria-expanded="${S.profileOpen}">${I.pencil}Edit</button>
+  </div>
+  ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">
+    <div class="ed">
+      <div>
+        <h3 class="lab2">Initials</h3>
+        <input class="ini-in" type="text" maxlength="3" value="${esc(initialsOf(a))}" data-ini aria-label="Initials" autocapitalize="characters">
+      </div>
+      <div>
+        <h3 class="lab2">Profile color</h3>
+        <div class="swatches" role="group" aria-label="Profile color">
+          ${COLORS.map(c => `<button type="button" class="pc-sw" data-act="color" data-c="${c}" aria-label="${c}" aria-pressed="${c === a.color}" style="--c:${c}"></button>`).join('')}
+        </div>
+      </div>
+    </div>
+  </section>` : ''}`;
+}
+
+function privacyHtml(a){
+  const on = a.enrolled;
+  const db = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
+  return `${bannerHtml(a)}<h2 class="page-title">Data &amp; privacy</h2>
+    <section class="dcard">
+      <div class="dtxt"><h3>All account data</h3><p>Your profile, enrollments and all of your We Hate Windows data are included.</p></div>
+      <div class="dbtns"><button type="button" class="pbtn" data-act="download">Download</button><button type="button" class="pbtn danger-fill" data-act="delete-own">Delete account</button></div>
+    </section>
+    <h3 class="slabel">Services</h3>
+    <section class="dcard svc-card">
+      <img class="svc" src="${WHWAI}" alt="">
+      <div class="dtxt"><h3>We Hate Windows AI</h3>
+        <p>${on ? 'Your We Hate Windows AI chats and settings are stored on this account. Unenrolling deletes all We Hate Windows AI data.' : 'Enroll to save your We Hate Windows AI chats and settings to this account.'}</p>
+        <button type="button" class="pill-ico" data-go="whwai-data">${db}Manage We Hate Windows AI data</button>
+      </div>
+      <div class="dbtns">${on
+        ? '<button type="button" class="pbtn danger-fill" data-act="unenroll-own">Unenroll</button>'
+        : '<button type="button" class="primary" data-act="enroll">Enroll</button>'}</div>
+    </section>`;
+}
+
+function whwaiDataHtml(a){
+  const back = `<button type="button" class="back-pill" data-go="privacy">${I.back}Data &amp; privacy</button>`;
+  const head = `<div class="wh-head"><img src="${WHWAI}" alt=""><h2>We Hate Windows AI data</h2></div>`;
+  if (!a.enrolled) {
+    return `${back}${head}<p class="meta">You are not enrolled. Enroll from Data &amp; privacy to save your chats and settings to this account.</p>`;
+  }
+  return `${back}${head}
+    <h3 class="hsec">Your data</h3>
+    <div class="hlist">
+      <div class="hrow"><div class="grow"><span class="name">Download my WHWAI data</span><span class="meta">A file with your chats and settings</span></div><button type="button" class="pbtn" data-act="download-whwai">Download</button></div>
+      <div class="hrow"><div class="grow"><span class="name">Clear chat history</span><span class="meta">Deletes every chat. Your enrollment and settings stay.</span></div><button type="button" class="pbtn danger-fill" data-act="clear-chats">Clear chats</button></div>
+    </div>
+    <h3 class="hsec">Account</h3>
+    <div class="hlist">
+      <div class="hrow"><div class="grow"><span class="name">All other account data</span><span class="meta">Your profile, enrollments and account deletion are managed on We Hate Windows.</span></div><button type="button" class="pbtn" data-go="privacy">Open Data &amp; privacy</button></div>
+    </div>`;
+}
+
+function servicesHtml(){
+  return `<h2 class="page-title">Services</h2>
+    <div class="hlist">
+      <button type="button" class="hrow hbtn" data-go="whwai">
+        <img class="svc" src="${WHWAI}" alt="">
+        <span class="name grow">We Hate Windows AI</span>
+        <svg class="chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>`;
+}
+
+function countdownText(){
+  // Stimulation off for today resets at midnight Hawaii time, which is 10:00 UTC.
+  const now = Date.now();
+  const d = new Date();
+  let next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 10);
+  if (next <= now) next += DAY;
+  const ms = next - now;
+  return `Turns back on in ${Math.floor(ms / 3600000)}h ${Math.floor(ms % 3600000 / 60000)}m`;
+}
+
+function sw(key, label, extra = ''){
+  return `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${S.sw[key]}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
+}
+
+function whwaiHtml(){
+  const clock = S.sw.offToday ? `<span class="clock-ic">${I.clock}</span>` : '';
+  const cd = S.sw.offToday ? `<span class="meta">${countdownText()}</span>` : '';
+  return `<button type="button" class="back-pill" data-go="services">${I.back}Services</button>
+    <div class="wh-head"><img src="${WHWAI}" alt=""><h2>We Hate Windows AI</h2></div>
+    <h3 class="hsec">Access</h3>
+    <div class="hlist">
+      <div class="hrow"><span class="name grow">Enabled</span>${sw('enabled', 'Enabled')}</div>
+      <div class="hrow"><span class="name grow">Account creation</span>
+        <div style="width:200px">${ddHtml('acct', ACCOUNT_CREATION, 'open')}</div></div>
+      <div class="hrow"><span class="name grow">Early access</span>${sw('early', 'Early access')}</div>
+    </div>
+    <div class="hlist plain">
+      <div class="hrow"><div class="grow"><span class="name">What's new</span><span class="meta">${esc(S.whatsNew)}</span></div><button type="button" class="lnk-btn" data-act="whats-new">Edit</button></div>
+    </div>
+    <h3 class="hsec">Advanced</h3>
+    <div class="hlist">
+      <div class="hrow"><span class="name grow">Stimulation mode</span>${sw('stim', 'Stimulation mode')}</div>
+      <div class="hrow">
+        <div class="grow"><span class="name">Turn off the account requirement for today</span>${cd}</div>
+        ${sw('offToday', 'Turn off the account requirement for today', clock)}
+      </div>
+    </div>`;
+}
+
+function annStatus(p){
+  if (p.cleared) return '<span class="ended">Cleared</span>';
+  if (p.until && Date.now() >= p.until) return '<span class="ended">Ended</span>';
+  if (p.until) return `<span class="live">Live · ${remaining(p.until - Date.now())} left</span>`;
+  return '<span class="live">Live until cleared</span>';
+}
+function annItemHtml(p){
+  const live = !p.cleared && (!p.until || Date.now() < p.until);
+  return `<div class="hrow ann-row ${S.annNew === p.id ? 'arrive' : ''}">
+    <div class="grow"><div class="name">${sanitize(p.html)}</div><span class="meta">Posted ${fmtStamp(p.at)}${p.dismissable ? '' : ' · Not dismissable'}${p.link ? ` · Button: ${esc(p.link.text)}` : ''}</span></div>
+    <div class="ann-actions">${annStatus(p)}${live ? `<button type="button" class="pbtn" data-act="clear-ann" data-id="${p.id}">Clear</button>` : ''}<button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>
+  </div>`;
+}
+
+function announceHtml(){
+  return `<h2 class="page-title">Announcements</h2>
+    ${rteHtml('ann', '')}
+    <div class="ann-opts-row">
+      <div class="ann-opt"><span>Dismissable</span>${sw('dismiss', 'Dismissable')}</div>
+      <div class="ann-opt"><span>Stays up</span><div class="dur-wrap">${ddHtml('dur', DURATIONS, '0')}</div></div>
+    </div>
+    <div class="link-row ann-link-row">
+      <span class="ann-opt-label">Button</span>
+      <input class="in" aria-label="Button text" placeholder="Button text" data-ann-link-text value="${esc(S.ann.link.text)}">
+      <input class="in url" aria-label="Button link" placeholder="https://" data-ann-link-url value="${esc(S.ann.link.url)}">
+    </div>
+    <button type="button" class="pill-main" data-act="post-announce">Post announcement</button>
+    <h3 class="hsec" style="margin-top:28px">Previous</h3>
+    <div class="hlist">${S.ann.prev.length ? S.ann.prev.map(annItemHtml).join('') : '<p class="empty">No announcements yet.</p>'}</div>`;
+}
+
+/* ---------- people: list, permissions and account management ---------- */
+function listFor(me){
+  const q = S.mgr.q.trim().toLowerCase();
+  const t = seesEveryone(me) ? S.mgr.type : 'staff';
+  const r = S.mgr.rank;
+  return sortAcc(accounts.filter(a =>
+    (t === 'all' || (t === 'staff' ? isStaff(a) : !isStaff(a))) &&
+    (r === 'all' || rankOf(a) === r) &&
+    (!q || a.u.includes(q) || a.name.toLowerCase().includes(q))));
+}
+
+function noticeHtml(){
+  const n = S.notice;
+  return `<div class="notice" role="status">
+    <span class="meta">${n.kind === 'reset' ? 'Temporary password reset for' : 'Account created for'} <b>${esc(n.u)}</b>. Copy the password now.</span>
+    <div style="margin-top:8px"><button type="button" class="copyable" data-act="copy" data-v="${esc(n.pw)}" aria-label="Copy temporary password">${esc(n.pw)}${I.copy}</button></div>
+    <span class="meta" style="display:block;margin-top:10px">${esc(NOTICE_TEXT)}</span>
+    <div style="margin-top:10px"><button type="button" class="pbtn" data-act="notice-close">Done</button></div>
+  </div>`;
+}
+
+function manageHtml(me){
+  const seeAll = seesEveryone(me);
+  return `<div class="mgr ${S.view === 'phone' && S.mgr.open ? 'detail-only' : ''}">
+    <div class="card list-card">
+      <div class="ltop"><h2 class="ct">People<span class="count" id="acount"></span></h2>${canHire(me) ? '<button type="button" class="pbtn" data-act="add-start">Add</button>' : ''}</div>
+      ${S.notice ? noticeHtml() : ''}
+      <div class="filters">
+        <input class="in sm" type="search" data-q placeholder="Search name or username" value="${esc(S.mgr.q)}" aria-label="Search people">
+        ${seeAll ? `<div class="seg" role="group" aria-label="Account type">${[['all', 'All'], ['staff', 'Staff'], ['users', 'Users']].map(([v, l]) => `<button type="button" data-seg="${v}" aria-pressed="${S.mgr.type === v}">${l}</button>`).join('')}</div>` : ''}
+        <div class="rk" role="group" aria-label="Rank">
+          ${[['all', 'All'], ...RANKS.map(r => [r, r])].map(([v, l]) => `<button type="button" data-rank="${v}" aria-pressed="${S.mgr.rank === v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="alist" id="alist"></div>
+    </div>
+    <div class="card detail" id="mdetail"></div>
+  </div>`;
+}
+
+function actionRow(name, meta, btn, act, u, cls){
+  return `<div class="arow"><div class="grow"><span class="name">${esc(name)}</span><span class="meta">${esc(meta)}</span></div><div class="btn-col"><button type="button" class="${cls}" data-act="${act}" data-u="${esc(u)}">${esc(btn)}</button></div></div>`;
+}
+
+function expandHtml(a, me){
+  const rows = [];
+  rows.push(`<div class="arow"><div class="grow"><span class="name">Rank and position</span><span class="meta">${isStaff(a) ? `${esc(a.pos)} · ${rankOf(a)}` : 'Regular user, not staff'}</span></div></div>`);
+  if (!canManage(me, a)) {
+    rows.push(`<div class="arow"><div class="grow"><span class="meta">You can view this account but not change it.</span></div></div>`);
+    return `<div class="acc-more">${rows.join('')}</div>`;
+  }
+  if (isSHR(me)) {
+    rows.push(`<div class="arow"><div class="grow"><span class="name">Account enabled</span><span class="meta">Turn off to stop this person signing in</span></div><div class="switch-wrap"><button type="button" class="switch" role="switch" aria-checked="${!a.disabled}" aria-label="Account enabled" data-act="toggle-disabled" data-u="${esc(a.u)}"></button></div></div>`);
+    rows.push(actionRow('Reset password', 'Creates a temporary password, shown once', 'Reset', 'reset-pw', a.u, 'pbtn'));
+    rows.push(actionRow('Warn account', 'Shows a warning the next time they open their account', 'Warn', 'warn', a.u, 'pbtn'));
+    rows.push(actionRow('Account history', 'Sign-ins, changes and warnings', 'View', 'history', a.u, 'pbtn'));
+    rows.push(actionRow('Clear all sessions', `${a.sessions} active session${a.sessions === 1 ? '' : 's'}`, 'Clear', 'clear-sessions', a.u, 'pbtn'));
+  }
+  if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll', 'unenroll-other', a.u, 'pbtn danger-fill'));
+  if (a.pendingDel) {
+    rows.push(actionRow('Deletion scheduled', `Takes effect ${fmtStamp(a.pendingDel.due)}`, 'Cancel deletion', 'cancel-del', a.u, 'pbtn'));
+  } else {
+    rows.push(isSHR(me)
+      ? actionRow('Delete account', 'Permanently removes this account', 'Delete', 'delete-other', a.u, 'pbtn danger-fill')
+      : actionRow('Delete account', 'Takes effect after 24 hours. You or an SHR can cancel it.', 'Delete', 'delete-other', a.u, 'pbtn danger-fill'));
+  }
+  return `<div class="acc-more">${rows.join('')}</div>`;
+}
+
+function rowHtml(a, me){
+  const open = S.expanded === a.u;
+  return `<div class="acc-row">
+    <button type="button" class="acc ${S.mgr.sel === a.u ? 'on' : ''}" data-pick="${esc(a.u)}">
+      ${avatar(a, 'av')}
+      <span class="grow"><span class="name name-cut" style="display:block">${esc(a.name)}${a.disabled ? ' <span class="pill none">Disabled</span>' : ''}</span><span class="sub2">${esc(a.u)} · ${esc(a.pos || 'User')}</span></span>
+      <span class="pill ${rankOf(a) ? '' : 'none'}">${rankOf(a) || 'User'}</span>
+    </button>
+    <button type="button" class="acc-chev ${open ? 'open' : ''}" data-act="expand" data-u="${esc(a.u)}" aria-expanded="${open}" aria-label="Options for ${esc(a.name)}">${I.chevDown}</button>
+  </div>${open ? expandHtml(a, me) : ''}`;
+}
+
+function addFormHtml(me){
+  const role = S.draft.role || 'user';
+  return `<form data-form="add-user" novalidate style="display:flex;flex-direction:column;gap:22px;min-height:0">
+    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to people</button>' : ''}
+    <div class="dhead"><span class="av-lg" style="--avbg:#4b5563">+</span><div><h2 class="dname">Add account</h2><p class="dsub">Choose the kind of account to create. A temporary password is shown once.</p></div></div>
+    <div class="seg role-seg" role="group" aria-label="Account type">
+      <button type="button" data-act="role" data-r="user" aria-pressed="${role === 'user'}">Regular user</button>
+      <button type="button" data-act="role" data-r="staff" aria-pressed="${role === 'staff'}">Employee</button>
+    </div>
+    <div class="ladder" style="grid-template-columns:minmax(0,1fr)">
+      <div><span class="lab">Username</span><input class="in" name="username" placeholder="3 to 20 lowercase letters" autocapitalize="none" autocomplete="off"></div>
+      <div style="margin-top:14px"><span class="lab">Full name</span><input class="in" name="name" autocomplete="off"></div>
+    </div>
+    ${role === 'staff' ? `<div><span class="lab">Position</span><div class="ladder">${ladderHtml('Employee', me, false)}</div></div>` : ''}
+    <div class="dfoot"><span></span><div class="dact"><button type="button" class="pbtn" data-act="add-cancel">Cancel</button><button type="submit" class="primary">Create</button></div></div>
+  </form>`;
+}
+
+function historyHtml(){
+  const a = byU(S.mgr.hist);
+  if (!a) return '<p class="empty">This account is no longer available.</p>';
+  return `<div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2><p class="dsub">Account history · ${a.sessions} active session${a.sessions === 1 ? '' : 's'}</p></div></div>
+    <div><button type="button" class="pbtn" data-act="hist-back">Back to account</button></div>
+    <div>${a.history.length ? a.history.map(h => `<div class="hist-item"><span class="dot"></span><div class="grow"><span class="name" style="display:block">${esc(h.text)}</span><span class="meta">${fmtStamp(h.at)}</span></div></div>`).join('') : '<p class="empty">No history yet.</p>'}</div>`;
+}
+
+function renderMgr(me, listOnly){
+  const list = listFor(me);
+  if (!S.mgr.sel || !byU(S.mgr.sel)) { const first = list.find(x => x.u !== me.u) || list[0]; S.mgr.sel = first ? first.u : null; }
+  document.getElementById('acount').textContent = `${list.length} shown`;
+  const alist = document.getElementById('alist'), lt = alist.scrollTop;
+  alist.innerHTML = list.length ? list.map(a => rowHtml(a, me)).join('') : '<p class="empty">No one matches.</p>';
+  alist.scrollTop = lt;
+  if (listOnly) return;
+  const d = document.getElementById('mdetail');
+  if (S.mgr.mode === 'add') { d.innerHTML = addFormHtml(me); return; }
+  if (S.mgr.view === 'history') { d.innerHTML = historyHtml(); return; }
+  const a = S.mgr.sel ? byU(S.mgr.sel) : null;
+  if (!a) { d.innerHTML = '<p class="empty">Pick an account to change it.</p>'; return; }
+  const staff = isStaff(a);
+  const locked = !canManage(me, a);
+  d.innerHTML = `
+    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to people</button>' : ''}
+    <div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2>
+      <p class="dsub">${esc(a.u)} · ${staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'User'}${a.disabled ? ' · Disabled' : ''}</p></div></div>
+    <div>
+      <span class="lab">Position</span>
+      <div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
+    </div>
+    <div class="dfoot">
+      ${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>Remove from position</button>` : '<span></span>'}
+      <div class="dact">
+        ${staff ? '<button type="button" class="pbtn" data-act="mgr-cancel">Cancel</button>' : ''}
+        <button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>${staff ? 'Save' : 'Make employee'}</button>
+      </div>
+    </div>`;
+}
+
+/* Critical prompts: enroll-style card. Own data needs the password. Other accounts get a 24-hour delay. */
+function openCritical(m){
+  openModal(Object.assign({kind: 'critical'}, m));
+}
+function deleteOtherPrompt(me, a){
+  if (isSHR(me)) {
+    openCritical({
+      title: `Delete ${a.name}'s account?`,
+      body: 'This permanently removes the account and all of its data. This cannot be undone.',
+      fine: 'Enter your password to confirm.',
+      ok: 'Delete account', danger: true, needPw: true, icon: I.trash,
+      run: () => {
+        accounts = accounts.filter(x => x.u !== a.u);
+        toast(`${a.name}'s account was deleted`);
+        render({keep: false});
+      }
+    });
+  } else {
+    openCritical({
+      title: `Schedule deletion for ${a.name}?`,
+      body: 'The account is deleted in 24 hours unless it is cancelled. The account holder or any SHR can cancel it before then.',
+      fine: 'Enter your password to confirm.',
+      ok: 'Schedule deletion', danger: true, needPw: true, icon: I.trash,
+      run: () => {
+        a.pendingDel = {by: me.u, at: Date.now(), due: Date.now() + DAY};
+        log(a, `Deletion scheduled by ${me.name}`);
+        toast(`${a.name}'s account will be deleted in 24 hours`);
+        render({keep: true});
+      }
+    });
+  }
+}
+
+// Removes accounts whose 24-hour deletion delay has passed.
+function sweepDeletions(){
+  const now = Date.now();
+  const gone = accounts.filter(a => a.pendingDel && now >= a.pendingDel.due);
+  if (gone.length) accounts = accounts.filter(a => !gone.includes(a));
+}
+
+/* ---------- tasks ---------- */
+const visibleTask = t => !t.cleared && (!t.done || Date.now() - (t.doneAt || 0) < TASK_CLEAR_MS);
+const dueText = t => t.due ? `due ${fmtDate(t.due)}` : 'no due date';
+
+function taskRow(t, mode, me){
+  const meta = mode === 'to'
+    ? `From ${esc(who(t.from))} · ${dueText(t)}`
+    : `To ${t.to.map(u => esc(who(u))).join(', ')} · ${dueText(t)}`;
+  const subCount = Object.keys(t.subs || {}).length;
+  const turned = mode === 'to'
+    ? (t.subs && t.subs[me.u] ? '<span class="pill">Turned in</span>' : '')
+    : (subCount ? `<span class="pill">Turned in · ${subCount}</span>` : '');
+  const status = t.done ? '<span class="pill ok">Done</span>' : (t.pri === 'High' ? '<span class="pill ink">High</span>' : '');
+  return `<div class="row task-row ${t.done ? 'done' : ''}" data-task="${t.id}">
+    <button type="button" class="task-check ${t.done ? 'on' : ''}" data-act="${t.done ? 'reopen' : 'done'}" data-id="${t.id}" aria-label="${t.done ? 'Reopen task' : 'Mark task done'}">${I.check}</button>
+    <button type="button" class="task-open" data-act="open-task" data-id="${t.id}"><span class="grow"><span class="name">${esc(t.title)}</span><span class="meta">${meta}</span></span></button>
+    ${status}${turned}
+    ${t.done ? `<button type="button" class="minus-round" data-act="clear-task" data-id="${t.id}" aria-label="Clear from list">${I.minus}</button>` : ''}
+  </div>`;
+}
+
+function assignCardHtml(){
+  const d = S.draft;
+  const chosen = d.to.map(u => byU(u)).filter(Boolean);
+  return `<form class="card assign" data-form="assign" novalidate>
+    <h2 class="ct" style="margin-bottom:16px">Assign task</h2>
+    <div class="field"><span class="lab-s">Assign to</span>
+      <button type="button" class="field-btn" data-act="open-assignees">${chosen.length
+        ? `<span class="chips">${chosen.map(a => `<span class="chip-u">${avatar(a, 'av-sm')}${esc(a.name)}</span>`).join('')}</span>`
+        : '<span class="ph">Choose employees</span>'}</button></div>
+    <div class="field"><label class="lab-s" for="atitle">Title</label><input id="atitle" class="in" name="title" value="${esc(d.title)}" required></div>
+    <div class="field"><span class="lab-s">Details</span>${rteHtml('task', 'Add details, steps or links')}</div>
+    <div class="field"><span class="lab-s">Attachments</span>${attHtml('task')}</div>
+    <div class="field"><span class="lab-s">Due date (optional)</span>${dateHtml('due', '')}</div>
+    <div class="field"><span class="lab-s">Priority</span>${ddHtml('pri', PRIS, 'Normal')}</div>
+    <div class="actions"><button type="submit" class="primary">Assign</button></div>
+  </form>`;
+}
+
+function tasksHtml(me){
+  const toMe = tasks.filter(t => t.to.includes(me.u) && visibleTask(t));
+  const byMe = tasks.filter(t => t.from === me.u && visibleTask(t));
+  const assignable = canAssign(me);
+  const lists = `<div class="lists">
+    <div><h3 class="sec">To you</h3><div class="rows">${toMe.length ? toMe.map(t => taskRow(t, 'to', me)).join('') : '<p class="empty">Nothing here.</p>'}</div></div>
+    ${assignable ? `<div><h3 class="sec">By you</h3><div class="rows">${byMe.length ? byMe.map(t => taskRow(t, 'by', me)).join('') : '<p class="empty">Nothing here.</p>'}</div></div>` : ''}
+  </div>`;
+  if (!assignable) return `<div class="tasks solo">${lists}</div>`;
+  return `<div class="tasks">${assignCardHtml()}${lists}</div>`;
+}
+
+// Employees grouped by rank, then by position. Self is never listed.
+function pickListHtml(q){
+  const me = byU(S.me);
+  const term = (q || '').trim().toLowerCase();
+  const list = sortAcc(accounts.filter(a => isStaff(a) && a.u !== me.u &&
+    (!term || a.name.toLowerCase().includes(term) || a.u.includes(term) || a.pos.toLowerCase().includes(term))));
+  const chosen = S.draft.to;
+  const row = a => `<button type="button" class="pick-u ${chosen.includes(a.u) ? 'on' : ''}" data-pick-user="${esc(a.u)}" aria-pressed="${chosen.includes(a.u)}">
+      ${avatar(a, 'av')}
+      <span class="grow"><span class="name" style="display:block">${esc(a.name)}</span><span class="sub2">${esc(a.u)}</span></span>
+      <span class="tick">${I.check}</span></button>`;
+  const groups = RANKS.map(r => {
+    const inRank = list.filter(a => rankOf(a) === r);
+    if (!inRank.length) return '';
+    const positions = [...new Set(inRank.map(a => a.pos))];
+    return `<div class="pg"><h4 class="pg-h">${r}</h4>${positions.map(p => `<div class="pp-g"><span class="pp-h">${esc(p)}</span>${inRank.filter(a => a.pos === p).map(row).join('')}</div>`).join('')}</div>`;
+  }).join('');
+  return groups || '<p class="empty">No one matches.</p>';
+}
+
+function assigneesHtml(m){
+  return `<h2 id="mtitle">Choose employees</h2>
+    <div class="pick-search"><input class="in" type="search" placeholder="Search by name, username or position" aria-label="Search employees" data-pick-q value="${esc(m.q || '')}"></div>
+    <div class="pick-list" data-pick-list>${pickListHtml(m.q)}</div>
+    <div class="modal-actions split"><span class="meta" data-pick-count>${S.draft.to.length} selected</span><div><button type="button" class="pbtn" data-act="pick-clear">Clear</button><button type="button" class="primary" data-act="pick-done">Done</button></div></div>`;
+}
+
+function attListHtml(list){
+  if (!list || !list.length) return '';
+  return `<div class="chips">${list.map(f => f.kind === 'link'
+    ? `<a class="att" href="${esc(f.url)}" target="_blank" rel="noopener">${I.link}<span class="att-n">${esc(f.name)}</span></a>`
+    : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`).join('')}</div>`;
+}
+
+function taskDetailHtml(id){
+  const t = tasks.find(x => x.id === id);
+  const me = byU(S.me);
+  if (!t) return '<p class="empty">This task is no longer available.</p>';
+  const mine = t.to.includes(me.u);
+  const mineFrom = t.from === me.u;
+  const subs = Object.entries(t.subs || {});
+  const actions = [];
+  if (mine && !t.done) actions.push(`<button type="button" class="primary" data-act="turnin" data-id="${t.id}">Turn in</button>`);
+  if (mineFrom) {
+    actions.push(`<button type="button" class="pbtn" data-act="edit-task" data-id="${t.id}">Edit title</button>`);
+    actions.push(t.done
+      ? `<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`
+      : `<button type="button" class="primary" data-act="done" data-id="${t.id}">Mark done</button>`);
+  }
+  return `<h2 id="mtitle">${esc(t.title)}</h2>
+    <p class="meta">From ${esc(who(t.from))} · ${dueText(t)} · ${esc(t.pri)}${t.done ? ' · Done' : ''}</p>
+    <div class="doc-scroll doc-body">${t.details ? sanitize(t.details) : '<p class="meta">No details.</p>'}</div>
+    ${attListHtml(t.attachments)}
+    <h3 class="lab2">Assigned to</h3>
+    <div class="chips">${t.to.map(u => `<span class="chip-u">${byU(u) ? avatar(byU(u), 'av-sm') : ''}${esc(who(u))}</span>`).join('')}</div>
+    ${subs.length ? `<h3 class="lab2">Turned in</h3>${subs.map(([u, s]) => `<div class="sub-item"><span class="name">${esc(who(u))}</span><span class="meta">${fmtStamp(s.at)}</span><div class="doc-body">${sanitize(s.html)}</div>${attListHtml(s.files)}</div>`).join('')}` : ''}
+    <div class="modal-actions split"><button type="button" class="pbtn" data-act="modal-cancel">Close</button><div>${actions.join('')}</div></div>`;
+}
+
+/* ---------- screen router ---------- */
+function pageHtml(me){
+  switch (S.screen) {
+    case 'ranking': return rankingHtml(me);
+    case 'powers': return powersHtml();
+    case 'manage': return manageHtml(me);
+    case 'tasks': return tasksHtml(me);
+    case 'privacy': return `<div class="w-data">${privacyHtml(me)}</div>`;
+    case 'whwai-data': return `<div class="w-set">${whwaiDataHtml(me)}</div>`;
+    case 'services': return `<div class="w-svc">${servicesHtml()}</div>`;
+    case 'whwai': return `<div class="w-set">${whwaiHtml()}</div>`;
+    case 'announce': return `<div class="w-ann">${announceHtml()}</div>`;
+    default: return `<div class="w-acc">${accountHtml(me)}</div>`;
+  }
+}
+
+/* ---------- phone layout ---------- */
+const PHONE_TITLE = {account:'Account', privacy:'Data & privacy', 'whwai-data':'WHWAI data', ranking:'People', manage:'Manage', powers:'Manage permissions', tasks:'Tasks', services:'Services', whwai:'We Hate Windows AI', announce:'Announcements'};
+function phoneShell(me, inner){
+  const staffScreen = ['ranking', 'manage', 'powers'].includes(S.screen);
+  const adminScreen = ['services', 'whwai', 'announce'].includes(S.screen);
+  let subs = [];
+  if (staffScreen) subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
+  if (adminScreen) subs = [['services', 'Services'], ['announce', 'Announcements']];
+  const tabs = [['account', 'Account', I.user], ['privacy', 'Privacy', I.shield]]
+    .concat(isStaff(me) ? [['ranking', 'People', I.staff], ['tasks', 'Tasks', I.tasks]] : [])
+    .concat(can(me, 'services') ? [['services', 'Services', I.apps]] : []);
+  const current = s => s === 'ranking' ? staffScreen : s === 'services' ? adminScreen : (S.screen === s || (s === 'privacy' && S.screen === 'whwai-data'));
+  const subCur = s => s === 'services' && S.screen === 'whwai' ? true : (S.screen === s || (s === 'ranking' && S.screen === 'powers'));
+  return `<header class="pbar"><img class="pbadge" src="${BADGE}" alt=""><span class="pt">${PHONE_TITLE[S.screen] || ''}</span>${avatar(me, 'av')}</header>
+    <section class="page">${inner}</section>
+    ${subs.length ? `<nav class="psub" aria-label="${adminScreen ? 'Services' : 'People'}" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${subCur(s) ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
+    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${current(s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function phonePowers(){
+  return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to people</button><button type="button" class="primary" data-act="save-powers">Save</button></div>` +
+    POSITIONS.map((p, i) => `<div class="card pp">
+      <div class="pp-h"><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · permissions fixed' : ''}</span></div>
+      ${KEYS.map(([k, label]) => `<label class="pp-r"><span>${esc(label)}</span><input class="cb" type="checkbox" data-pow="${i}" data-k="${k}" aria-label="${esc(label)}, ${esc(p.name)}" ${p.powers[k] ? 'checked' : ''} ${p.locked ? 'disabled' : ''}></label>`).join('')}
+    </div>`).join('');
+}
+
+/* ---------- motion helpers ---------- */
+// A copy of the outgoing element fades out while the new screen renders at once.
+function ghostOut(el){
+  if (!el) return;
+  const r = el.getBoundingClientRect();
+  const g = el.cloneNode(true);
+  g.removeAttribute('id');
+  g.classList.add('ghost');
+  g.setAttribute('aria-hidden', 'true');
+  g.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:30;overflow:hidden`;
+  document.body.appendChild(g);
+  setTimeout(() => g.remove(), 200);
+}
+// The sidebar's active indicator slides from its old place to the selected tab.
+function placeInd(fromPrev){
+  const nav = document.querySelector('.side .nav');
+  if (!nav) return;
+  let ind = nav.querySelector('.ind');
+  if (!ind) { ind = document.createElement('span'); ind.className = 'ind'; nav.prepend(ind); }
+  const on = nav.querySelector('.chat.on');
+  if (!on) { ind.style.opacity = '0'; return; }
+  const n = nav.getBoundingClientRect(), r = on.getBoundingClientRect();
+  const target = {x: r.left - n.left, y: r.top - n.top, w: r.width, h: r.height};
+  const from = fromPrev || target;
+  ind.style.transition = 'none';
+  ind.style.opacity = '1';
+  ind.style.transform = `translate(${from.x}px,${from.y}px)`;
+  ind.style.width = from.w + 'px';
+  ind.style.height = from.h + 'px';
+  void ind.offsetWidth;
+  ind.style.transition = '';
+  ind.style.transform = `translate(${target.x}px,${target.y}px)`;
+  ind.style.width = target.w + 'px';
+  ind.style.height = target.h + 'px';
+  S.indPos = target;
+}
+
+/* ---------- render ---------- */
+// A re-render keeps scroll positions, typed values, picked options and focus.
+const KEYATTRS = ['id','name','type','aria-label','data-act','data-go','data-pick','data-seg','data-rank','data-as','data-pow','data-k','data-ini','data-q','data-form','data-id','data-u','data-c','data-v','data-r','data-dd','data-dp','data-att','data-rte','data-fmt','data-doc','data-pick-user','data-sw'];
+function keyOf(el){
+  const parts = [el.tagName];
+  KEYATTRS.forEach(n => { const v = el.getAttribute(n); if (v !== null) parts.push(n + '=' + v); });
+  if (el.type === 'radio') parts.push('value=' + el.value);
+  return parts.join('|');
+}
+function fieldList(root){
+  const seen = {};
+  return [...root.querySelectorAll('input,select,textarea,button')].map(el => {
+    const k = keyOf(el);
+    seen[k] = (seen[k] || 0) + 1;
+    return {el, id: k + '#' + seen[k]};
+  });
+}
+function syncOpt(r){ const o = r.closest('.opt'); if (o) o.classList.toggle('on', r.checked); }
+function snapshot(){
+  const app = document.getElementById('app');
+  const active = document.activeElement;
+  const list = fieldList(app);
+  const af = list.find(x => x.el === active);
+  let focus = null;
+  if (af) {
+    focus = {id: af.id, start: null, end: null};
+    try { focus.start = active.selectionStart; focus.end = active.selectionEnd; } catch (e) {}
+  }
+  return {
+    scroll: ['.page', '#alist', '#mdetail'].map(s => { const el = document.querySelector(s); return el ? [s, el.scrollTop] : null; }).filter(Boolean),
+    fields: list.filter(x => /^(INPUT|TEXTAREA)$/.test(x.el.tagName) && x.el.type !== 'file').map(x => ({id: x.id, value: x.el.value, checked: x.el.checked})),
+    focus
+  };
+}
+function restore(snap, fields){
+  const app = document.getElementById('app');
+  const byId = new Map(fieldList(app).map(x => [x.id, x.el]));
+  if (fields) snap.fields.forEach(f => {
+    const el = byId.get(f.id);
+    if (!el) return;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = f.checked;
+    else el.value = f.value;
+  });
+  app.querySelectorAll('input[name="pos"]').forEach(syncOpt);
+  snap.scroll.forEach(([s, t]) => { const el = document.querySelector(s); if (el) el.scrollTop = t; });
+  if (snap.focus) {
+    const el = byId.get(snap.focus.id);
+    if (el) {
+      el.focus({preventScroll: true});
+      try { if (snap.focus.start !== null) el.setSelectionRange(snap.focus.start, snap.focus.end); } catch (e) {}
+    }
+  }
+}
+
+function render(opts = {}){
+  const page = document.querySelector('#app .page, #app .auth-card');
+  const leaving = !!page && (S.screen !== S.lastScreen || !!S.me !== S.lastAuthed || opts.keep === false);
+  if (leaving) ghostOut(page);
+  renderNow(opts);
+}
+
+function renderNow(opts = {}){
+  sweepDeletions();
+  const app = document.getElementById('app');
+  const snap = opts.keep === false ? null : snapshot();
+  const prevInd = S.indPos;
+  const me = S.me ? byU(S.me) : null;
+  if (S.me && !me) S.me = null;
+  document.querySelectorAll('[data-as]').forEach(b => {
+    const pressed = b.dataset.as === 'none' ? !me : !!me && me.u === b.dataset.as;
+    b.setAttribute('aria-pressed', String(pressed));
+  });
+  const auth = !me || S.screen === 'setpw';
+  if (!me) S.screen = S.screen === 'create' ? 'create' : 'signin';
+  let html;
+  const phone = S.view === 'phone';
+  document.body.classList.toggle('phone', phone);
+  if (auth) {
+    html = authHtml();
+  } else {
+    const svcOk = can(me, 'services');
+    const allowed = {account:true, privacy:true, 'whwai-data':true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me), services:svcOk, whwai:svcOk, announce:svcOk};
+    if (!allowed[S.screen]) S.screen = 'account';
+    html = phone
+      ? phoneShell(me, pageHtml(me))
+      : `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
+  }
+  const enter = S.screen !== S.lastScreen;
+  S.lastScreen = S.screen;
+  S.lastAuthed = !!S.me;
+  app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  app.innerHTML = html;
+  S.annNew = null;
+  if (!auth && S.screen === 'manage') renderMgr(me);
+  if (snap) restore(snap, opts.fields !== false && !auth);
+  if (!auth && !phone) placeInd(prevInd);
+  if (S.focusIni) {
+    S.focusIni = false;
+    const i = app.querySelector('.ini-in');
+    if (i) i.focus({preventScroll: true});
+  }
+  S.revealProfile = false;
+}
+
+function viewAs(id){
+  S.me = id === 'none' ? null : id;
+  S.screen = S.me ? 'account' : 'signin';
+  S.auth = '';
+  S.mgr = {sel:null, mode:null, q:'', type:'all', rank:'all', view:'detail', hist:null, open:false};
+  S.notice = null;
+  S.expanded = null;
+  S.editTask = null;
+  S.profileOpen = false;
+  S.modal = null;
+  S.indPos = null;
+  renderModal();
+  render({keep:false});
+}
+
+function renderModal(){
+  const el = document.getElementById('modal');
+  const m = S.modal;
+  if (!m) { el.hidden = true; el.innerHTML = ''; el.classList.remove('closing'); return; }
+  if (m.kind === 'enroll') {
+    el.hidden = false;
+    const card = el.querySelector('.enroll-card');
+    if (card && !el.classList.contains('closing')) { card.querySelector('.modal-actions').innerHTML = enrollActionsHtml(); return; }
+    el.classList.remove('closing');
+    el.innerHTML = enrollCardHtml();
+    return;
+  }
+  el.hidden = false;
+  el.classList.remove('closing');
+  const wide = m.kind === 'assignees' || m.kind === 'taskdetail';
+  const body = {
+    critical: () => criticalHtml(m),
+    doc: () => docHtml(m.key),
+    whatsnew: () => whatsNewHtml(),
+    warn: () => warnHtml(m),
+    edittask: () => editTaskHtml(m.id),
+    turnin: () => turninHtml(m.id),
+    assignees: () => assigneesHtml(m),
+    taskdetail: () => taskDetailHtml(m.id)
+  }[m.kind]();
+  el.innerHTML = `<div class="modal-card ${wide ? 'wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="mtitle">${body}</div>`;
+  const first = el.querySelector('[data-crit-pw], [data-pick-q], textarea, input[name="title"]');
+  if (first) first.focus();
+}
+
+function openEnroll(){
+  S.enrollState = null;
+  openModal({kind: 'enroll'});
+  const b = document.querySelector('#modal [data-act="enroll-now"]');
+  if (b) b.focus();
+}
+
+function openDoc(key){
+  S.docPrev = S.modal;
+  openModal({kind: 'doc', key});
+}
+function closeDoc(){
+  const prev = S.docPrev;
+  S.docPrev = null;
+  if (prev) { S.modal = prev; renderModal(); } else closeModal();
+}
+
+function afterChange(fn){
+  const done = () => { fn(); render({keep: true}); };
+  if (S.modal) closeModal(done); else done();
+}
+
+function copyText(btn, text){
+  const done = () => {
+    btn.classList.add('copied');
+    setTimeout(() => btn.classList.remove('copied'), 1400);
+    toast('Copied to clipboard');
+  };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove();
+    if (ok) return done();
+    const r = document.createRange(); r.selectNodeContents(btn);
+    const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+    toast('Press Ctrl+C to copy');
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+
+/* ---------- rich text helpers ---------- */
+let linkRange = null;
+function editorOf(name){ return document.querySelector(`[data-rte="${name}"] [data-rte-body]`); }
+function storeRte(name){
+  const b = editorOf(name);
+  if (b) S.rte[name] = b.innerHTML;
+}
+function runFmt(btn){
+  const wrap = btn.closest('[data-rte]');
+  if (!wrap) return;
+  const name = wrap.dataset.rte;
+  const body = wrap.querySelector('[data-rte-body]');
+  if (btn.dataset.fmt === 'link') {
+    const sel = getSelection();
+    const inside = sel.rangeCount && body.contains(sel.getRangeAt(0).commonAncestorContainer);
+    if (!inside) return toast('Select some text first');
+    linkRange = sel.getRangeAt(0).cloneRange();
+    const bar = wrap.querySelector('[data-linkbar]');
+    bar.hidden = false;
+    bar.querySelector('[data-link-in]').focus();
+    return;
+  }
+  const cmd = {bold:'bold', italic:'italic', underline:'underline', list:'insertUnorderedList'}[btn.dataset.fmt];
+  const sel = getSelection();
+  const saved = sel.rangeCount ? sel.getRangeAt(0).cloneRange() : null;
+  body.focus();
+  if (saved && body.contains(saved.commonAncestorContainer)) { sel.removeAllRanges(); sel.addRange(saved); }
+  document.execCommand(cmd, false, null);
+  storeRte(name);
+  updateFmtState();
+}
+function updateFmtState(){
+  const sel = getSelection();
+  const body = sel.rangeCount ? sel.anchorNode && (sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentElement)?.closest('[data-rte-body]') : null;
+  document.querySelectorAll('.rte-bar').forEach(bar => {
+    const wrap = bar.closest('[data-rte]');
+    const active = body && wrap.contains(body);
+    const set = (k, cmd) => {
+      const b = bar.querySelector(`[data-fmt="${k}"]`);
+      if (!b) return;
+      const on = !!active && document.queryCommandState(cmd);
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', String(on));
+    };
+    set('bold', 'bold'); set('italic', 'italic'); set('underline', 'underline');
+  });
+}
+
+/* ---------- events ---------- */
+document.addEventListener('mousedown', e => {
+  if (e.target.closest('[data-fmt]')) e.preventDefault();
+});
+document.addEventListener('selectionchange', () => { updateFmtState(); });
+
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') {
+    if (S.modal && S.modal.kind === 'enroll') return;
+    if (S.modal && S.modal.kind === 'doc') return closeDoc();
+    return closeModal();
+  }
+  const ddBtn = e.target.closest('[data-dd-btn]');
+  if (ddBtn) return toggleDd(ddBtn.closest('.dd'));
+  const ddOpt = e.target.closest('[data-dd-opt]');
+  if (ddOpt) return pickDd(ddOpt.closest('.dd'), ddOpt.dataset.ddOpt);
+  const calDay = e.target.closest('[data-cal-day]');
+  if (calDay) return pickDate(calDay.closest('.dp'), calDay.dataset.calDay);
+  const calNav = e.target.closest('[data-cal-nav]');
+  if (calNav) {
+    const wrap = calNav.closest('.dp');
+    const [y, m] = wrap.dataset.month.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + Number(calNav.dataset.calNav), 1));
+    const month = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+    wrap.dataset.month = month;
+    wrap.querySelector('.cal-menu').innerHTML = calHtml(month, wrap.querySelector('input[type="hidden"]').value);
+    return;
+  }
+  if (e.target.closest('[data-cal-clear]')) return pickDate(e.target.closest('.dp'), '');
+  if (e.target.closest('[data-cal-today]')) return pickDate(e.target.closest('.dp'), todayIso());
+  if (!e.target.closest('.dd')) closeDd();
+  const fmtBtn = e.target.closest('[data-fmt]');
+  if (fmtBtn) return runFmt(fmtBtn);
+  const pickU = e.target.closest('[data-pick-user]');
+  if (pickU) {
+    const u = pickU.dataset.pickUser;
+    S.draft.to = S.draft.to.includes(u) ? S.draft.to.filter(x => x !== u) : S.draft.to.concat(u);
+    const list = document.querySelector('[data-pick-list]');
+    if (list) list.innerHTML = pickListHtml(S.modal ? S.modal.q : '');
+    const cnt = document.querySelector('[data-pick-count]');
+    if (cnt) cnt.textContent = `${S.draft.to.length} selected`;
+    return;
+  }
+
+  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view],[data-sw],[data-doc]');
+  if (!el || el.disabled) return;
+  if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
+  if (el.dataset.view !== undefined) { S.view = el.dataset.view; return render({keep:false}); }
+  if (el.dataset.as !== undefined) return viewAs(el.dataset.as);
+  if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
+  if (el.dataset.sw !== undefined) {
+    S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
+    el.setAttribute('aria-checked', String(S.sw[el.dataset.sw]));
+    if (el.dataset.sw === 'offToday') return render({keep: true});
+    return;
+  }
+  if (el.dataset.go) {
+    const target = el.dataset.go;
+    const same = S.screen === target;
+    if (!same) { S.profileOpen = false; S.editTask = null; S.mgr.view = 'detail'; S.mgr.mode = null; }
+    S.screen = target; S.auth = '';
+    if (target === 'manage') S.mgr.mode = null;
+    return render({keep: same});
+  }
+  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.view = 'detail'; S.mgr.open = true; return render({fields:false}); }
+  if (el.dataset.seg) { S.mgr.type = el.dataset.seg; return render(); }
+  if (el.dataset.rank) { S.mgr.rank = el.dataset.rank; return render(); }
+
+  const me = byU(S.me);
+  const a = el.dataset.u ? byU(el.dataset.u) : null;
+  switch (el.dataset.act) {
+    case 'signout': {
+      const cur = byU(S.me);
+      if (cur) cur.sessions = Math.max(0, (cur.sessions || 0) - 1);
+      S.me = null; S.screen = 'signin'; S.auth = ''; S.authVals = {}; S.profileOpen = false; S.modal = null; renderModal();
+      return render({keep:false});
+    }
+    case 'toggle-staff': {
+      S.staffOpen = !S.staffOpen;
+      el.setAttribute('aria-expanded', String(S.staffOpen));
+      el.nextElementSibling?.classList.toggle('closed', !S.staffOpen);
+      return;
+    }
+    case 'toggle-profile': {
+      if (S.profileOpen) {
+        S.profileOpen = false; S.revealProfile = false;
+        ghostOut(document.querySelector('#app .photo'));
+        return render({keep: true});
+      }
+      S.profileOpen = true; S.revealProfile = true; S.focusIni = true;
+      return render();
+    }
+    case 'color':
+      if (me) { me.color = el.dataset.c; render({keep: true}); } return;
+    case 'enroll':
+      if (me) return openEnroll();
+      return;
+    case 'unenroll-own':
+      if (!me) return;
+      return openCritical({
+        logo: true,
+        title: 'Unenroll from We Hate Windows AI?',
+        body: 'Unenrolling deletes all We Hate Windows AI data for this account.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Unenroll', danger: true, needPw: true,
+        run: () => { me.enrolled = false; log(me, 'Unenrolled from We Hate Windows AI'); toast('Unenrolled from We Hate Windows AI'); render({keep: true}); }
+      });
+    case 'delete-own':
+      if (!me) return;
+      return openCritical({
+        title: 'Delete your account?',
+        body: 'This removes your We Hate Windows account and all of its data. This cannot be undone.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Delete account', danger: true, needPw: true, icon: I.trash,
+        run: () => { accounts = accounts.filter(x => x.u !== me.u); S.me = null; S.screen = 'signin'; toast('Your account was deleted'); render({keep: false}); }
+      });
+    case 'clear-chats':
+      if (!me) return;
+      return openCritical({
+        logo: true,
+        title: 'Clear all WHWAI chats?',
+        body: 'This deletes every We Hate Windows AI chat. Your enrollment and settings stay.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Clear chats', danger: true, needPw: true,
+        run: () => { log(me, 'Cleared We Hate Windows AI chat history'); toast('Chat history cleared'); render({keep: true}); }
+      });
+    case 'download': {
+      if (!me) return;
+      const data = {username: me.u, name: me.name, position: me.pos, enrolled: me.enrolled, exported: new Date().toISOString(), history: me.history};
+      downloadText(`${me.u}-account-data.json`, JSON.stringify(data, null, 2));
+      return toast('Your account data was downloaded');
+    }
+    case 'download-whwai': {
+      if (!me) return;
+      const data = {username: me.u, service: 'We Hate Windows AI', exported: new Date().toISOString(), chats: [], settings: {}};
+      downloadText(`${me.u}-whwai-data.json`, JSON.stringify(data, null, 2));
+      return toast('Your WHWAI data was downloaded');
+    }
+    case 'whats-new':
+      return openModal({kind: 'whatsnew'});
+    case 'save-whatsnew': {
+      const ta = document.querySelector('[data-whatsnew]');
+      const v = ta ? ta.value.trim() : '';
+      if (!v) return toast('Write something for what\'s new');
+      S.whatsNew = v;
+      return closeModal(() => { toast('What\'s new updated'); render({keep: true}); });
+    }
+    case 'fmt':
+      return;
+    case 'apply-link': {
+      const name = el.dataset.rte;
+      const wrap = el.closest('[data-rte]');
+      const input = wrap.querySelector('[data-link-in]');
+      const url = input.value.trim();
+      if (!/^https?:\/\/\S+$/i.test(url)) return toast('Enter a full link that starts with https://');
+      if (!linkRange) return toast('Select some text first');
+      const body = wrap.querySelector('[data-rte-body]');
+      const sel = getSelection();
+      body.focus(); sel.removeAllRanges(); sel.addRange(linkRange);
+      document.execCommand('createLink', false, url);
+      storeRte(name);
+      linkRange = null; input.value = '';
+      wrap.querySelector('[data-linkbar]').hidden = true;
+      return;
+    }
+    case 'cancel-link': {
+      const wrap = el.closest('[data-rte]');
+      wrap.querySelector('[data-linkbar]').hidden = true;
+      linkRange = null;
+      return;
+    }
+    case 'att-link': {
+      const name = el.dataset.att;
+      const input = document.querySelector(`[data-link-att="${name}"]`);
+      const url = input ? input.value.trim() : '';
+      if (!/^https?:\/\/\S+$/i.test(url)) return toast('Enter a full link that starts with https://');
+      S.att[name].push({kind: 'link', name: url.replace(/^https?:\/\//i, '').slice(0, 60), url});
+      if (input) input.value = '';
+      return name === 'turnin' ? renderModal() : render({keep: true});
+    }
+    case 'att-file': {
+      const input = document.querySelector(`[data-att-file="${el.dataset.att}"]`);
+      if (input) input.click();
+      return;
+    }
+    case 'att-remove': {
+      const name = el.dataset.att;
+      S.att[name].splice(Number(el.dataset.i), 1);
+      return name === 'turnin' ? renderModal() : render({keep: true});
+    }
+    case 'add-start':
+      S.mgr.mode = 'add'; S.mgr.open = true; S.draft.role = 'user'; return render({fields:false});
+    case 'role':
+      S.draft.role = el.dataset.r; return render({fields:true});
+    case 'add-cancel':
+      S.mgr.mode = null; S.mgr.open = false; return render({fields:false});
+    case 'mgr-cancel':
+      S.mgr.open = false; return render({fields:false});
+    case 'mgr-back':
+      S.mgr.open = false; S.mgr.view = 'detail'; return render({fields:false});
+    case 'hist-back':
+      S.mgr.view = 'detail'; return render({fields:false});
+    case 'expand':
+      S.expanded = S.expanded === el.dataset.u ? null : el.dataset.u;
+      return render({fields:true});
+    case 'toggle-disabled': {
+      if (!a || !isSHR(me) || !canManage(me, a)) return;
+      a.disabled = !a.disabled;
+      log(a, a.disabled ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
+      toast(a.disabled ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
+      return render({keep: true});
+    }
+    case 'history':
+      if (!a) return;
+      S.mgr.sel = a.u; S.mgr.view = 'history'; S.mgr.hist = a.u; S.mgr.open = true;
+      return render({fields:false});
+    case 'reset-pw':
+      if (!a || !canManage(me, a)) return;
+      return openCritical({
+        title: `Reset ${a.name}'s password?`,
+        body: 'A temporary password is created and shown once. The user must change it at their next sign-in.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Reset password', needPw: true, icon: I.key,
+        run: () => {
+          const pw = tempPw();
+          a.pw = pw; a.mustChange = true;
+          log(a, `Password reset by ${me.name}`);
+          S.notice = {u: a.u, pw, kind: 'reset'}; S.mgr.sel = a.u;
+          toast('Temporary password created');
+          render({keep: true});
+        }
+      });
+    case 'warn':
+      if (!a || !canManage(me, a)) return;
+      return openModal({kind: 'warn', u: a.u});
+    case 'send-warn': {
+      const ta = document.querySelector('[data-warn-text]');
+      const text = ta ? ta.value.trim() : '';
+      if (!text) { const err = document.querySelector('[data-warn-err]'); if (err) err.textContent = 'Write a message first.'; return; }
+      const target = byU(el.dataset.u);
+      if (!target) return closeModal();
+      target.warnings.unshift({text, at: Date.now(), by: me.u});
+      log(target, `Warned by ${me.name}`);
+      return closeModal(() => { toast(`Warning sent to ${target.name}`); render({keep: true}); });
+    }
+    case 'clear-sessions':
+      if (!a || !canManage(me, a)) return;
+      return openCritical({
+        title: `Clear all sessions for ${a.name}?`,
+        body: 'Everyone signed in to this account is signed out right away.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Clear sessions', danger: true, needPw: true, icon: I.ban,
+        run: () => {
+          a.sessions = 0;
+          log(a, `All sessions cleared by ${me.name}`);
+          if (S.me === a.u) {
+            S.me = null; S.screen = 'signin'; S.authVals = {};
+            toast('Your sessions were cleared. Please sign in again.');
+            return render({keep: false});
+          }
+          toast(`All sessions cleared for ${a.name}`);
+          render({keep: true});
+        }
+      });
+    case 'unenroll-other':
+      if (!a || !canManage(me, a)) return;
+      return openCritical({
+        logo: true,
+        title: `Unenroll ${a.name} from We Hate Windows AI?`,
+        body: 'This deletes all of their We Hate Windows AI data.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Unenroll', danger: true, needPw: true,
+        run: () => { a.enrolled = false; log(a, `Unenrolled from We Hate Windows AI by ${me.name}`); toast(`${a.name} was unenrolled`); render({keep: true}); }
+      });
+    case 'delete-other':
+      if (!a || !canManage(me, a)) return;
+      return deleteOtherPrompt(me, a);
+    case 'cancel-del': {
+      if (!a) return;
+      if (!(a.u === me.u || isSHR(me))) return toast('Only the account holder or an SHR can cancel this');
+      a.pendingDel = null;
+      log(a, `Scheduled deletion cancelled by ${me.name}`);
+      toast('Deletion cancelled');
+      return render({keep: true});
+    }
+    case 'ack-warn': {
+      const cur = byU(S.me);
+      if (cur) cur.warnings.splice(Number(el.dataset.i), 1);
+      return render({keep: true});
+    }
+    case 'set-pos': {
+      const target = byU(el.dataset.u);
+      const sel = document.querySelector('#mdetail input[name="pos"]:checked');
+      if (!target || !sel) { toast('Choose a position'); return; }
+      const pos = sel.value;
+      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
+      if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
+      if (target.pos === pos) { toast('No change'); return; }
+      log(target, `Position set to ${pos} by ${me.name}`);
+      target.pos = pos;
+      toast(`${target.name} is now ${pos}`);
+      return render({keep: true});
+    }
+    case 'remove': {
+      const target = byU(el.dataset.u);
+      if (!target) return;
+      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
+      log(target, `Removed from position by ${me.name}`);
+      target.pos = null;
+      toast(`${target.name} is no longer in a position`);
+      return render({keep: true});
+    }
+    case 'copy':
+      return copyText(el, el.dataset.v);
+    case 'notice-close':
+      S.notice = null; return render({keep: true});
+    case 'save-powers': {
+      document.querySelectorAll('input[data-pow]').forEach(cb => {
+        const p = POSITIONS[Number(cb.dataset.pow)];
+        if (!p.locked) p.powers[cb.dataset.k] = cb.checked;
+      });
+      toast('Permissions saved'); return;
+    }
+    case 'done': case 'reopen': {
+      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      if (!t) return;
+      t.done = el.dataset.act === 'done';
+      t.doneAt = t.done ? Date.now() : null;
+      return afterChange(() => toast(t.done ? 'Marked done. It clears from the list in 3 days.' : 'Reopened'));
+    }
+    case 'clear-task': {
+      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      if (!t) return;
+      ghostOut(el.closest('.task-row'));
+      t.cleared = true;
+      return render({keep: true});
+    }
+    case 'open-task':
+      return openModal({kind: 'taskdetail', id: Number(el.dataset.id)});
+    case 'open-assignees':
+      return openModal({kind: 'assignees', q: ''});
+    case 'pick-clear':
+      S.draft.to = [];
+      { const list = document.querySelector('[data-pick-list]'); if (list) list.innerHTML = pickListHtml(S.modal ? S.modal.q : ''); }
+      { const cnt = document.querySelector('[data-pick-count]'); if (cnt) cnt.textContent = '0 selected'; }
+      return;
+    case 'pick-done':
+      return afterChange(() => {});
+    case 'edit-task':
+      return openModal({kind: 'edittask', id: Number(el.dataset.id)});
+    case 'turnin':
+      S.att.turnin = [];
+      S.rte.turnin = '';
+      return openModal({kind: 'turnin', id: Number(el.dataset.id)});
+    case 'submit-turnin': {
+      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      const html = sanitize(S.rte.turnin || '');
+      const files = S.att.turnin.slice();
+      if (!t || !me) return;
+      if (!plain(html) && !files.length) {
+        const err = document.querySelector('[data-turn-err]'); if (err) err.textContent = 'Add a note or an attachment first.';
+        return;
+      }
+      t.subs = t.subs || {};
+      t.subs[me.u] = {html, files, at: Date.now()};
+      S.rte.turnin = ''; S.att.turnin = [];
+      return closeModal(() => { toast('Work turned in'); render({keep: true}); });
+    }
+    case 'modal-cancel':
+      return closeModal();
+    case 'crit-ok': {
+      const m = S.modal;
+      if (!m || m.kind !== 'critical' || !me) return;
+      if (m.needPw) {
+        const v = (document.querySelector('[data-crit-pw]') || {}).value || '';
+        if (v !== me.pw) {
+          const err = document.querySelector('[data-crit-err]');
+          if (err) err.textContent = v ? 'That password is not right.' : 'Enter your password to continue.';
+          const card = document.querySelector('#modal .modal-card');
+          if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+          return;
+        }
+      }
+      return closeModal(() => m.run());
+    }
+    case 'doc-back':
+      return closeDoc();
+    case 'post-announce': {
+      const html = sanitize(S.rte.ann || '');
+      if (!plain(html)) return toast('Write an announcement first.');
+      const text = S.ann.link.text.trim(), url = S.ann.link.url.trim();
+      let link = null;
+      if (text || url) {
+        if (!text || !url) return toast('Add both the button text and its link, or clear both.');
+        if (!/^https?:\/\/\S+$/i.test(url)) return toast('The button link must start with https://');
+        link = {text, url};
+      }
+      const dur = valOf('dur', '0');
+      const id = nextAnnId++;
+      S.annNew = id;
+      S.ann.prev.unshift({id, html, at: Date.now(), until: dur === '0' ? null : Date.now() + Number(dur) * 3600000, cleared: false, dismissable: S.sw.dismiss, link});
+      S.rte.ann = '';
+      S.ann.link = {text: '', url: ''};
+      toast('Announcement posted');
+      return render({fields: false});
+    }
+    case 'post-again': {
+      const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
+      if (!p) return;
+      S.rte.ann = p.html;
+      S.ann.link = p.link ? {text: p.link.text, url: p.link.url} : {text: '', url: ''};
+      return render({fields: false});
+    }
+    case 'clear-ann': {
+      const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
+      if (!p) return;
+      p.cleared = true;
+      toast('Announcement cleared');
+      return render({keep: true});
+    }
+    default:
+  }
+});
+
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.matches('[data-rte-body]')) { S.rte[t.dataset.rteBody] = t.innerHTML; return; }
+  if (t.matches('[data-ann-link-text]')) { S.ann.link.text = t.value; return; }
+  if (t.matches('[data-ann-link-url]')) { S.ann.link.url = t.value; return; }
+  if (t.matches('[data-draft="title"], #atitle')) { S.draft.title = t.value; return; }
+  if (t.matches('[data-ini]')) {
+    const me = byU(S.me);
+    t.value = t.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
+    if (me) {
+      me.initials = t.value;
+      const tx = document.getElementById('ptxt');
+      if (tx) tx.textContent = initialsOf(me);
+    }
+    return;
+  }
+  if (t.matches('[data-q]')) {
+    S.mgr.q = t.value;
+    const me = byU(S.me);
+    if (me) renderMgr(me, true);
+    return;
+  }
+  if (t.matches('[data-pick-q]')) {
+    if (S.modal) S.modal.q = t.value;
+    const list = document.querySelector('[data-pick-list]');
+    if (list) list.innerHTML = pickListHtml(t.value);
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('input[name="pos"]')) { document.querySelectorAll('input[name="pos"]').forEach(syncOpt); return; }
+  if (t.matches('[data-ini]')) {
+    const me = byU(S.me);
+    if (me && !t.value) { me.initials = ''; render({keep: true}); }
+    return;
+  }
+  if (t.matches('[data-att-file]')) {
+    const name = t.dataset.attFile;
+    const f = t.files[0];
+    t.value = '';
+    if (!f) return;
+    if (f.size > 2 * 1024 * 1024) return toast('Attach files up to 2 MB');
+    const r = new FileReader();
+    r.onload = () => {
+      S.att[name].push({kind: 'file', name: f.name, url: r.result});
+      if (name === 'turnin') renderModal(); else render({keep: true});
+    };
+    r.readAsDataURL(f);
+  }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f.dataset.form) return;
+  e.preventDefault();
+  const fd = new FormData(f);
+  const val = k => String(fd.get(k) ?? '').trim();
+  if (f.dataset.form === 'signin' || f.dataset.form === 'create') {
+    S.authVals = Object.fromEntries([...fd.entries()].filter(([k]) => !/pass|confirm/.test(k)));
+  }
+  switch (f.dataset.form) {
+    case 'signin': {
+      const a = byU(val('username').toLowerCase());
+      if (!a || a.pw !== String(fd.get('password') ?? '')) {
+        S.auth = 'That username or password is not right.'; return render();
+      }
+      if (a.disabled) { S.auth = 'This account is turned off. Contact a manager.'; return render(); }
+      S.me = a.u; S.auth = '';
+      a.sessions = (a.sessions || 0) + 1;
+      log(a, 'Signed in');
+      if (a.mustChange) { S.screen = 'setpw'; return render(); }
+      return afterAuth();
+    }
+    case 'create': {
+      const name = val('name'), u = val('username'), pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
+      if (!name) S.auth = 'Enter your full name.';
+      else if (!usernameOk(u)) S.auth = 'Usernames are 3 to 20 lowercase letters.';
+      else if (byU(u)) S.auth = 'That username is taken.';
+      else if (pw.length < 8) S.auth = 'Use at least 8 characters.';
+      else if (pw !== cf) S.auth = 'Passwords do not match.';
+      else {
+        const acc = {u, name, pos:null, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, mustChange:false, pw, disabled:false, warnings:[], history:[], sessions:1, pendingDel:null};
+        log(acc, 'Account created');
+        accounts.push(acc);
+        S.me = u; S.screen = 'account'; S.auth = ''; S.authVals = {};
+        toast('Account created');
+      }
+      return render();
+    }
+    case 'setpw': {
+      const pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
+      const a = byU(S.me);
+      if (pw.length < 8) S.auth = 'Use at least 8 characters.';
+      else if (pw !== cf) S.auth = 'Passwords do not match.';
+      else if (a) {
+        a.pw = pw; a.mustChange = false;
+        log(a, 'Changed password at first sign-in');
+        S.auth = '';
+        toast('Password updated');
+        return afterAuth();
+      }
+      return render({fields:false});
+    }
+    case 'add-user': {
+      const me = byU(S.me);
+      const role = S.draft.role || 'user';
+      const u = val('username').toLowerCase(), name = val('name');
+      const pos = role === 'staff' ? String(fd.get('pos') ?? '') : null;
+      if (!usernameOk(u)) return toast('Usernames are 3 to 20 lowercase letters.');
+      if (byU(u)) return toast('That username is taken.');
+      if (!name) return toast('Enter a full name.');
+      if (role === 'staff') {
+        if (!pos) return toast('Choose a position.');
+        if (!canSetPos(me, posOf(pos))) return toast('You cannot give that position.');
+      }
+      const pw = tempPw();
+      const acc = {u, name, pos, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, mustChange:true, pw, disabled:false, warnings:[], history:[], sessions:0, pendingDel:null};
+      log(acc, `Account created by ${me.name}`);
+      accounts.push(acc);
+      S.notice = {u, pw, kind: 'new'};
+      S.mgr.mode = null; S.mgr.sel = u; S.draft.role = 'user';
+      toast('Account created');
+      return render({fields:false});
+    }
+    case 'assign': {
+      const me = byU(S.me);
+      if (!canAssign(me)) return;
+      const title = val('title'), due = val('due'), pri = val('pri') || 'Normal';
+      const to = S.draft.to.filter(u => byU(u));
+      if (!to.length) return toast('Choose at least one employee.');
+      if (!title) return toast('Add a title.');
+      tasks.push({id: nextTaskId++, title, details: sanitize(S.rte.task || ''), attachments: S.att.task.slice(), to, from: me.u, due: due || null, pri, done: false, doneAt: null, cleared: false, subs: {}});
+      S.draft = {title: '', to: [], files: [], role: S.draft.role};
+      S.rte.task = ''; S.att.task = [];
+      S.vals.due = ''; S.vals.pri = 'Normal';
+      toast('Task assigned');
+      return render({fields: false});
+    }
+    case 'edit-task': {
+      const t = tasks.find(x => x.id === Number(f.dataset.id));
+      const title = val('title');
+      if (!t || !title) return toast('Add a title.');
+      t.title = title;
+      return closeModal(() => { toast('Task updated'); render({keep: true}); });
+    }
+    case 'add-employee':
+    default:
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.querySelector('.dd.open')) return closeDd();
+  if (S.modal && S.modal.kind === 'enroll') return;
+  if (S.modal && S.modal.kind === 'doc') return closeDoc();
+  closeModal();
+});
+
+S.from = new URLSearchParams(location.search).get('from') === 'whwai' ? 'whwai' : null;
+document.body.insertAdjacentHTML('beforeend', '<div class="return-note" id="return-note"></div>');
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-act="replay"]')) location.reload();
+});
+render();
+
+/* ---------- feedback and enrollment ---------- */
 function toast(msg){
   document.querySelectorAll('.toast').forEach(t => t.remove());
   const t = document.createElement('div');
   t.className = 'toast';
+  t.setAttribute('role', 'status');
   t.textContent = msg;
   document.body.appendChild(t);
   setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 200); }, 2000);
 }
 
-/* ---------- screens ---------- */
+
+/* ---------- WHWai sign-in and enrollment ---------- */
+function enrollActionsHtml(){
+  const st = S.enrollState;
+  const later = st ? '<button type="button" class="pbtn" disabled>Not now</button>' : '<button type="button" class="pbtn" data-act="enroll-later">Not now</button>';
+  const main = st === 'busy' ? '<button type="button" class="primary" disabled><span class="spin-s"></span>Enrolling</button>'
+    : st === 'done' ? '<button type="button" class="primary done" disabled><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
+    : '<button type="button" class="primary" data-act="enroll-now">Enroll</button>';
+  return later + main;
+}
+
+function enrollCardHtml(){
+  return `<div class="modal-card enroll-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+      <img class="enroll-logo" src="${WHWAI}" alt="">
+      <h2 id="mtitle">Enroll in We Hate Windows AI</h2>
+      <p>Your chats, settings, and other data will be saved to this account.</p>
+      <p class="fine">You can unenroll at any time from We Hate Windows. Unenrolling deletes all We Hate Windows AI data for this account.</p>
+      <div class="enroll-foot"><div class="links"><button type="button" class="link-btn" data-doc="privacy">Privacy Policy</button><button type="button" class="link-btn" data-doc="terms">Terms of Use</button></div><div class="modal-actions">${enrollActionsHtml()}</div></div>
+    </div>`;
+}
+
+function handleEnroll(act){
+  if (act === 'enroll-later') {
+    closeModal();
+    return S.from ? backToWhwai(false) : null;
+  }
+  if (S.enrollState) return;
+  S.enrollState = 'busy';
+  renderModal();
+  setTimeout(() => {
+    S.enrollState = 'done';
+    renderModal();
+    setTimeout(() => {
+      const a = byU(S.me);
+      if (a) { a.enrolled = true; log(a, 'Enrolled in We Hate Windows AI'); }
+      S.enrollState = null;
+      closeModal(() => {
+        if (S.from) return backToWhwai(true);
+        render({keep: true});
+        toast('Enrolled in We Hate Windows AI');
+      });
+    }, 750);
+  }, 900);
+}
+
+function afterAuth(){
+  const a = byU(S.me);
+  S.screen = 'account'; S.auth = '';
+  if (!S.from) return render();
+  if (a && a.enrolled) return backToWhwai(true);
+  render();
+  openEnroll();
+}
+
+function backToWhwai(enrolled){
+  const a = byU(S.me);
+  document.body.classList.add('leaving');
+  setTimeout(() => {
+    const note = document.getElementById('return-note');
+    note.innerHTML = `<div><h2>Returning to We Hate Windows AI</h2>
+      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows as '}${esc(a ? a.name : '')}.</p>
+      <button type="button" class="pbtn" data-act="replay">Start again</button></div>`;
+    document.body.classList.remove('leaving');
+    note.classList.add('on');
+  }, 380);
+}
+
+
 function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
   const head = `<div class="auth-head"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>`;
@@ -648,177 +2580,6 @@ function authHtml(){
     <p class="foot-link">New here? <button class="link" type="button" data-go="create">Create account</button></p></div>`;
 }
 
-function sidebar(me){
-  const sc = S.screen;
-  const staff = isStaff(me);
-  const inRanking = sc === 'ranking' || sc === 'powers';
-  const svc = can(me, 'services');
-  let nav = `<button class="chat ${sc === 'account' ? 'on' : ''}" data-go="account">${I.user}Account</button>
-    <button class="chat ${sc === 'privacy' ? 'on' : ''}" data-go="privacy">${I.shield}Data &amp; privacy</button>`;
-  if (svc) {
-    nav += `<button class="chat ${ADMIN_SCREENS.includes(sc) && sc !== 'announce' ? 'on' : ''}" data-go="services">${I.apps}Services</button>
-    <button class="chat ${sc === 'announce' ? 'on' : ''}" data-go="announce">${I.bell}Announcements</button>`;
-  }
-  if (staff) {
-    const open = S.staffOpen;
-    nav += `<button class="chat parent" type="button" data-act="toggle-staff" aria-expanded="${open}">${I.staff}Staff<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`;
-    nav += `<div class="grp-body ${open ? '' : 'closed'}"><div class="grp-inner">
-      <button class="chat sub ${inRanking ? 'on' : ''}" data-go="ranking">Ranking</button>
-      ${canHire(me) ? `<button class="chat sub ${sc === 'manage' ? 'on' : ''}" data-go="manage">Manage</button>` : ''}
-    </div></div>`;
-    nav += `<button class="chat ${sc === 'tasks' ? 'on' : ''}" data-go="tasks">${I.tasks}Tasks</button>`;
-  }
-  return `<aside class="side">
-    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>
-    <nav class="nav">${nav}</nav>
-    <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
-  </aside>`;
-}
-
-function accountHtml(a){
-  const staff = isStaff(a);
-  const rk = rankOf(a);
-  const photoStatus = a.photoState === 'checking' ? '<span class="pill">Checking</span>' : '';
-  return `
-  <div class="card profile">
-    <button type="button" class="pc-av" id="pav" data-act="toggle-profile" aria-expanded="${S.profileOpen}" style="${avStyle(a)}" aria-label="Edit profile">
-      ${a.photo ? '' : `<span id="ptxt">${esc(initialsOf(a))}</span>`}
-      <span class="pc-pencil" aria-hidden="true">${I.pencil}</span>
-    </button>
-    <div class="grow">
-      <div class="pname-row"><h2 class="pname">${esc(a.name)}</h2>${staff ? '<span class="pill ink">Employee</span>' : ''}</div>
-      <p class="puser">${esc(a.u)}</p>
-      ${staff ? `<p class="ppos">${esc(a.pos)} · ${rk}</p>` : ''}
-    </div>
-    <button type="button" class="edit-pill" data-act="toggle-profile" aria-expanded="${S.profileOpen}">${I.pencil}Edit</button>
-  </div>
-  ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">
-    <div class="ed">
-      <div>
-        <h3 class="lab2">Initials</h3>
-        <input class="ini-in" type="text" maxlength="3" value="${esc(initialsOf(a))}" data-ini aria-label="Initials" autocapitalize="characters">
-      </div>
-      <div>
-        <h3 class="lab2">Profile color</h3>
-        <div class="swatches" role="group" aria-label="Profile color">
-          ${COLORS.map(c => `<button type="button" class="pc-sw" data-act="color" data-c="${c}" aria-label="${c}" aria-pressed="${c === a.color}" style="--c:${c}"></button>`).join('')}
-        </div>
-      </div>
-    </div>
-    <div class="photo-tools">
-      <div class="btns">${photoStatus}<button type="button" class="pbtn" data-act="upload">Upload photo</button></div>
-      <label class="check ${a.photo ? '' : 'off'}"><input class="cb" type="checkbox" data-hide ${a.photo ? '' : 'disabled'} ${a.hidePhoto ? 'checked' : ''}>Hide from other users</label>
-    </div>
-  </section>` : ''}`;
-}
-
-/* ---------- data, services and announcements ---------- */
-const ADMIN_SCREENS = ['services', 'whwai', 'announce'];
-const ANN_PRESET = 'Scheduled maintenance tonight. We Hate Windows will be unavailable for a short time. Thanks for your patience.';
-
-function privacyHtml(a){
-  const on = a.enrolled;
-  const db = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
-  return `<h2 class="page-title">Data &amp; privacy</h2>
-    <section class="dcard">
-      <div class="dtxt"><h3>All account data</h3><p>Your profile, enrollments and all of your We Hate Windows data are included.</p></div>
-      <div class="dbtns"><button type="button" class="pbtn" data-act="download">Download</button><button type="button" class="pbtn danger-fill" data-act="delete-account">Delete account</button></div>
-    </section>
-    <h3 class="slabel">Services</h3>
-    <section class="dcard svc-card">
-      <img class="svc" src="${WHWAI}" alt="">
-      <div class="dtxt"><h3>We Hate Windows AI</h3>
-        <p>${on ? 'Your We Hate Windows AI chats and settings are stored on this account. Unenrolling deletes all We Hate Windows AI data.' : 'Enroll to save your We Hate Windows AI chats and settings to this account.'}</p>
-        <button type="button" class="pill-ico" data-act="whwai-data">${db}Manage We Hate Windows AI data</button>
-      </div>
-      <div class="dbtns">${on
-        ? '<button type="button" class="pbtn danger-fill" data-act="unenroll">Unenroll</button>'
-        : '<button type="button" class="primary" data-act="enroll">Enroll</button>'}</div>
-    </section>`;
-}
-
-function servicesHtml(){
-  return `<h2 class="page-title">Services</h2>
-    <div class="hlist">
-      <button type="button" class="hrow hbtn" data-go="whwai">
-        <img class="svc" src="${WHWAI}" alt="">
-        <span class="name grow">We Hate Windows AI</span>
-        <svg class="chev-r" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-      </button>
-    </div>`;
-}
-
-function countdownText(){
-  // Stimulation off for today resets at midnight Hawaii time, which is 10:00 UTC.
-  const now = Date.now();
-  const d = new Date();
-  let next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 10);
-  if (next <= now) next += 86400000;
-  const ms = next - now;
-  return `Turns back on in ${Math.floor(ms / 3600000)}h ${Math.floor(ms % 3600000 / 60000)}m`;
-}
-
-function sw(key, label, extra = ''){
-  return `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${S.sw[key]}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
-}
-
-function whwaiHtml(){
-  const clock = S.sw.offToday ? `<span class="clock-ic">${I.clock}</span>` : '';
-  const cd = S.sw.offToday ? `<span class="meta">${countdownText()}</span>` : '';
-  return `<button type="button" class="back-pill" data-go="services">${I.back}Services</button>
-    <div class="wh-head"><img src="${WHWAI}" alt=""><h2>We Hate Windows AI</h2></div>
-    <h3 class="hsec">Access</h3>
-    <div class="hlist">
-      <div class="hrow"><span class="name grow">Enabled</span>${sw('enabled', 'Enabled')}</div>
-      <div class="hrow"><span class="name grow">Account creation</span>
-        <div class="selwrap sel-w"><select class="in" aria-label="Account creation"><option>Open sign-up</option><option>Invite only</option><option>Closed</option></select></div></div>
-      <div class="hrow"><span class="name grow">Early access</span>${sw('early', 'Early access')}</div>
-    </div>
-    <div class="hlist plain">
-      <div class="hrow"><span class="name grow">What's new</span><button type="button" class="lnk-btn" data-act="whats-new">Edit</button></div>
-    </div>
-    <h3 class="hsec">Advanced</h3>
-    <div class="hlist">
-      <div class="hrow"><span class="name grow">Stimulation mode</span>${sw('stim', 'Stimulation mode')}</div>
-      <div class="hrow">
-        <div class="grow"><span class="name">Turn off the account requirement for today</span>${cd}</div>
-        ${sw('offToday', 'Turn off the account requirement for today', clock)}
-      </div>
-    </div>`;
-}
-
-function annItemHtml(p){
-  return `<div class="hrow ann-row${S.annNew === p.id ? ' arrive' : ''}"><div class="grow"><span class="name">${esc(p.text)}</span><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
-}
-
-function announceHtml(){
-  const cal = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
-  const fmtIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
-  return `<h2 class="page-title">Announcements</h2>
-    <div class="fmt" role="toolbar" aria-label="Formatting">
-      <button type="button" data-act="fmt" aria-label="Bold"><b>B</b></button>
-      <button type="button" data-act="fmt" aria-label="Italic"><i>I</i></button>
-      <button type="button" data-act="fmt" aria-label="Underline"><u>U</u></button>
-      <button type="button" data-act="fmt" aria-label="Link">${fmtIcon('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')}</button>
-      <button type="button" data-act="fmt" aria-label="List">${fmtIcon('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>')}</button>
-    </div>
-    <textarea class="ann-box" aria-label="Announcement">${esc(S.ann.text)}</textarea>
-    <div class="ann-opts">
-      <div class="ann-opt"><span>Dismissable</span>${sw('dismiss', 'Dismissable')}</div>
-      <div class="ann-opt"><span>Posted on</span><span class="date-pill">Dec 30, 2026 ${cal}</span></div>
-    </div>
-    <div class="link-row">
-      <span class="ann-opt-label">Link button</span>
-      <input class="in" aria-label="Button text" placeholder="Button text">
-      <input class="in url" aria-label="Link URL" placeholder="https://">
-    </div>
-    <button type="button" class="pill-main" data-act="post-announce">Post announcement</button>
-    <p class="plabel" style="margin-top:26px">Presets</p>
-    <div><button type="button" class="pill-btn" data-act="preset-maint">Scheduled maintenance</button></div>
-    <h3 class="hsec" style="margin-top:28px">Previous</h3>
-    <div class="hlist">${S.ann.prev.map(annItemHtml).join('')}</div>`;
-}
-
 function ladderHtml(current, me, locked){
   const opt = p => {
     const dis = locked || !canSetPos(me, p);
@@ -836,7 +2597,7 @@ function rankingHtml(me){
       const who = holders.length ? holders.map(h => `${esc(h.name)} · ${esc(h.u)}`).join(', ') : 'No one yet';
       return `<div class="row"><div class="grow"><span class="name">${esc(p.name)}</span><span class="meta">${who}</span></div></div>`;
     }).join('')}</div></div>`;
-  return `${isSHR(me) ? '<div class="page-head"><button type="button" class="pbtn" data-go="powers">Edit powers</button></div>' : ''}
+  return `${isSHR(me) ? '<div class="page-head"><button type="button" class="pbtn" data-go="powers">Manage permissions</button></div>' : ''}
   <div class="cols2"><div>${block('SHR')}${block('HR')}</div><div>${block('MR')}${block('LR')}</div></div>`;
 }
 
@@ -854,698 +2615,6 @@ function powersHtml(){
   </div>`;
 }
 
-function filtered(){
-  const q = S.mgr.q.trim().toLowerCase();
-  const t = S.mgr.type, r = S.mgr.rank;
-  return sortAcc(accounts.filter(a =>
-    (t === 'all' || (t === 'staff' ? isStaff(a) : !isStaff(a))) &&
-    (r === 'all' || rankOf(a) === r) &&
-    (!q || a.u.includes(q) || a.name.toLowerCase().includes(q))));
-}
-
-function manageHtml(){
-  const notice = S.notice ? `<div class="notice" role="status">
-      <div class="notice-top"><span class="code">${esc(S.notice.u)} · ${esc(S.notice.pw)}</span><button type="button" class="pbtn" data-act="copy" data-v="${esc(S.notice.pw)}">Copy</button></div>
-      <span class="meta">Password shown once. Expires in 72 hours. Must be changed at first sign-in.</span>
-      <div style="margin-top:8px"><button type="button" class="pbtn" data-act="notice-close">Done</button></div>
-    </div>` : '';
-  return `<div class="mgr ${S.view === 'phone' && S.mgr.open ? 'detail-only' : ''}">
-    <div class="card list-card">
-      <div class="ltop"><h2 class="ct">Accounts<span class="count" id="acount"></span></h2><button type="button" class="pbtn" data-act="add-start">Add employee</button></div>
-      ${notice}
-      <div class="filters">
-        <input class="in sm" type="search" data-q placeholder="Search name or username" value="${esc(S.mgr.q)}" aria-label="Search accounts">
-        <div class="seg" role="group" aria-label="Account type">
-          ${[['all','All'],['staff','Staff'],['users','Users']].map(([v, l]) => `<button type="button" data-seg="${v}" aria-pressed="${S.mgr.type === v}">${l}</button>`).join('')}
-        </div>
-        <div class="rk" role="group" aria-label="Rank">
-          ${[['all','All'], ...RANKS.map(r => [r, r])].map(([v, l]) => `<button type="button" data-rank="${v}" aria-pressed="${S.mgr.rank === v}">${l}</button>`).join('')}
-        </div>
-      </div>
-      <div class="alist" id="alist"></div>
-    </div>
-    <div class="card detail" id="mdetail"></div>
-  </div>`;
-}
-
-function renderMgr(me, listOnly){
-  const list = filtered();
-  if (!S.mgr.sel || !byU(S.mgr.sel)) { const first = list.find(x => x.u !== me.u) || list[0]; S.mgr.sel = first ? first.u : null; }
-  document.getElementById('acount').textContent = `${list.length} shown`;
-  const alist = document.getElementById('alist'), lt = alist.scrollTop;
-  alist.innerHTML = list.length
-    ? list.map(a => `<button type="button" class="acc ${S.mgr.sel === a.u ? 'on' : ''}" data-pick="${esc(a.u)}">
-        ${avatar(a, 'av')}
-        <span class="grow"><span class="name name-cut" style="display:block">${esc(a.name)}</span><span class="sub2">${esc(a.u)} · ${esc(a.pos || 'User')}</span></span>
-        <span class="pill ${rankOf(a) ? '' : 'none'}">${rankOf(a) || 'User'}</span>
-      </button>`).join('')
-    : '<p class="empty">No one matches.</p>';
-  alist.scrollTop = lt;
-  if (listOnly) return;
-  const d = document.getElementById('mdetail');
-  if (S.mgr.mode === 'add') {
-    d.innerHTML = `<form data-form="add-employee" novalidate style="display:flex;flex-direction:column;gap:22px;min-height:0">
-      ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to accounts</button>' : ''}
-      <div class="dhead"><span class="av-lg" style="--avbg:#4b5563">+</span><div><h2 class="dname">Add employee</h2><p class="dsub">A temporary password is shown once</p></div></div>
-      <div class="ladder" style="grid-template-columns:minmax(0,1fr)">
-        <div><span class="lab">Username</span><input class="in" name="username" placeholder="3 to 20 lowercase letters" autocapitalize="none" autocomplete="off"></div>
-        <div style="margin-top:14px"><span class="lab">Full name</span><input class="in" name="name" autocomplete="off"></div>
-      </div>
-      <div><span class="lab">Position</span><div class="ladder">${ladderHtml('Employee', me, false)}</div></div>
-      <div class="dfoot"><span></span><div class="dact"><button type="button" class="pbtn" data-act="add-cancel">Cancel</button><button type="submit" class="primary">Create</button></div></div>
-    </form>`;
-    return;
-  }
-  const a = S.mgr.sel ? byU(S.mgr.sel) : null;
-  if (!a) { d.innerHTML = '<p class="empty">Pick an account to change it.</p>'; return; }
-  const staff = isStaff(a);
-  const locked = !canManage(me, a);
-  d.innerHTML = `
-    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to accounts</button>' : ''}
-    <div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2>
-      <p class="dsub">${esc(a.u)} · ${staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'User'}</p></div></div>
-    <div>
-      <span class="lab">Position</span>
-      <div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
-    </div>
-    <div class="dfoot">
-      ${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>Remove from position</button>` : '<span></span>'}
-      <div class="dact">
-        ${staff ? '<button type="button" class="pbtn" data-act="mgr-cancel">Cancel</button>' : ''}
-        <button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>${staff ? 'Save' : 'Make employee'}</button>
-      </div>
-    </div>`;
-}
-
-function taskRow(t, mode){
-  if (S.editTask === t.id && mode === 'by') {
-    return `<form class="row task-row" data-form="edit-task" data-id="${t.id}">
-      <div class="task-edit"><input class="in sm grow" name="title" value="${esc(t.title)}" required aria-label="Task title"></div>
-      <div class="actions-row"><button type="submit" class="pbtn">Save</button><button type="button" class="pbtn" data-act="edit-cancel">Cancel</button></div>
-    </form>`;
-  }
-  const meta = mode === 'to' ? `From ${esc(t.from)} · due ${fmtDate(t.due)}` : `To ${esc(t.to)} · due ${fmtDate(t.due)}`;
-  const status = t.done ? '<span class="pill ok">Done</span>' : (t.pri === 'High' ? '<span class="pill ink">High</span>' : '');
-  const doneBtn = t.done
-    ? `<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`
-    : `<button type="button" class="pbtn" data-act="done" data-id="${t.id}">${mode === 'to' ? 'Mark done' : 'Done'}</button>`;
-  const edit = mode === 'by' ? `<button type="button" class="pbtn" data-act="edit" data-id="${t.id}">Edit</button>` : '';
-  return `<div class="row task-row ${t.done ? 'done' : ''}">
-    <div class="grow"><span class="name">${esc(t.title)}</span><span class="meta">${meta}</span></div>
-    ${status}
-    <div class="actions-row">${edit}${doneBtn}</div>
-  </div>`;
-}
-
-function tasksHtml(me){
-  const toMe = tasks.filter(t => t.to === me.u);
-  const byMe = tasks.filter(t => t.from === me.u);
-  const assignable = canAssign(me);
-  const staffOthers = sortAcc(accounts.filter(a => isStaff(a) && a.u !== me.u));
-  const lists = `<div class="lists">
-    <div><h3 class="sec">To you</h3><div class="rows">${toMe.length ? toMe.map(t => taskRow(t, 'to')).join('') : '<p class="empty">Nothing here.</p>'}</div></div>
-    ${assignable ? `<div><h3 class="sec">By you</h3><div class="rows">${byMe.length ? byMe.map(t => taskRow(t, 'by')).join('') : '<p class="empty">Nothing here.</p>'}</div></div>` : ''}
-  </div>`;
-  if (!assignable) return `<div class="tasks solo">${lists}</div>`;
-  return `<div class="tasks">
-    <form class="card assign" data-form="assign" novalidate>
-      <h2 class="ct" style="margin-bottom:16px">Assign task</h2>
-      <div class="field"><label class="lab-s" for="ato">Employee</label><div class="selwrap"><select id="ato" class="in" name="to">${staffOthers.map(a => `<option value="${esc(a.u)}">${esc(a.name)} · ${esc(a.u)}</option>`).join('')}</select></div></div>
-      <div class="field"><label class="lab-s" for="atitle">Title</label><input id="atitle" class="in" name="title" required></div>
-      <div class="field"><label class="lab-s" for="adet">Details</label><textarea id="adet" class="in ta" name="details"></textarea></div>
-      <div class="field"><label class="lab-s" for="adue">Due date</label><input id="adue" class="in" type="date" name="due" value="2027-01-08" required></div>
-      <div class="field"><label class="lab-s" for="apri">Priority</label><div class="selwrap"><select id="apri" class="in" name="pri"><option>Normal</option><option>High</option></select></div></div>
-      <div class="actions"><button type="submit" class="primary">Assign</button></div>
-    </form>
-    ${lists}
-  </div>`;
-}
-
-function pageHtml(me){
-  switch (S.screen) {
-    case 'ranking': return rankingHtml(me);
-    case 'powers': return powersHtml();
-    case 'manage': return manageHtml();
-    case 'tasks': return tasksHtml(me);
-    case 'privacy': return `<div class="w-data">${privacyHtml(me)}</div>`;
-    case 'services': return `<div class="w-svc">${servicesHtml()}</div>`;
-    case 'whwai': return `<div class="w-set">${whwaiHtml()}</div>`;
-    case 'announce': return `<div class="w-ann">${announceHtml()}</div>`;
-    default: return `<div class="w-acc">${accountHtml(me)}</div>`;
-  }
-}
-
-/* ---------- phone layout ---------- */
-const PHONE_TITLE = {account:'Account', privacy:'Data & privacy', ranking:'Staff', manage:'Manage', powers:'Powers', tasks:'Tasks', services:'Services', whwai:'We Hate Windows AI', announce:'Announcements'};
-function phoneShell(me, inner){
-  const staffScreen = ['ranking', 'manage', 'powers'].includes(S.screen);
-  const adminScreen = ADMIN_SCREENS.includes(S.screen);
-  const cur = S.screen === 'powers' ? 'ranking' : S.screen;
-  let subs = [];
-  if (staffScreen) subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
-  if (adminScreen) subs = [['services', 'Services'], ['announce', 'Announcements']];
-  const tabs = [['account', 'Account', I.user], ['privacy', 'Privacy', I.shield]]
-    .concat(isStaff(me) ? [['ranking', 'Staff', I.staff], ['tasks', 'Tasks', I.tasks]] : [])
-    .concat(can(me, 'services') ? [['services', 'Services', I.apps]] : []);
-  const current = s => s === 'ranking' ? staffScreen : s === 'services' ? adminScreen : S.screen === s;
-  const subCur = s => s === 'services' && S.screen === 'whwai' ? true : cur === s;
-  return `<header class="pbar"><img class="pbadge" src="${BADGE}" alt=""><span class="pt">${PHONE_TITLE[S.screen] || ''}</span>${avatar(me, 'av')}</header>
-    <section class="page">${inner}</section>
-    ${subs.length ? `<nav class="psub" aria-label="${adminScreen ? 'Services' : 'Staff'}" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${subCur(s) ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
-    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${current(s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
-}
-function phonePowers(){
-  return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to staff</button><button type="button" class="primary" data-act="save-powers">Save</button></div>` +
-    POSITIONS.map((p, i) => `<div class="card pp">
-      <div class="pp-h"><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · powers fixed' : ''}</span></div>
-      ${KEYS.map(([k, label]) => `<label class="pp-r"><span>${esc(label)}</span><input class="cb" type="checkbox" data-pow="${i}" data-k="${k}" aria-label="${esc(label)}, ${esc(p.name)}" ${p.powers[k] ? 'checked' : ''} ${p.locked ? 'disabled' : ''}></label>`).join('')}
-    </div>`).join('');
-}
-
-/* ---------- render ---------- */
-// A re-render keeps scroll positions, typed values, picked options and focus,
-// so clicking inside a screen does not reset it. Navigation passes keep:false.
-const KEYATTRS = ['id','name','type','aria-label','data-act','data-go','data-pick','data-seg','data-rank','data-as','data-pow','data-k','data-ini','data-hide','data-q','data-form','data-id','data-u','data-c','data-v'];
-function keyOf(el){
-  const parts = [el.tagName];
-  KEYATTRS.forEach(n => { const v = el.getAttribute(n); if (v !== null) parts.push(n + '=' + v); });
-  if (el.type === 'radio') parts.push('value=' + el.value);
-  return parts.join('|');
-}
-function fieldList(root){
-  const seen = {};
-  return [...root.querySelectorAll('input,select,textarea,button')].map(el => {
-    const k = keyOf(el);
-    seen[k] = (seen[k] || 0) + 1;
-    return {el, id: k + '#' + seen[k]};
-  });
-}
-function syncOpt(r){ const o = r.closest('.opt'); if (o) o.classList.toggle('on', r.checked); }
-function snapshot(){
-  const app = document.getElementById('app');
-  const active = document.activeElement;
-  const list = fieldList(app);
-  const af = list.find(x => x.el === active);
-  let focus = null;
-  if (af) {
-    focus = {id: af.id, start: null, end: null};
-    try { focus.start = active.selectionStart; focus.end = active.selectionEnd; } catch (e) {}
-  }
-  return {
-    scroll: ['.page', '#alist', '#mdetail'].map(s => { const el = document.querySelector(s); return el ? [s, el.scrollTop] : null; }).filter(Boolean),
-    fields: list.filter(x => /^(INPUT|SELECT|TEXTAREA)$/.test(x.el.tagName)).map(x => ({id: x.id, value: x.el.value, checked: x.el.checked})),
-    focus
-  };
-}
-function restore(snap, fields){
-  const app = document.getElementById('app');
-  const byId = new Map(fieldList(app).map(x => [x.id, x.el]));
-  if (fields) snap.fields.forEach(f => {
-    const el = byId.get(f.id);
-    if (!el) return;
-    if (el.type === 'checkbox' || el.type === 'radio') el.checked = f.checked;
-    else el.value = f.value;
-  });
-  app.querySelectorAll('input[name="pos"]').forEach(syncOpt);
-  snap.scroll.forEach(([s, t]) => { const el = document.querySelector(s); if (el) el.scrollTop = t; });
-  if (snap.focus) {
-    const el = byId.get(snap.focus.id);
-    if (el) {
-      el.focus({preventScroll: true});
-      try { if (snap.focus.start !== null) el.setSelectionRange(snap.focus.start, snap.focus.end); } catch (e) {}
-    }
-  }
-}
-
-function renderModal(){
-  const m = document.getElementById('modal');
-  const c = S.confirm;
-  if (!c) { m.hidden = true; m.innerHTML = ''; return; }
-  if (c.enroll) {
-    m.hidden = false;
-    const card = m.querySelector('.enroll-card');
-    if (card && !m.classList.contains('closing')) { card.querySelector('.modal-actions').innerHTML = enrollActionsHtml(); return; }
-    m.classList.remove('closing'); m.innerHTML = enrollCardHtml(); return;
-  }
-  m.hidden = false;
-  m.classList.remove('closing');
-  m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-      <h2 id="mtitle">${esc(c.title)}</h2>
-      <p>${esc(c.body)}</p>
-      <div class="modal-actions">
-        <button type="button" class="pbtn" data-act="modal-cancel">Cancel</button>
-        <button type="button" class="${c.danger ? 'pbtn danger' : 'primary'}" data-act="modal-ok">${esc(c.ok)}</button>
-      </div>
-    </div>`;
-  m.querySelector('[data-act="modal-cancel"]').focus();
-}
-
-// Plays the closing animation, then runs the optional action.
-function closeModal(after){
-  if (!S.confirm) return;
-  const m = document.getElementById('modal');
-  S.confirm = null;
-  m.classList.add('closing');
-  setTimeout(() => {
-    m.classList.remove('closing');
-    if (!S.confirm) renderModal();
-    if (after) after();
-  }, 200);
-}
-
-/* ---------- WHWai sign-in and enrollment ---------- */
-function enrollActionsHtml(){
-  const st = S.enrollState;
-  const later = st ? '<button type="button" class="pbtn" disabled>Not now</button>' : '<button type="button" class="pbtn" data-act="enroll-later">Not now</button>';
-  const main = st === 'busy' ? '<button type="button" class="primary" disabled><span class="spin-s"></span>Enrolling</button>'
-    : st === 'done' ? '<button type="button" class="primary done" disabled><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
-    : '<button type="button" class="primary" data-act="enroll-now">Enroll</button>';
-  return later + main;
-}
-
-function enrollCardHtml(){
-  return `<div class="modal-card enroll-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
-      <img class="enroll-logo" src="${WHWAI}" alt="">
-      <h2 id="mtitle">Enroll in We Hate Windows AI</h2>
-      <p>Your chats, settings, and other data will be saved to this account.</p>
-      <p class="fine">You can unenroll at any time from We Hate Windows. Unenrolling deletes all We Hate Windows AI data for this account.</p>
-      <div class="enroll-foot"><div class="links"><a href="#" onclick="event.preventDefault()">Privacy Policy</a><a href="#" onclick="event.preventDefault()">Terms of Use</a></div><div class="modal-actions">${enrollActionsHtml()}</div></div>
-    </div>`;
-}
-
-function openEnroll(){
-  S.enrollState = null;
-  S.confirm = {enroll: true};
-  renderModal();
-  const b = document.querySelector('#modal [data-act="enroll-now"]');
-  if (b) b.focus();
-}
-
-function handleEnroll(act){
-  if (act === 'enroll-later') {
-    closeModal();
-    return S.from ? backToWhwai(false) : null;
-  }
-  if (S.enrollState) return;
-  S.enrollState = 'busy';
-  renderModal();
-  setTimeout(() => {
-    S.enrollState = 'done';
-    renderModal();
-    setTimeout(() => {
-      const a = byU(S.me);
-      if (a) a.enrolled = true;
-      S.enrollState = null;
-      closeModal(() => {
-        if (S.from) return backToWhwai(true);
-        render();
-        toast('Enrolled in We Hate Windows AI');
-      });
-    }, 750);
-  }, 900);
-}
-
-function afterAuth(){
-  const a = byU(S.me);
-  S.screen = 'account'; S.auth = '';
-  if (!S.from) return render();
-  if (a && a.enrolled) return backToWhwai(true);
-  render();
-  openEnroll();
-}
-
-function backToWhwai(enrolled){
-  const a = byU(S.me);
-  document.body.classList.add('leaving');
-  setTimeout(() => {
-    const note = document.getElementById('return-note');
-    note.innerHTML = `<div><h2>Returning to We Hate Windows AI</h2>
-      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows as '}${esc(a ? a.name : '')}.</p>
-      <button type="button" class="pbtn" data-act="replay">Start again</button></div>`;
-    document.body.classList.remove('leaving');
-    note.classList.add('on');
-  }, 380);
-}
-
-let exitTimer = null;
-// Fades the outgoing page before a screen change, so the new one never pops in over it.
-function render(opts = {}){
-  const page = document.querySelector('#app .page, #app .auth-card');
-  const leaving = !!page && !opts.instant && (S.screen !== S.lastScreen || !!S.me !== S.lastAuthed || opts.keep === false);
-  if (leaving && !exitTimer) {
-    page.classList.add('out');
-    exitTimer = setTimeout(() => { exitTimer = null; renderNow(opts); }, 160);
-    return;
-  }
-  if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
-  renderNow(opts);
-}
-
-function renderNow(opts = {}){
-  const app = document.getElementById('app');
-  const snap = opts.keep === false ? null : snapshot();
-  const me = S.me ? byU(S.me) : null;
-  document.querySelectorAll('[data-as]').forEach(b => {
-    const pressed = b.dataset.as === 'none' ? !me : !!me && me.u === b.dataset.as;
-    b.setAttribute('aria-pressed', String(pressed));
-  });
-  const auth = !me || S.screen === 'setpw';
-  if (!me) S.screen = S.screen === 'create' ? 'create' : 'signin';
-  let html;
-  const phone = S.view === 'phone';
-  document.body.classList.toggle('phone', phone);
-  if (auth) {
-    html = authHtml();
-  } else {
-    const svcOk = can(me, 'services');
-    const allowed = {account:true, privacy:true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me), services:svcOk, whwai:svcOk, announce:svcOk};
-    if (!allowed[S.screen]) S.screen = 'account';
-    html = phone
-      ? phoneShell(me, pageHtml(me))
-      : `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
-  }
-  const enter = S.screen !== S.lastScreen;
-  S.lastScreen = S.screen;
-  S.lastAuthed = !!S.me;
-  app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
-  app.innerHTML = html;
-  S.annNew = null;
-  if (!auth && S.screen === 'manage') renderMgr(me);
-  if (snap) restore(snap, opts.fields !== false && !auth);
-  if (S.focusIni) {
-    S.focusIni = false;
-    const i = app.querySelector('.ini-in');
-    if (i) i.focus({preventScroll: true});
-  }
-  S.revealProfile = false;
-}
-
-function viewAs(id){
-  S.me = id === 'none' ? null : id;
-  S.screen = S.me ? 'account' : 'signin';
-  S.auth = '';
-  S.mgr = {sel:null, mode:null, q:'', type:'all', rank:'all'};
-  S.notice = null;
-  S.editTask = null;
-  S.profileOpen = false;
-  S.confirm = null;
-  renderModal();
-  render({keep:false});
-}
-
-/* ---------- events ---------- */
-document.addEventListener('input', e => {
-  if (e.target.matches('textarea[aria-label="Announcement"]')) S.ann.text = e.target.value;
-});
-
-document.addEventListener('click', e => {
-  if (e.target.id === 'modal') return (S.confirm && S.confirm.enroll) ? null : closeModal();
-  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view],[data-sw]');
-  if (!el || el.disabled) return;
-  if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
-  if (el.dataset.view !== undefined) { S.view = el.dataset.view; return render({keep:false}); }
-  if (el.dataset.as !== undefined) return viewAs(el.dataset.as);
-  if (el.dataset.sw !== undefined) {
-    S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
-    el.setAttribute('aria-checked', String(S.sw[el.dataset.sw]));
-    if (el.dataset.sw === 'offToday') return render();
-    return;
-  }
-  if (el.dataset.go) {
-    const same = S.screen === el.dataset.go;
-    if (!same) { S.profileOpen = false; S.confirm = null; renderModal(); }
-    S.screen = el.dataset.go; S.auth = ''; S.editTask = null;
-    if (S.screen === 'manage') S.mgr.mode = null;
-    return render({keep: same});
-  }
-  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.open = true; return render({fields:false}); }
-  if (el.dataset.seg) { S.mgr.type = el.dataset.seg; return render(); }
-  if (el.dataset.rank) { S.mgr.rank = el.dataset.rank; return render(); }
-
-  const me = byU(S.me);
-  const a = me ? byU(el.dataset.u || S.me) : null;
-  switch (el.dataset.act) {
-    case 'signout':
-      S.me = null; S.screen = 'signin'; S.auth = ''; S.authVals = {}; S.profileOpen = false; S.confirm = null; renderModal(); return render({keep:false});
-    case 'toggle-staff': {
-      // Toggle in place so the group animates instead of re-rendering.
-      S.staffOpen = !S.staffOpen;
-      el.setAttribute('aria-expanded', String(S.staffOpen));
-      el.nextElementSibling?.classList.toggle('closed', !S.staffOpen);
-      return;
-    }
-    case 'toggle-profile': {
-      const sec = document.querySelector('#app .photo');
-      if (S.profileOpen && sec) {
-        sec.classList.add('out'); S.revealProfile = false;
-        return setTimeout(() => { S.profileOpen = false; render(); }, 160);
-      }
-      S.profileOpen = !S.profileOpen; S.revealProfile = S.profileOpen; S.focusIni = S.profileOpen; return render();
-    }
-    case 'upload':
-      return document.getElementById('photo-file').click();
-    case 'color':
-      if (me) { me.color = el.dataset.c; render(); } return;
-    case 'enroll':
-      if (me) return openEnroll();
-      return;
-    case 'unenroll':
-      if (me) S.confirm = {title:'Unenroll from We Hate Windows AI?', body:'Unenrolling deletes all We Hate Windows AI data for this account.', ok:'Unenroll', danger:true, run:() => { me.enrolled = false; toast('Unenrolled from We Hate Windows AI'); render(); }};
-      return renderModal();
-    case 'download':
-      return toast('Preparing your download');
-    case 'whwai-data':
-      return toast('Opens your We Hate Windows AI data');
-    case 'delete-account':
-      S.confirm = {title:'Delete account?', body:'This removes your We Hate Windows account. This cannot be undone.', ok:'Delete account', danger:true, run:() => toast('Account deleted')};
-      return renderModal();
-    case 'whats-new':
-      return toast('What\'s new opens here');
-    case 'fmt':
-      return;
-    case 'ann-link':
-      S.ann.linkOpen = !S.ann.linkOpen; return render({fields:false});
-    case 'preset-maint':
-      S.ann.text = ANN_PRESET; return render({fields:false});
-    case 'post-announce': {
-      const text = S.ann.text.trim();
-      if (!text) return toast('Write an announcement first');
-      const annId = nextAnnId++;
-      S.annNew = annId;
-      S.ann.prev.unshift({id: annId, text, date: 'Dec 30, 2026'});
-      S.ann.text = ''; S.ann.linkOpen = false;
-      toast('Announcement posted');
-      return render({fields:false});
-    }
-    case 'post-again': {
-      const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
-      if (p) { S.ann.text = p.text; render({fields:false}); }
-      return;
-    }
-    case 'save-powers': {
-      document.querySelectorAll('input[data-pow]').forEach(cb => {
-        const p = POSITIONS[Number(cb.dataset.pow)];
-        if (!p.locked) p.powers[cb.dataset.k] = cb.checked;
-      });
-      toast('Powers saved'); return;
-    }
-    case 'add-start':
-      S.mgr.mode = 'add'; S.mgr.open = true; return render({fields:false});
-    case 'add-cancel':
-      S.mgr.mode = null; S.mgr.open = false; return render({fields:false});
-    case 'mgr-cancel':
-      S.mgr.open = false; return render({fields:false});
-    case 'mgr-back':
-      S.mgr.open = false; return render({fields:false});
-    case 'set-pos': {
-      const target = byU(el.dataset.u);
-      const sel = document.querySelector('#mdetail input[name="pos"]:checked');
-      if (!target || !sel) { toast('Choose a position'); return; }
-      const pos = sel.value;
-      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
-      if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
-      if (target.pos === pos) { toast('No change'); return; }
-      target.pos = pos;
-      toast(`${target.name} is now ${pos}`);
-      return render();
-    }
-    case 'remove': {
-      const target = byU(el.dataset.u);
-      if (!target) return;
-      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
-      target.pos = null;
-      toast(`${target.name} is no longer in a position`);
-      return render();
-    }
-    case 'copy':
-      if (navigator.clipboard) navigator.clipboard.writeText(el.dataset.v).then(() => toast('Copied'), () => toast('Select the password to copy it'));
-      else toast('Select the password to copy it');
-      return;
-    case 'notice-close':
-      S.notice = null; return render();
-    case 'done': case 'reopen': {
-      const t = tasks.find(x => x.id === Number(el.dataset.id));
-      if (t) { t.done = el.dataset.act === 'done'; toast(t.done ? 'Marked done' : 'Reopened'); }
-      return render();
-    }
-    case 'edit':
-      S.editTask = Number(el.dataset.id); return render();
-    case 'edit-cancel':
-      S.editTask = null; return render({fields:false});
-    case 'modal-cancel':
-      return closeModal();
-    case 'modal-ok': {
-      const c = S.confirm;
-      if (!c) return;
-      el.appendChild(Object.assign(document.createElement('span'), {className: 'btn-ripple'}));
-      return closeModal(c.run);
-    }
-    default:
-  }
-});
-
-document.addEventListener('input', e => {
-  if (e.target.matches('[data-ini]')) {
-    const me = byU(S.me);
-    e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
-    if (me) {
-      me.initials = e.target.value;
-      const t = document.getElementById('ptxt');
-      if (t) t.textContent = initialsOf(me);
-    }
-    return;
-  }
-  if (e.target.matches('[data-q]')) {
-    S.mgr.q = e.target.value;
-    const me = byU(S.me);
-    if (me) renderMgr(me, true);
-  }
-});
-
-document.addEventListener('change', e => {
-  const t = e.target;
-  if (t.matches('input[name="pos"]')) { document.querySelectorAll('input[name="pos"]').forEach(syncOpt); return; }
-  if (t.matches('[data-hide]')) {
-    const me = byU(S.me); if (me) me.hidePhoto = t.checked;
-    return;
-  }
-  if (t.matches('[data-ini]')) {
-    const me = byU(S.me);
-    if (me && !t.value) { me.initials = ''; render(); }
-    return;
-  }
-  if (t.id === 'photo-file') {
-    const f = t.files[0];
-    t.value = '';
-    const me = byU(S.me);
-    if (!f || !me) return;
-    if (!f.type.startsWith('image/')) { toast('Choose an image file'); return; }
-    const r = new FileReader();
-    r.onload = () => {
-      me.photo = r.result;
-      me.photoState = 'checking';
-      render();
-      setTimeout(() => {
-        me.photoState = null;
-        if (S.me === me.u && S.screen === 'account') render();
-      }, 1500);
-    };
-    r.readAsDataURL(f);
-  }
-});
-
-document.addEventListener('submit', e => {
-  const f = e.target;
-  if (!f.dataset.form) return;
-  e.preventDefault();
-  const fd = new FormData(f);
-  const val = k => String(fd.get(k) ?? '').trim();
-  if (f.dataset.form === 'signin' || f.dataset.form === 'create') {
-    S.authVals = Object.fromEntries([...fd.entries()].filter(([k]) => !/pass|confirm/.test(k)));
-  }
-  switch (f.dataset.form) {
-    case 'signin': {
-      const a = byU(val('username').toLowerCase());
-      if (!a || a.pw !== String(fd.get('password') ?? '')) {
-        S.auth = 'That username or password is not right.'; return render();
-      }
-      S.me = a.u; S.auth = '';
-      if (a.mustChange) { S.screen = 'setpw'; return render(); }
-      return afterAuth();
-    }
-    case 'create': {
-      const name = val('name'), u = val('username'), pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
-      if (!name) S.auth = 'Enter your full name.';
-      else if (!usernameOk(u)) S.auth = 'Usernames are 3 to 20 lowercase letters.';
-      else if (byU(u)) S.auth = 'That username is taken.';
-      else if (pw.length < 8) S.auth = 'Use at least 8 characters.';
-      else if (pw !== cf) S.auth = 'Passwords do not match.';
-      else {
-        accounts.push({u, name, pos:null, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw});
-        S.me = u; S.screen = 'account'; S.auth = ''; S.authVals = {};
-        toast('Account created');
-      }
-      return render();
-    }
-    case 'setpw': {
-      const pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
-      const a = byU(S.me);
-      if (pw.length < 8) S.auth = 'Use at least 8 characters.';
-      else if (pw !== cf) S.auth = 'Passwords do not match.';
-      else if (a) {
-        a.pw = pw; a.mustChange = false;
-        S.auth = '';
-        toast('Password updated');
-        return afterAuth();
-      }
-      return render({fields:false});
-    }
-    case 'add-employee': {
-      const me = byU(S.me);
-      const u = val('username'), name = val('name'), pos = String(fd.get('pos') ?? '');
-      if (!usernameOk(u)) return toast('Usernames are 3 to 20 lowercase letters.');
-      if (byU(u)) return toast('That username is taken.');
-      if (!name) return toast('Enter a full name.');
-      if (!pos) return toast('Choose a position.');
-      if (!canSetPos(me, posOf(pos))) return toast('You cannot give that position.');
-      const pw = tempPw();
-      accounts.push({u, name, pos, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:true, pw});
-      S.notice = {u, pw};
-      S.mgr.mode = null; S.mgr.sel = u;
-      return render();
-    }
-    case 'assign': {
-      const me = byU(S.me);
-      const to = val('to'), title = val('title'), details = val('details'), due = val('due'), pri = val('pri') || 'Normal';
-      if (!canAssign(me)) return;
-      if (!to || !title || !due) return toast('Add a title and due date.');
-      tasks.push({id:nextTaskId++, title, details, to, from:me.u, due, pri, done:false});
-      toast('Task assigned');
-      return render();
-    }
-    case 'edit-task': {
-      const t = tasks.find(x => x.id === Number(f.dataset.id));
-      const title = val('title');
-      if (t && title) t.title = title;
-      S.editTask = null;
-      toast('Task updated');
-      return render();
-    }
-    default:
-  }
-});
-
-document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && !(S.confirm && S.confirm.enroll)) closeModal();
-});
-
-S.from = new URLSearchParams(location.search).get('from') === 'whwai' ? 'whwai' : null;
-document.body.insertAdjacentHTML('beforeend', '<div class="return-note" id="return-note"></div>');
-document.addEventListener('click', e => {
-  if (e.target.closest('[data-act="replay"]')) location.reload();
-});
-render();
 </script>
 </body>
 </html>

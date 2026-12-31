@@ -627,7 +627,7 @@ function accountHtml(a){
       ${staff ? `<p class="ppos">${esc(a.pos)} · ${rk}</p>` : ''}
     </div>
   </div>
-  ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">` : ''}
+  ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">
     <div class="ed">
       <div>
         <h3 class="lab2">Initials</h3>
@@ -644,7 +644,7 @@ function accountHtml(a){
       <div class="btns">${photoStatus}<button type="button" class="pbtn" data-act="upload">Upload photo</button></div>
       <label class="check ${a.photo ? '' : 'off'}"><input class="cb" type="checkbox" data-hide ${a.photo ? '' : 'disabled'} ${a.hidePhoto ? 'checked' : ''}>Hide from other users</label>
     </div>
-  ${S.profileOpen ? '</section>' : ''}`;
+  </section>` : ''}`;
 }
 
 /* ---------- data, services and announcements ---------- */

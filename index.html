@@ -246,6 +246,51 @@ body.phone .stage{height:auto;min-height:100vh;display:flex;align-items:center;j
 .pp{padding:14px 16px;margin-bottom:12px}
 .pp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
 .pp-r{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:14px;border-top:1px solid var(--border)}
+.enroll-card p{margin:0 0 14px}
+.enroll-card .fine{font-size:13px;color:var(--mute)}
+.enroll-card .links{display:flex;gap:16px;font-size:13px;margin:0 0 20px}
+.enroll-card .links a{color:#2559c9;text-decoration:none}
+.enroll-card .links a:hover{text-decoration:underline}
+.enroll-card .primary{min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.enroll-card .primary.done{background:#1f7a3a}
+.enroll-card .primary:disabled{opacity:.85}
+.switch{position:relative;width:44px;height:26px;border:0;border-radius:999px;background:var(--sel);flex:none;padding:0;cursor:pointer;transition:background .2s ease}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:transform .2s ease}
+.switch[aria-checked="true"]{background:var(--ink)}
+.switch[aria-checked="true"]::after{transform:translateX(18px)}
+.countdown{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--mute);white-space:nowrap}
+.countdown svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:1}
+.switch-wrap{display:flex;align-items:center;gap:12px;flex:none}
+.card-pad{padding:6px 18px}
+.card-pad .row{border:0;border-radius:0;background:transparent;min-height:58px;padding:10px 0}
+.card-pad .row + .row{border-top:1px solid var(--border)}
+.head-row{display:flex;align-items:center;gap:14px;margin:0 0 18px}
+.head-row h2{margin:0;font:600 20px/1.25 var(--f)}
+.back-btn{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;border:0;background:none;padding:0;font:500 14px var(--f);color:var(--mute);cursor:pointer}
+.back-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.lnk-btn{border:0;background:none;padding:0;font:500 14px var(--f);color:#2559c9;cursor:pointer}
+.fmt{display:flex;gap:4px;padding:8px;border:1px solid var(--fborder);border-radius:12px;background:var(--panel)}
+.fmt button{min-width:34px;height:32px;border:0;background:transparent;border-radius:8px;font:600 14px var(--f);color:var(--ink);cursor:pointer}
+.fmt button:hover{background:var(--chip)}
+.compose-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--border)}
+.ann-list{display:flex;flex-direction:column;gap:8px}
+.ann-item{display:flex;align-items:flex-start;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px}
+.ann-item p{margin:0;font-size:15px}
+.ann-item .grow{min-width:0}
+.ann-presets{display:flex;flex-wrap:wrap;gap:8px}
+.ann-link{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (prefers-reduced-motion:reduce){.switch,.switch::after{transition:none}}
+.spin-s{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;display:inline-block;animation:spinS .8s linear infinite}
+@keyframes spinS{to{transform:rotate(360deg)}}
+.ck{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.ck path{stroke-dasharray:24;stroke-dashoffset:24;animation:drawCk .4s .05s ease forwards}
+@keyframes drawCk{to{stroke-dashoffset:0}}
+.auth-sub{margin:-4px 0 18px;font-size:14px;color:var(--mute)}
+body.leaving{opacity:0;transition:opacity .35s ease}
+.return-note{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:var(--page);text-align:center;padding:24px}
+.return-note.on{display:grid;animation:fadeIn .3s ease-out both}
+.return-note h2{margin:0 0 8px;font:600 20px/1.25 var(--f)}
+.return-note p{margin:0 0 18px;color:var(--mute);font-size:15px}
 </style>
 </head>
 <body>
@@ -326,8 +371,19 @@ const S = {
   focusIni: false,
   confirm: null,
   staffOpen: true,
-  view: 'desktop'
+  view: 'desktop',
+  // WHWai settings and announcement toggles. Placeholder values until the backend is connected.
+  sw: {enabled: true, early: false, stim: false, offToday: false, dismiss: true},
+  ann: {
+    text: '',
+    linkOpen: false,
+    prev: [
+      {id: 1, text: 'Scheduled maintenance tonight', date: 'Dec 28, 2026'},
+      {id: 2, text: 'Stimulation mode update', date: 'Dec 22, 2026'}
+    ]
+  }
 };
+let nextAnnId = 3;
 const av = k => esc(S.authVals[k] ?? '');
 
 const I = {
@@ -335,7 +391,12 @@ const I = {
   staff:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   tasks:'<svg viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
   out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
-  pencil:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+  pencil:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  shield:'<svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
+  apps:'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>',
+  bell:'<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+  clock:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  back:'<svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>'
 };
 
 /* ---------- helpers ---------- */
@@ -413,7 +474,7 @@ function authHtml(){
       <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
     </form>
     <p class="foot-link">Have an account? <button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
-  return `<div class="auth-card">${head}<h2 class="ct2">Sign in</h2>
+  return `<div class="auth-card">${head}<h2 class="ct2">Sign in</h2>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}
     <form data-form="signin" novalidate>
       <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
@@ -427,7 +488,13 @@ function sidebar(me){
   const sc = S.screen;
   const staff = isStaff(me);
   const inRanking = sc === 'ranking' || sc === 'powers';
-  let nav = `<button class="chat ${sc === 'account' ? 'on' : ''}" data-go="account">${I.user}Account</button>`;
+  const svc = can(me, 'services');
+  let nav = `<button class="chat ${sc === 'account' ? 'on' : ''}" data-go="account">${I.user}Account</button>
+    <button class="chat ${sc === 'privacy' ? 'on' : ''}" data-go="privacy">${I.shield}Data &amp; privacy</button>`;
+  if (svc) {
+    nav += `<button class="chat ${ADMIN_SCREENS.includes(sc) && sc !== 'announce' ? 'on' : ''}" data-go="services">${I.apps}Services</button>
+    <button class="chat ${sc === 'announce' ? 'on' : ''}" data-go="announce">${I.bell}Announcements</button>`;
+  }
   if (staff) {
     const open = S.staffOpen;
     nav += `<button class="chat parent" type="button" data-act="toggle-staff" aria-expanded="${open}">${I.staff}Staff<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`;
@@ -477,15 +544,116 @@ function accountHtml(a){
       <div class="btns">${photoStatus}<button type="button" class="pbtn" data-act="upload">Upload photo</button></div>
       <label class="check ${a.photo ? '' : 'off'}"><input class="cb" type="checkbox" data-hide ${a.photo ? '' : 'disabled'} ${a.hidePhoto ? 'checked' : ''}>Hide from other users</label>
     </div>
-  ${S.profileOpen ? '</section>' : ''}
-  <h3 class="sec">Services</h3>
-  <div class="rows">
-    <div class="row"><img class="svc" src="${WHWAI}" alt=""><div class="grow"><span class="name">WHWai</span></div>
-      ${a.enrolled
-        ? '<span class="pill ok">Enrolled</span><button type="button" class="pbtn danger" data-act="unenroll">Unenroll</button>'
-        : '<button type="button" class="pbtn" data-act="enroll">Enroll</button>'}
+  ${S.profileOpen ? '</section>' : ''}`;
+}
+
+/* ---------- data, services and announcements ---------- */
+const ADMIN_SCREENS = ['services', 'whwai', 'announce'];
+const ANN_PRESET = 'Scheduled maintenance tonight. We Hate Windows will be unavailable for a short time. Thanks for your patience.';
+
+function privacyHtml(a){
+  const on = a.enrolled;
+  return `<section class="card" style="padding:18px 20px;margin-bottom:22px">
+      <h2 class="ct" style="margin-bottom:14px">All account data</h2>
+      <div class="rows">
+        <div class="row"><div class="grow"><span class="name">Download</span></div><button type="button" class="pbtn" data-act="download">Download</button></div>
+        <div class="row"><div class="grow"><span class="name">Delete account</span></div><button type="button" class="pbtn danger" data-act="delete-account">Delete account</button></div>
+      </div>
+    </section>
+    <h3 class="sec">Services</h3>
+    <div class="rows">
+      <div class="row">
+        <img class="svc" src="${WHWAI}" alt="">
+        <div class="grow"><span class="name">We Hate Windows AI</span><span class="meta">${on ? 'Enrolled. Your chats and settings are saved to this account.' : 'Not enrolled. Enroll to use We Hate Windows AI.'}</span></div>
+        <div class="actions-row">
+          <button type="button" class="pbtn" data-act="whwai-data">Manage We Hate Windows AI data</button>
+          ${on
+            ? '<button type="button" class="pbtn danger" data-act="unenroll">Unenroll</button>'
+            : '<button type="button" class="primary" data-act="enroll">Enroll</button>'}
+        </div>
+      </div>
+    </div>`;
+}
+
+function servicesHtml(){
+  return `<h2 class="ct" style="margin-bottom:14px">Services</h2>
+    <div class="rows">
+      <button type="button" class="row" data-go="whwai" style="width:100%;text-align:left;cursor:pointer;color:var(--ink)">
+        <img class="svc" src="${WHWAI}" alt="">
+        <div class="grow"><span class="name">We Hate Windows AI</span><span class="meta">Early access, account creation, and other settings.</span></div>
+        ${I.back.replace('m15 18-6-6 6-6', 'm9 18 6-6-6-6')}
+      </button>
+    </div>`;
+}
+
+function countdownText(){
+  // Stimulation off for today resets at midnight Hawaii time, which is 10:00 UTC.
+  const now = Date.now();
+  const d = new Date();
+  let next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 10);
+  if (next <= now) next += 86400000;
+  const ms = next - now;
+  return `Turns back on in ${Math.floor(ms / 3600000)}h ${Math.floor(ms % 3600000 / 60000)}m`;
+}
+
+function sw(key, label, extra = ''){
+  return `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${S.sw[key]}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
+}
+
+function whwaiHtml(){
+  return `<button type="button" class="back-btn" data-go="services">${I.back}Services</button>
+    <div class="head-row"><img class="svc" src="${WHWAI}" alt=""><h2>We Hate Windows AI</h2></div>
+    <h3 class="sec">Access</h3>
+    <div class="card card-pad" style="margin-bottom:22px">
+      <div class="row"><div class="grow"><span class="name">Enabled</span></div>${sw('enabled', 'Enabled')}</div>
+      <div class="row"><div class="grow"><span class="name">Account creation</span></div>
+        <div class="selwrap" style="width:190px"><select class="in" aria-label="Account creation"><option>Open</option><option>Invite only</option><option>Closed</option></select></div></div>
+      <div class="row"><div class="grow"><span class="name">Early access</span></div>${sw('early', 'Early access')}</div>
     </div>
-  </div>`;
+    <div class="row" style="margin-bottom:22px">
+      <div class="grow"><span class="name">What's new</span></div>
+      <button type="button" class="lnk-btn" data-act="whats-new">Edit</button>
+    </div>
+    <h3 class="sec">Advanced</h3>
+    <div class="card card-pad">
+      <div class="row"><div class="grow"><span class="name">Stimulation mode</span></div>${sw('stim', 'Stimulation mode')}</div>
+      <div class="row"><div class="grow"><span class="name">Turn off the account requirement for today</span></div>
+        ${sw('offToday', 'Turn off the account requirement for today', S.sw.offToday ? `<span class="countdown">${I.clock}${countdownText()}</span>` : '')}
+      </div>
+    </div>`;
+}
+
+function annItemHtml(p){
+  return `<div class="ann-item"><div class="grow"><p>${esc(p.text)}</p><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pbtn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
+}
+
+function announceHtml(){
+  const linkOpen = S.ann.linkOpen;
+  return `<h2 class="ct">Announcements</h2>
+    <p class="meta" style="margin:4px 0 18px">Shown to everyone on We Hate Windows.</p>
+    <div class="card" style="padding:16px 18px;margin-bottom:22px">
+      <div class="fmt" role="toolbar" aria-label="Formatting">
+        <button type="button" data-act="fmt" aria-label="Bold"><b>B</b></button>
+        <button type="button" data-act="fmt" aria-label="Italic"><i>I</i></button>
+        <button type="button" data-act="fmt" aria-label="Underline"><u>U</u></button>
+        <button type="button" data-act="fmt" aria-label="Link"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
+        <button type="button" data-act="fmt" aria-label="List"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+      </div>
+      <textarea class="in ta" style="margin-top:10px;min-height:110px" aria-label="Announcement" placeholder="Write an announcement">${esc(S.ann.text)}</textarea>
+      ${linkOpen ? `<div class="ann-link">
+        <input class="in" aria-label="Link text" placeholder="Link text">
+        <input class="in" aria-label="Link URL" placeholder="https://">
+      </div>` : ''}
+      <div class="compose-row"><div class="grow"><span class="name">Dismissable</span></div>${sw('dismiss', 'Dismissable')}</div>
+      <div class="compose-row"><span class="name">Posted on</span><span class="meta" style="margin:0">Dec 30, 2026</span></div>
+      <div class="compose-row"><span class="name">Link</span><button type="button" class="pbtn" data-act="ann-link">${linkOpen ? 'Remove link' : 'Add link'}</button></div>
+      <div class="compose-row" style="padding-bottom:0">
+        <div class="ann-presets"><button type="button" class="pbtn" data-act="preset-maint">Scheduled maintenance</button></div>
+        <button type="button" class="primary" data-act="post-announce">Post announcement</button>
+      </div>
+    </div>
+    <h3 class="sec">Previous</h3>
+    <div class="ann-list">${S.ann.prev.map(annItemHtml).join('')}</div>`;
 }
 
 function ladderHtml(current, me, locked){
@@ -656,21 +824,32 @@ function pageHtml(me){
     case 'powers': return powersHtml();
     case 'manage': return manageHtml();
     case 'tasks': return tasksHtml(me);
+    case 'privacy': return privacyHtml(me);
+    case 'services': return servicesHtml();
+    case 'whwai': return whwaiHtml();
+    case 'announce': return announceHtml();
     default: return accountHtml(me);
   }
 }
 
 /* ---------- phone layout ---------- */
-const PHONE_TITLE = {account:'Account', ranking:'Staff', manage:'Manage', powers:'Powers', tasks:'Tasks'};
+const PHONE_TITLE = {account:'Account', privacy:'Data & privacy', ranking:'Staff', manage:'Manage', powers:'Powers', tasks:'Tasks', services:'Services', whwai:'We Hate Windows AI', announce:'Announcements'};
 function phoneShell(me, inner){
   const staffScreen = ['ranking', 'manage', 'powers'].includes(S.screen);
+  const adminScreen = ADMIN_SCREENS.includes(S.screen);
   const cur = S.screen === 'powers' ? 'ranking' : S.screen;
-  const subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
-  const tabs = [['account', 'Account', I.user]].concat(isStaff(me) ? [['ranking', 'Staff', I.staff], ['tasks', 'Tasks', I.tasks]] : []);
+  let subs = [];
+  if (staffScreen) subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
+  if (adminScreen) subs = [['services', 'Services'], ['announce', 'Announcements']];
+  const tabs = [['account', 'Account', I.user], ['privacy', 'Privacy', I.shield]]
+    .concat(isStaff(me) ? [['ranking', 'Staff', I.staff], ['tasks', 'Tasks', I.tasks]] : [])
+    .concat(can(me, 'services') ? [['services', 'Services', I.apps]] : []);
+  const current = s => s === 'ranking' ? staffScreen : s === 'services' ? adminScreen : S.screen === s;
+  const subCur = s => s === 'services' && S.screen === 'whwai' ? true : cur === s;
   return `<header class="pbar"><img class="pbadge" src="${BADGE}" alt=""><span class="pt">${PHONE_TITLE[S.screen] || ''}</span>${avatar(me, 'av')}</header>
     <section class="page">${inner}</section>
-    ${staffScreen ? `<nav class="psub" aria-label="Staff" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${cur === s ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
-    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${(s === 'ranking' ? staffScreen : S.screen === s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
+    ${subs.length ? `<nav class="psub" aria-label="${adminScreen ? 'Services' : 'Staff'}" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${subCur(s) ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
+    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${current(s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
 }
 function phonePowers(){
   return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to staff</button><button type="button" class="primary" data-act="save-powers">Save</button></div>` +
@@ -739,6 +918,7 @@ function renderModal(){
   const m = document.getElementById('modal');
   const c = S.confirm;
   if (!c) { m.hidden = true; m.innerHTML = ''; return; }
+  if (c.enroll) { m.hidden = false; m.classList.remove('closing'); m.innerHTML = enrollCardHtml(); return; }
   m.hidden = false;
   m.classList.remove('closing');
   m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
@@ -765,6 +945,74 @@ function closeModal(after){
   }, 200);
 }
 
+/* ---------- WHWai sign-in and enrollment ---------- */
+function enrollCardHtml(){
+  const st = S.enrollState;
+  const later = st ? '<button type="button" class="pbtn" disabled>Not now</button>' : '<button type="button" class="pbtn" data-act="enroll-later">Not now</button>';
+  const main = st === 'busy' ? '<button type="button" class="primary" disabled><span class="spin-s"></span>Enrolling</button>'
+    : st === 'done' ? '<button type="button" class="primary done" disabled><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
+    : '<button type="button" class="primary" data-act="enroll-now">Enroll</button>';
+  return `<div class="modal-card enroll-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+      <h2 id="mtitle">Enroll in We Hate Windows AI</h2>
+      <p>Your chats, settings, and other data will be saved to this account.</p>
+      <p class="fine">You can unenroll at any time from We Hate Windows. Unenrolling deletes all We Hate Windows AI data for this account.</p>
+      <div class="links"><a href="#" onclick="event.preventDefault()">Privacy Policy</a><a href="#" onclick="event.preventDefault()">Terms of Use</a></div>
+      <div class="modal-actions">${later}${main}</div>
+    </div>`;
+}
+
+function openEnroll(){
+  S.enrollState = null;
+  S.confirm = {enroll: true};
+  renderModal();
+  const b = document.querySelector('#modal [data-act="enroll-now"]');
+  if (b) b.focus();
+}
+
+function handleEnroll(act){
+  if (act === 'enroll-later') {
+    S.confirm = null; renderModal();
+    return S.from ? backToWhwai(false) : null;
+  }
+  if (S.enrollState) return;
+  S.enrollState = 'busy';
+  renderModal();
+  setTimeout(() => {
+    S.enrollState = 'done';
+    renderModal();
+    setTimeout(() => {
+      const a = byU(S.me);
+      if (a) a.enrolled = true;
+      S.enrollState = null; S.confirm = null; renderModal();
+      if (S.from) return backToWhwai(true);
+      render();
+      toast('Enrolled in We Hate Windows AI');
+    }, 750);
+  }, 900);
+}
+
+function afterAuth(){
+  const a = byU(S.me);
+  S.screen = 'account'; S.auth = '';
+  if (!S.from) return render();
+  if (a && a.enrolled) return backToWhwai(true);
+  render();
+  openEnroll();
+}
+
+function backToWhwai(enrolled){
+  const a = byU(S.me);
+  document.body.classList.add('leaving');
+  setTimeout(() => {
+    const note = document.getElementById('return-note');
+    note.innerHTML = `<div><h2>Returning to We Hate Windows AI</h2>
+      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows as '}${esc(a ? a.name : '')}.</p>
+      <button type="button" class="pbtn" data-act="replay">Start again</button></div>`;
+    document.body.classList.remove('leaving');
+    note.classList.add('on');
+  }, 380);
+}
+
 function render(opts = {}){
   const app = document.getElementById('app');
   const snap = opts.keep === false ? null : snapshot();
@@ -781,7 +1029,8 @@ function render(opts = {}){
   if (auth) {
     html = authHtml();
   } else {
-    const allowed = {account:true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me)};
+    const svcOk = can(me, 'services');
+    const allowed = {account:true, privacy:true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me), services:svcOk, whwai:svcOk, announce:svcOk};
     if (!allowed[S.screen]) S.screen = 'account';
     html = phone
       ? phoneShell(me, pageHtml(me))
@@ -816,12 +1065,23 @@ function viewAs(id){
 }
 
 /* ---------- events ---------- */
+document.addEventListener('input', e => {
+  if (e.target.matches('textarea[aria-label="Announcement"]')) S.ann.text = e.target.value;
+});
+
 document.addEventListener('click', e => {
-  if (e.target.id === 'modal') return closeModal();
-  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view]');
+  if (e.target.id === 'modal') return (S.confirm && S.confirm.enroll) ? null : closeModal();
+  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view],[data-sw]');
   if (!el || el.disabled) return;
+  if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.view !== undefined) { S.view = el.dataset.view; return render({keep:false}); }
   if (el.dataset.as !== undefined) return viewAs(el.dataset.as);
+  if (el.dataset.sw !== undefined) {
+    S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
+    el.setAttribute('aria-checked', String(S.sw[el.dataset.sw]));
+    if (el.dataset.sw === 'offToday') return render();
+    return;
+  }
   if (el.dataset.go) {
     const same = S.screen === el.dataset.go;
     if (!same) { S.profileOpen = false; S.confirm = null; renderModal(); }
@@ -852,11 +1112,39 @@ document.addEventListener('click', e => {
     case 'color':
       if (me) { me.color = el.dataset.c; render(); } return;
     case 'enroll':
-      if (me) S.confirm = {title:'Enroll in WHWai?', body:'WHWai will be turned on for your account.', ok:'Enroll', run:() => { me.enrolled = true; toast('WHWai enrolled'); render(); }};
-      return renderModal();
+      if (me) return openEnroll();
+      return;
     case 'unenroll':
-      if (me) S.confirm = {title:'Unenroll from WHWai?', body:'You will lose access to WHWai until you enroll again.', ok:'Unenroll', danger:true, run:() => { me.enrolled = false; toast('WHWai unenrolled'); render(); }};
+      if (me) S.confirm = {title:'Unenroll from We Hate Windows AI?', body:'Unenrolling deletes all We Hate Windows AI data for this account.', ok:'Unenroll', danger:true, run:() => { me.enrolled = false; toast('Unenrolled from We Hate Windows AI'); render(); }};
       return renderModal();
+    case 'download':
+      return toast('Preparing your download');
+    case 'whwai-data':
+      return toast('Opens your We Hate Windows AI data');
+    case 'delete-account':
+      S.confirm = {title:'Delete account?', body:'This removes your We Hate Windows account. This cannot be undone.', ok:'Delete account', danger:true, run:() => toast('Account deleted')};
+      return renderModal();
+    case 'whats-new':
+      return toast('What\'s new opens here');
+    case 'fmt':
+      return;
+    case 'ann-link':
+      S.ann.linkOpen = !S.ann.linkOpen; return render({fields:false});
+    case 'preset-maint':
+      S.ann.text = ANN_PRESET; return render({fields:false});
+    case 'post-announce': {
+      const text = S.ann.text.trim();
+      if (!text) return toast('Write an announcement first');
+      S.ann.prev.unshift({id: nextAnnId++, text, date: 'Dec 30, 2026'});
+      S.ann.text = ''; S.ann.linkOpen = false;
+      toast('Announcement posted');
+      return render({fields:false});
+    }
+    case 'post-again': {
+      const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
+      if (p) { S.ann.text = p.text; render({fields:false}); }
+      return;
+    }
     case 'save-powers': {
       document.querySelectorAll('input[data-pow]').forEach(cb => {
         const p = POSITIONS[Number(cb.dataset.pow)];
@@ -985,8 +1273,8 @@ document.addEventListener('submit', e => {
         S.auth = 'That username or password is not right.'; return render();
       }
       S.me = a.u; S.auth = '';
-      S.screen = a.mustChange ? 'setpw' : 'account';
-      return render();
+      if (a.mustChange) { S.screen = 'setpw'; return render(); }
+      return afterAuth();
     }
     case 'create': {
       const name = val('name'), u = val('username'), pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
@@ -1009,8 +1297,9 @@ document.addEventListener('submit', e => {
       else if (pw !== cf) S.auth = 'Passwords do not match.';
       else if (a) {
         a.pw = pw; a.mustChange = false;
-        S.screen = 'account'; S.auth = '';
+        S.auth = '';
         toast('Password updated');
+        return afterAuth();
       }
       return render({fields:false});
     }
@@ -1050,9 +1339,14 @@ document.addEventListener('submit', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeModal();
+  if (e.key === 'Escape' && !(S.confirm && S.confirm.enroll)) closeModal();
 });
 
+S.from = new URLSearchParams(location.search).get('from') === 'whwai' ? 'whwai' : null;
+document.body.insertAdjacentHTML('beforeend', '<div class="return-note" id="return-note"></div>');
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-act="replay"]')) location.reload();
+});
 render();
 </script>
 </body>

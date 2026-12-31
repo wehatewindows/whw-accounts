@@ -251,7 +251,7 @@ body.phone .stage{height:auto;min-height:100vh;display:flex;align-items:center;j
 .enroll-card .links{display:flex;gap:16px;font-size:13px;margin:0 0 20px}
 .enroll-card .links a{color:#2559c9;text-decoration:none}
 .enroll-card .links a:hover{text-decoration:underline}
-.enroll-card .primary{min-width:104px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.enroll-card .primary{min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .enroll-card .primary.done{background:#1f7a3a}
 .enroll-card .primary:disabled{opacity:.85}
 .switch{position:relative;width:44px;height:26px;border:0;border-radius:999px;background:var(--sel);flex:none;padding:0;cursor:pointer;transition:background .2s ease}
@@ -422,7 +422,7 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .enroll-card h2{font:600 20px/1.3 var(--f)}
 .enroll-logo{display:block;width:52px;height:52px;margin:0 0 18px}
 .enroll-card .enroll-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px}
-.enroll-card .modal-actions .pbtn,.enroll-card .modal-actions .primary{height:40px;border-radius:999px;padding:0 20px}
+.enroll-card .modal-actions .pbtn,.enroll-card .modal-actions .primary{height:38px;border-radius:999px;padding:0 20px;font-size:15px}
 .enroll-card .links{margin:0}
 .dcard .dtxt p{max-width:430px}
 .svc-card{align-items:flex-start;padding-top:20px}
@@ -481,7 +481,7 @@ const POSITIONS = [
 
 // Placeholder accounts. Every placeholder password is "placeholder".
 let accounts = [
-  {u:'mayak', name:'Maya Kim', pos:null, color:'#3f6ce0', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'mayak', name:'Maya Kim', pos:null, color:'#2559c9', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
   {u:'ivanp', name:'Ivan Petrov', pos:null, color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
   {u:'ellism', name:'Ellis Marsh', pos:'CEO', color:'#3f6ce0', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
   {u:'priyas', name:'Priya Shah', pos:'Administration Department', color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},

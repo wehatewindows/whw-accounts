@@ -1,0 +1,1059 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>We Hate Windows Accounts</title>
+<style>
+:root{--frame:#bdbdbd;--side:#e6e6e6;--chip:#dcdcdc;--sel:#c9c9c9;--page:#fff;--card:#fff;--panel:#f7f7f7;--border:#e4e4e4;--fborder:#d5d5d5;--field:#fff;--ink:#111;--mute:#666;--ok:#1f7a3a;--ok-bg:#e7f6ec;--danger:#b52a2a;--link:#2559c9;--f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frame:#3a3a3c;--side:#1c1c1e;--chip:#2c2c2e;--sel:#3a3a3f;--page:#111114;--card:#1c1c1e;--panel:#1c1c1e;--border:#3a3a3c;--fborder:#48484a;--field:#2c2c2e;--ink:#f2f2f2;--mute:#a1a1a6;--ok:#7ee09a;--ok-bg:#163524;--danger:#ff8a8a;--link:#8fb4ff;color-scheme:dark}}
+:root[data-theme="dark"]{--frame:#3a3a3c;--side:#1c1c1e;--chip:#2c2c2e;--sel:#3a3a3f;--page:#111114;--card:#1c1c1e;--panel:#1c1c1e;--border:#3a3a3c;--fborder:#48484a;--field:#2c2c2e;--ink:#f2f2f2;--mute:#a1a1a6;--ok:#7ee09a;--ok-bg:#163524;--danger:#ff8a8a;--link:#8fb4ff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--page);color:var(--ink);font:15px/1.45 var(--f);min-width:1040px}
+button,input,select,textarea{font:inherit;color:inherit}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+img{display:block}
+
+/* Prototype bar (not part of the product) */
+.demo{height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1d1d1f;color:#e8e8ea;font:500 13px var(--f)}
+.demo b{opacity:.6;font-weight:500;margin-right:6px}
+.demo button{border:0;background:#333336;color:#f2f2f2;border-radius:999px;padding:6px 12px;cursor:pointer;font:500 13px var(--f)}
+.demo button[aria-pressed="true"]{background:#f2f2f2;color:#111}
+
+.stage{height:calc(100% - 48px);min-height:700px;padding:12px}
+.frame{width:100%;height:100%;border:5px solid var(--frame);border-radius:36px;padding:12px;display:flex;gap:16px;overflow:hidden;background:var(--page)}
+.frame.auth{justify-content:center;align-items:center}
+
+/* Sidebar */
+.side{width:280px;flex:none;background:var(--side);border-radius:22px;padding:14px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 4px 12px;border-bottom:3px solid #c4c4c4;margin-bottom:12px}
+.brand h1{margin:0;font:400 22px/1.2 var(--f);white-space:nowrap}
+.badge{width:34px;height:34px;border-radius:50%;flex:none}
+.nav{display:flex;flex-direction:column;gap:4px}
+.chat{display:flex;align-items:center;gap:10px;width:100%;min-height:38px;border:0;background:var(--chip);border-radius:12px;padding:7px 14px;font:500 14.5px/1.3 var(--f);color:var(--ink);text-align:left;cursor:pointer}
+.chat.parent{cursor:default}
+.chat svg{opacity:.7}
+.chat.on{background:var(--sel);box-shadow:inset 0 0 0 1px #aaa}
+.chat.sub{background:transparent;min-height:0;padding:5px 14px 5px 40px;font:400 14px/1.3 var(--f)}
+.chat.sub.on{background:var(--sel);box-shadow:inset 0 0 0 1px #aaa}
+.foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px}
+.who{font-size:14px;font-weight:500;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.circle{width:30px;height:30px;border-radius:50%;border:0;background:#bbb;display:grid;place-items:center;flex:none;color:#222;padding:0;cursor:pointer}
+
+/* Page layout */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;padding:6px 8px 0 10px;min-height:0;overflow:hidden}
+.page{flex:1;min-height:0;overflow:auto;padding-bottom:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px}
+.sec{margin:0 0 10px;font:600 14px/1.3 var(--f);color:var(--mute)}
+.ct{margin:0;font:600 17px/1.3 var(--f)}
+.ct2{margin:0 0 18px;font:600 22px/1.25 var(--f)}
+.group{margin:0 0 20px}
+.rows{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;min-height:64px;box-sizing:border-box}
+.row.done .name{color:var(--mute);text-decoration:line-through}
+.grow{flex:1;min-width:0}
+.name{display:block;font:600 16px/1.25 var(--f)}
+.meta{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.empty{margin:0;padding:14px 4px;color:var(--mute);font-size:14px}
+.cols2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.page-head{display:flex;justify-content:flex-end;margin-bottom:14px}
+
+/* Buttons and fields */
+.pbtn{border:0;background:var(--chip);border-radius:12px;padding:8px 16px;font:500 15px/1.2 var(--f);color:var(--ink);white-space:nowrap;cursor:pointer}
+.pbtn.danger{color:var(--danger)}
+.pbtn:disabled{opacity:.45;cursor:default}
+.primary{border:0;background:var(--ink);color:var(--page);border-radius:12px;padding:10px 18px;font:500 15px/1.2 var(--f);white-space:nowrap;cursor:pointer}
+.primary:disabled{opacity:.4;cursor:default}
+.round{width:50px;height:50px;border-radius:50%;border:0;background:var(--ink);color:var(--page);font-size:20px;cursor:pointer;flex:none}
+.link{border:0;background:none;padding:0;color:var(--link);font:inherit;text-decoration:underline;cursor:pointer}
+.in{display:block;width:100%;height:48px;border:1px solid var(--fborder);border-radius:999px;background:var(--field);padding:0 18px;font:15px var(--f);color:var(--ink)}
+.in.ta{height:auto;min-height:84px;border-radius:16px;padding:12px 18px;resize:vertical}
+.in.sm{height:40px}
+select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:pointer}
+.selwrap{position:relative;width:100%}
+.selwrap::after{content:"";position:absolute;right:20px;top:50%;width:7px;height:7px;margin-top:-5px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);pointer-events:none}
+.field{margin:0 0 16px}
+.lab{display:block;font:600 14px/1.3 var(--f);color:var(--mute);margin:0 0 10px}
+.lab-s{display:block;font-size:13px;color:var(--mute);margin:0 0 8px}
+.err{color:var(--danger);font-size:14px;margin:0 0 14px}
+.foot-link{margin:18px 0 0;font-size:14px;color:var(--mute)}
+.actions{display:flex;justify-content:flex-end;margin-top:6px}
+.row-end{display:flex;justify-content:flex-end;margin-top:6px}
+
+/* Pills and checkboxes */
+.pill{font:600 12px/1 var(--f);border-radius:999px;padding:5px 10px;white-space:nowrap;background:var(--chip);color:var(--ink);display:inline-block}
+.pill.ink{background:var(--ink);color:var(--page)}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.none{background:transparent;border:1px solid var(--fborder);color:var(--mute)}
+.cb{-webkit-appearance:none;appearance:none;width:18px;height:18px;min-width:18px;margin:0;padding:0;border:1.5px solid #b8b8b8;border-radius:5px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
+.cb::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:translateY(-1px) rotate(45deg) scale(0)}
+.cb:checked{background:#2f6bff;border-color:#2559c9}
+.cb:checked::after{transform:translateY(-1px) rotate(45deg) scale(1)}
+.cb:disabled{opacity:.45;cursor:default}
+.rd{-webkit-appearance:none;appearance:none;width:18px;height:18px;min-width:18px;margin:0;border:1.5px solid #b8b8b8;border-radius:50%;background:#fff;display:grid;place-content:center;cursor:pointer}
+.rd::after{content:"";width:8px;height:8px;border-radius:50%;background:#fff;transform:scale(0)}
+.rd:checked{background:#2f6bff;border-color:#2559c9}
+.rd:checked::after{transform:scale(1)}
+.rd:disabled{opacity:.4;cursor:default}
+
+/* Account */
+.profile{display:flex;align-items:center;gap:22px;padding:24px 28px;margin-bottom:16px}
+.pc-av{position:relative;width:88px;height:88px;border-radius:50%;border:0;padding:0;background-color:var(--avbg);color:#fff;font:600 32px/1 var(--f);display:grid;place-items:center;flex:none;cursor:pointer}
+.pc-pencil{position:absolute;right:0;bottom:0;width:30px;height:30px;border-radius:50%;background:#fff;color:#222;display:grid;place-items:center;box-shadow:0 1px 4px rgba(0,0,0,.2);opacity:0;transition:opacity .15s}
+.pc-pencil svg{width:15px;height:15px}
+@media (hover:hover){.pc-av:hover .pc-pencil{opacity:1}}
+.pname-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.pname{margin:0;font:600 24px/1.2 var(--f)}
+.puser{margin:4px 0 0;font-size:15px;color:var(--mute)}
+.ppos{margin:6px 0 0;font-size:14px}
+.photo{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:24px;padding:20px 24px;margin-bottom:26px}
+.ed{display:flex;flex-direction:column;gap:18px;min-width:0;flex:1 1 320px}
+.lab2{margin:0 0 12px;font:600 14px/1.3 var(--f);color:var(--mute)}
+.ini-in{display:block;width:110px;height:44px;border:1px solid var(--fborder);border-radius:999px;background:var(--field);padding:0 16px;font:600 16px var(--f);letter-spacing:.06em;color:var(--ink);text-transform:uppercase}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;padding:3px}
+.pc-sw{width:38px;height:38px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #d0d0d8;padding:0;background:var(--c);cursor:pointer}
+.pc-sw[aria-pressed="true"]{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--ink)}
+@media (hover:hover){.pc-sw:hover{transform:scale(1.07)}}
+.photo-tools{display:flex;flex-direction:column;align-items:flex-end;gap:10px;width:260px;max-width:100%;flex:none}
+.photo-tools .btns{display:flex;align-items:center;gap:10px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px}
+.check.off{color:var(--mute)}
+.svc{width:40px;height:40px;border-radius:50%;flex:none}
+
+/* Ranking and powers */
+.prow{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,minmax(0,140px));align-items:center;column-gap:12px;min-height:50px;padding:6px 0;border-bottom:1px solid var(--border)}
+.prow:last-child{border-bottom:0}
+.prow.head{min-height:0;padding:0 0 10px;font-size:13px;line-height:1.3;color:var(--mute)}
+.prow.head span{text-align:center}
+.prow.head span:first-child{text-align:left}
+.pcell{display:grid;place-items:center}
+.pcard{padding:18px 22px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+
+/* Manage */
+.mgr{display:grid;grid-template-columns:360px minmax(0,1fr);gap:14px;height:100%;min-height:0}
+.list-card{display:flex;flex-direction:column;padding:16px;min-height:0;overflow:hidden}
+.ltop{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:8px}
+.count{font-size:13px;color:var(--mute);margin-left:6px;font-weight:400}
+.notice{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:12px}
+.notice-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.code{font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace}
+.filters{display:flex;flex-direction:column;gap:10px;margin-bottom:12px}
+.seg{display:flex;gap:4px;background:var(--chip);border-radius:999px;padding:3px}
+.seg button,.rk button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font:500 13px/1.2 var(--f);color:var(--ink);cursor:pointer}
+.seg button{flex:1}
+.seg button[aria-pressed="true"],.rk button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.rk{display:flex;gap:6px;flex-wrap:wrap}
+.rk button{border:1px solid var(--fborder);background:var(--field)}
+.rk button[aria-pressed="true"]{border-color:var(--ink)}
+.alist{display:flex;flex-direction:column;gap:6px;overflow:auto;min-height:0;flex:1}
+.acc{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--ink);text-align:left;cursor:pointer;flex:none}
+.acc.on{background:var(--sel);border-color:#aaa}
+.av{width:36px;height:36px;border-radius:50%;background-color:var(--avbg);color:#fff;display:grid;place-items:center;font:600 13px/1 var(--f);flex:none;background-size:cover;background-position:center}
+.sub2{display:block;font-size:13px;color:var(--mute);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.name-cut{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail{padding:24px 26px;display:flex;flex-direction:column;gap:22px;min-height:0;overflow:auto}
+.dhead{display:flex;align-items:center;gap:16px}
+.av-lg{width:60px;height:60px;border-radius:50%;background-color:var(--avbg);color:#fff;display:grid;place-items:center;font:600 21px/1 var(--f);flex:none;background-size:cover;background-position:center}
+.dname{margin:0;font:600 22px/1.2 var(--f)}
+.dsub{margin:3px 0 0;font-size:14px;color:var(--mute)}
+.ladder{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.lcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.lgroup{display:flex;flex-direction:column;gap:6px}
+.gh{margin:0 0 2px;font:600 12px/1.3 var(--f);letter-spacing:.04em;color:var(--mute)}
+.opt{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font:500 15px/1.25 var(--f)}
+.opt.on{border-color:var(--ink)}
+.opt.dis{opacity:.45;cursor:default}
+.dfoot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--border)}
+.dact{display:flex;gap:10px;align-items:center}
+
+/* Tasks */
+.tasks{display:grid;grid-template-columns:380px minmax(0,1fr);gap:14px;align-items:start}
+.tasks.solo{grid-template-columns:minmax(0,1fr)}
+.assign{padding:20px}
+.lists{display:flex;flex-direction:column;gap:20px;min-width:0}
+.task-row{min-height:78px;align-items:center}
+.task-row .actions-row{display:flex;gap:8px;align-items:center;flex:none}
+.task-edit{display:flex;gap:10px;align-items:center;flex:1;min-width:0}
+
+/* Auth */
+.auth-card{width:420px}
+.auth-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.auth-head .badge{width:48px;height:48px}
+.auth-head h1{margin:0;font:400 26px/1.2 var(--f)}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#f5f5f5;border-radius:999px;padding:10px 18px;font:500 14px var(--f);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:toastIn .2s ease-out}
+
+/* Motion, matched to WHWai (durations, easing, distances). Off for reduced motion. */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes menuIn{from{opacity:0;transform:translateY(7px) scale(.993)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes menuOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(7px) scale(.993)}}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,5px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes btnRipple{to{transform:scale(1);opacity:0}}
+.frame.enter .page,.frame.enter .auth-card{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+.photo.reveal{animation:rise .3s cubic-bezier(.2,.7,.2,1) both}
+.chat,.acc,.opt,.pbtn,.primary,.seg button,.rk button,.pc-sw,.round{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+.pc-av[aria-expanded="true"] .pc-pencil{opacity:1}
+.chat.parent{cursor:pointer}
+.chev{margin-left:auto;transition:transform .32s cubic-bezier(.2,.7,.2,1)}
+.chat.parent[aria-expanded="false"] .chev{transform:rotate(-90deg)}
+.grp-body{display:grid;grid-template-rows:1fr;transition:grid-template-rows .32s cubic-bezier(.2,.7,.2,1)}
+.grp-body.closed{grid-template-rows:0fr}
+.grp-inner{min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:4px}
+.grp-inner .chat{transition:opacity .22s ease,background-color .15s}
+.grp-body.closed .grp-inner .chat{opacity:0}
+.modal{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:16px;background:rgba(20,28,44,.22);animation:fadeIn .18s ease-out both}
+.modal[hidden]{display:none}
+.modal.closing{animation:fadeOut .2s ease both;pointer-events:none}
+.modal.closing .modal-card{animation:menuOut .2s cubic-bezier(.2,.7,.2,1) both}
+.modal-card{width:380px;max-width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px 26px 22px;box-shadow:0 8px 30px rgba(0,0,0,.16);animation:menuIn .2s cubic-bezier(.2,.7,.2,1) both}
+.modal-card h2{margin:0 0 8px;font:600 20px/1.25 var(--f)}
+.modal-card p{margin:0 0 22px;font-size:15px;color:var(--mute)}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+[data-act="modal-ok"]{position:relative;overflow:hidden}
+.btn-ripple{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(128,128,128,.3);transform:scale(0);pointer-events:none;animation:btnRipple .55s ease-out forwards}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* Phone layout (390 x 844), used when Layout is set to Phone */
+body.phone{min-width:0}
+body.phone .stage{height:auto;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 12px;box-sizing:border-box}
+.frame.phone{width:390px;height:844px;flex:none;border:10px solid var(--frame);border-radius:52px;padding:0;gap:0;flex-direction:column}
+.frame.phone .pbar{height:58px;box-sizing:border-box;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:0 12px;border-bottom:1px solid var(--border);flex:none}
+.frame.phone .pbadge{width:36px;height:36px;border-radius:50%}
+.frame.phone .pt{text-align:center;font:500 18px/1.2 var(--f)}
+.frame.phone .pbar .av{width:40px;height:40px;font-size:14px;justify-self:end}
+.frame.phone .page{flex:1;min-height:0;overflow:auto;box-sizing:border-box;padding:16px 16px 12px}
+.frame.phone .psub{display:grid;height:44px;flex:none;box-sizing:border-box;border-top:1px solid var(--border)}
+.frame.phone .psub button{border:0;background:none;font:500 13px var(--f);color:var(--mute)}
+.frame.phone .psub button[aria-current="true"]{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--ink)}
+.frame.phone .ptabs{display:grid;height:68px;flex:none;box-sizing:border-box;background:var(--side);border-top:1px solid var(--border)}
+.frame.phone .ptabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;font:500 12px var(--f);color:var(--mute)}
+.frame.phone .ptabs button[aria-current="page"]{color:var(--ink);font-weight:600}
+.frame.phone .ptabs svg{width:22px;height:22px}
+.frame.phone .tasks,.frame.phone .cols2,.frame.phone .mgr{grid-template-columns:minmax(0,1fr)}
+.frame.phone .mgr{height:auto}
+.frame.phone .list-card{height:auto}
+.frame.phone .mgr.detail-only .list-card{display:none}
+.frame.phone .alist{overflow:visible}
+.frame.phone .auth-card{width:100%}
+.frame.phone .detail{padding:20px}
+.frame.phone .opt{padding:10px 12px;gap:10px;align-items:flex-start}
+.frame.phone .opt span{min-width:0;overflow-wrap:anywhere}
+.pbtn.back{align-self:flex-start}
+.pp{padding:14px 16px;margin-bottom:12px}
+.pp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+.pp-r{display:flex;justify-content:space-between;align-items:center;min-height:40px;font-size:14px;border-top:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="demo" role="group" aria-label="View as">
+  <b>View as</b>
+  <button type="button" data-as="none">Signed out</button>
+  <button type="button" data-as="mayak">Maya Kim · regular</button>
+  <button type="button" data-as="jor">Jo Reyes · LR employee</button>
+  <button type="button" data-as="ellism">Ellis Marsh · CEO (SHR)</button>
+  <b style="margin-left:14px">Layout</b>
+  <button type="button" data-view="desktop" aria-pressed="true">Desktop</button>
+  <button type="button" data-view="phone" aria-pressed="false">Phone</button>
+</div>
+<div class="stage"><div class="frame auth" id="app"></div></div>
+<input type="file" id="photo-file" accept="image/*" hidden>
+<div id="modal" class="modal" hidden></div>
+
+<script>
+const BADGE = 'data:image/png;base64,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';
+const WHWAI = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAyMDAgMjAwIj4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ3MiIHgxPSIwIiB5MT0iMCIgeDI9IjIwMCIgeTI9IjIwMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzZlOWRmOCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhhYThmYiIvPjwvbGluZWFyR3JhZGllbnQ+CjxtYXNrIGlkPSJnYXAiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSIyMDAiIGhlaWdodD0iMjAwIj4KPHJlY3QgeD0iMCIgeT0iMCIgd2lkdGg9IjIwMCIgaGVpZ2h0PSIyMDAiIGZpbGw9IiNmZmZmZmYiLz4KPHJlY3QgeD0iMCIgeT0iOTQiIHdpZHRoPSIyMDAiIGhlaWdodD0iMTIiIGZpbGw9IiMwMDAwMDAiLz4KPC9tYXNrPgo8L2RlZnM+CjxjaXJjbGUgY3g9IjEwMCIgY3k9IjEwMCIgcj0iMTAwIiBmaWxsPSJ1cmwoI2dzKSIvPgo8Y2lyY2xlIGN4PSIxMDAiIGN5PSIxMDAiIHI9Ijg0IiBmaWxsPSJub25lIiBzdHJva2U9IiNmZmZmZmYiIHN0cm9rZS13aWR0aD0iMTIiIG1hc2s9InVybCgjZ2FwKSIvPgo8cGF0aCBkPSJNMTAwIDUwIFExMDUgOTUgMTUwIDEwMCBRMTA1IDEwNSAxMDAgMTUwIFE5NSAxMDUgNTAgMTAwIFE5NSA5NSAxMDAgNTAgWiIgZmlsbD0iI2ZmZmZmZiIvPgo8L3N2Zz4K';
+
+const COLORS = ['#3f6ce0','#2fa35a','#e2574c','#d9822b','#8e5cd9','#0e9aa7','#d6336c','#4b5563'];
+const RANKS = ['SHR','HR','MR','LR'];
+const KEYS = [['view','View staff list'],['hire','Hire, convert and change positions'],['assign','Assign tasks'],['services','Manage services']];
+
+// Positions in ladder order. SHR powers are fixed and cannot be edited.
+const POSITIONS = [
+  {name:'Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
+  {name:'Vice Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
+  {name:'CEO', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
+  {name:'Vice CEO', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
+  {name:'Administration Department', rank:'HR', powers:{view:true,hire:true,assign:false,services:false}},
+  {name:'Chief Financial Officer', rank:'HR', powers:{view:true,hire:false,assign:true,services:false}},
+  {name:'Chief Operations Officer', rank:'HR', powers:{view:true,hire:false,assign:true,services:false}},
+  {name:'Website Manager', rank:'MR', powers:{view:true,hire:false,assign:false,services:false}},
+  {name:'Employee Assistant', rank:'MR', powers:{view:true,hire:false,assign:true,services:false}},
+  {name:'Supervisor', rank:'MR', powers:{view:true,hire:false,assign:true,services:false}},
+  {name:'Employee', rank:'LR', powers:{view:true,hire:false,assign:false,services:false}}
+];
+
+// Placeholder accounts. Every placeholder password is "placeholder".
+let accounts = [
+  {u:'mayak', name:'Maya Kim', pos:null, color:'#3f6ce0', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'ivanp', name:'Ivan Petrov', pos:null, color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'ellism', name:'Ellis Marsh', pos:'CEO', color:'#3f6ce0', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'priyas', name:'Priya Shah', pos:'Administration Department', color:'#8e5cd9', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'tomb', name:'Tom Brandt', pos:'Administration Department', color:'#0e9aa7', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'leen', name:'Lee Nguyen', pos:'Chief Financial Officer', color:'#0e9aa7', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'kaid', name:'Kai Dunn', pos:'Website Manager', color:'#d9822b', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'ruthv', name:'Ruth Vance', pos:'Employee Assistant', color:'#d6336c', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'samt', name:'Sam Teo', pos:'Supervisor', color:'#2fa35a', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'jor', name:'Jo Reyes', pos:'Employee', color:'#4b5563', initials:'', enrolled:true, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'ashn', name:'Ash Nair', pos:null, color:'#e2574c', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'},
+  {u:'noorh', name:'Noor Haddad', pos:null, color:'#0e9aa7', initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw:'placeholder'}
+];
+
+let tasks = [
+  {id:1, title:'Approve the Q1 staff list', details:'', to:'ellism', from:'priyas', due:'2027-01-04', pri:'High', done:false},
+  {id:2, title:'Review the WHWai access list', details:'', to:'ellism', from:'tomb', due:'2027-01-09', pri:'Normal', done:false},
+  {id:3, title:'Sign the position powers draft', details:'', to:'ellism', from:'ellism', due:'2026-12-15', pri:'Normal', done:true},
+  {id:4, title:'Update the CFO contact sheet', details:'', to:'leen', from:'ellism', due:'2027-01-08', pri:'Normal', done:false},
+  {id:5, title:'Welcome ashn to the team', details:'', to:'ashn', from:'ellism', due:'2026-12-18', pri:'Normal', done:true},
+  {id:6, title:'Finish the onboarding checklist', details:'', to:'jor', from:'samt', due:'2027-01-06', pri:'Normal', done:false}
+];
+let nextTaskId = 7;
+
+const S = {
+  me: null,
+  screen: 'signin',
+  auth: '',
+  mgr: {sel:null, mode:null, q:'', type:'all', rank:'all'},
+  notice: null,
+  editTask: null,
+  authVals: {},
+  lastScreen: null,
+  profileOpen: false,
+  revealProfile: false,
+  focusIni: false,
+  confirm: null,
+  staffOpen: true,
+  view: 'desktop'
+};
+const av = k => esc(S.authVals[k] ?? '');
+
+const I = {
+  user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v1"/></svg>',
+  staff:'<svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  tasks:'<svg viewBox="0 0 24 24"><path d="m9 11 3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  out:'<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  pencil:'<svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>'
+};
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const byU = u => accounts.find(a => a.u === u) || null;
+const posOf = name => POSITIONS.find(p => p.name === name) || null;
+const isStaff = a => !!(a && a.pos);
+const rankOf = a => (a && a.pos) ? posOf(a.pos).rank : null;
+const isSHR = a => rankOf(a) === 'SHR';
+const can = (a, k) => !!(a && a.pos && posOf(a.pos).powers[k]);
+const canHire = a => can(a, 'hire');
+const canAssign = a => can(a, 'assign');
+// Role rules. CEO and Vice CEO are the only ones who can set or remove SHR positions.
+// Everyone else can only handle lower ranks than their own. Nobody changes their own position.
+const isCEO = a => !!(a && (a.pos === 'CEO' || a.pos === 'Vice CEO'));
+const rankIdx = a => isStaff(a) ? RANKS.indexOf(rankOf(a)) : 99;   // regular users rank lowest
+const canSetPos = (me, p) => {
+  if (!me || !p) return false;
+  if (p.rank === 'SHR') return isCEO(me);
+  return RANKS.indexOf(p.rank) > rankIdx(me);
+};
+const canManage = (me, target) => {
+  if (!me || !target || me.u === target.u) return false;
+  if (isSHR(target)) return isCEO(me);
+  if (isCEO(me)) return true;
+  return rankIdx(target) > rankIdx(me);
+};
+const autoInitials = name => String(name).split(/\s+/).filter(Boolean).map(w => w[0]).join('').toUpperCase().slice(0, 3);
+const initialsOf = a => a.initials || autoInitials(a.name);
+const avStyle = a => `--avbg:${a.color};` + (a.photo ? `background-image:url("${a.photo}");` : '');
+const avatar = (a, cls) => `<span class="${cls}" style="${avStyle(a)}">${a.photo ? '' : esc(initialsOf(a))}</span>`;
+const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {month:'short', day:'numeric'});
+const usernameOk = u => /^[a-z]{3,20}$/.test(u);
+const tempPw = () => 'Brisk-Heron-' + (1000 + Math.floor(Math.random() * 9000));
+
+function sortAcc(list){
+  return list.slice().sort((x, y) => {
+    const rx = isStaff(x) ? RANKS.indexOf(rankOf(x)) : 9;
+    const ry = isStaff(y) ? RANKS.indexOf(rankOf(y)) : 9;
+    if (rx !== ry) return rx - ry;
+    const px = x.pos ? POSITIONS.findIndex(p => p.name === x.pos) : 99;
+    const py = y.pos ? POSITIONS.findIndex(p => p.name === y.pos) : 99;
+    if (px !== py) return px - py;
+    return x.name.localeCompare(y.name);
+  });
+}
+
+function toast(msg){
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2200);
+}
+
+/* ---------- screens ---------- */
+function authHtml(){
+  const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
+  const head = `<div class="auth-head"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>`;
+  if (S.screen === 'setpw') return `<div class="auth-card">${head}<h2 class="ct2">Set a new password</h2>
+    <form data-form="setpw" novalidate>
+      <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>
+      <div class="field"><label class="lab-s" for="cp">Confirm new password</label><input id="cp" class="in" type="password" name="confirm" autocomplete="new-password"></div>
+      ${err}
+      <div class="row-end"><button class="round" type="submit" aria-label="Save password">→</button></div>
+    </form></div>`;
+  if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create account</h2>
+    <form data-form="create" novalidate>
+      <div class="field"><label class="lab-s" for="fn">Full name</label><input id="fn" class="in" name="name" value="${av('name')}" autocomplete="name"></div>
+      <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
+      <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+      <div class="field"><label class="lab-s" for="cw">Confirm password</label><input id="cw" class="in" type="password" name="confirm" autocomplete="new-password"></div>
+      ${err}
+      <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
+    </form>
+    <p class="foot-link">Have an account? <button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
+  return `<div class="auth-card">${head}<h2 class="ct2">Sign in</h2>
+    <form data-form="signin" novalidate>
+      <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
+      <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
+      ${err}
+      <div class="row-end"><button class="round" type="submit" aria-label="Sign in">→</button></div>
+    </form>
+    <p class="foot-link">New here? <button class="link" type="button" data-go="create">Create account</button></p></div>`;
+}
+
+function sidebar(me){
+  const sc = S.screen;
+  const staff = isStaff(me);
+  const inRanking = sc === 'ranking' || sc === 'powers';
+  let nav = `<button class="chat ${sc === 'account' ? 'on' : ''}" data-go="account">${I.user}Account</button>`;
+  if (staff) {
+    const open = S.staffOpen;
+    nav += `<button class="chat parent" type="button" data-act="toggle-staff" aria-expanded="${open}">${I.staff}Staff<svg class="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>`;
+    nav += `<div class="grp-body ${open ? '' : 'closed'}"><div class="grp-inner">
+      <button class="chat sub ${inRanking ? 'on' : ''}" data-go="ranking">Ranking</button>
+      ${canHire(me) ? `<button class="chat sub ${sc === 'manage' ? 'on' : ''}" data-go="manage">Manage</button>` : ''}
+    </div></div>`;
+    nav += `<button class="chat ${sc === 'tasks' ? 'on' : ''}" data-go="tasks">${I.tasks}Tasks</button>`;
+  }
+  return `<aside class="side">
+    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>
+    <nav class="nav">${nav}</nav>
+    <div class="foot"><span class="who">${esc(me.u)}</span><button class="circle" type="button" data-act="signout" aria-label="Sign out">${I.out}</button></div>
+  </aside>`;
+}
+
+function accountHtml(a){
+  const staff = isStaff(a);
+  const rk = rankOf(a);
+  const photoStatus = a.photoState === 'checking' ? '<span class="pill">Checking</span>' : '';
+  return `
+  <div class="card profile">
+    <button type="button" class="pc-av" id="pav" data-act="toggle-profile" aria-expanded="${S.profileOpen}" style="${avStyle(a)}" aria-label="Edit profile">
+      ${a.photo ? '' : `<span id="ptxt">${esc(initialsOf(a))}</span>`}
+      <span class="pc-pencil" aria-hidden="true">${I.pencil}</span>
+    </button>
+    <div class="grow">
+      <div class="pname-row"><h2 class="pname">${esc(a.name)}</h2>${staff ? '<span class="pill ink">Employee</span>' : ''}</div>
+      <p class="puser">${esc(a.u)}</p>
+      ${staff ? `<p class="ppos">${esc(a.pos)} · ${rk}</p>` : ''}
+    </div>
+  </div>
+  ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">` : ''}
+    <div class="ed">
+      <div>
+        <h3 class="lab2">Initials</h3>
+        <input class="ini-in" type="text" maxlength="3" value="${esc(initialsOf(a))}" data-ini aria-label="Initials" autocapitalize="characters">
+      </div>
+      <div>
+        <h3 class="lab2">Profile color</h3>
+        <div class="swatches" role="group" aria-label="Profile color">
+          ${COLORS.map(c => `<button type="button" class="pc-sw" data-act="color" data-c="${c}" aria-label="${c}" aria-pressed="${c === a.color}" style="--c:${c}"></button>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="photo-tools">
+      <div class="btns">${photoStatus}<button type="button" class="pbtn" data-act="upload">Upload photo</button></div>
+      <label class="check ${a.photo ? '' : 'off'}"><input class="cb" type="checkbox" data-hide ${a.photo ? '' : 'disabled'} ${a.hidePhoto ? 'checked' : ''}>Hide from other users</label>
+    </div>
+  ${S.profileOpen ? '</section>' : ''}
+  <h3 class="sec">Services</h3>
+  <div class="rows">
+    <div class="row"><img class="svc" src="${WHWAI}" alt=""><div class="grow"><span class="name">WHWai</span></div>
+      ${a.enrolled
+        ? '<span class="pill ok">Enrolled</span><button type="button" class="pbtn danger" data-act="unenroll">Unenroll</button>'
+        : '<button type="button" class="pbtn" data-act="enroll">Enroll</button>'}
+    </div>
+  </div>`;
+}
+
+function ladderHtml(current, me, locked){
+  const opt = p => {
+    const dis = locked || !canSetPos(me, p);
+    const on = current === p.name;
+    return `<label class="opt ${on ? 'on' : ''} ${dis ? 'dis' : ''}"><input class="rd" type="radio" name="pos" value="${esc(p.name)}" ${on ? 'checked' : ''} ${dis ? 'disabled' : ''}><span>${esc(p.name)}</span></label>`;
+  };
+  const grp = r => `<div class="lgroup"><h4 class="gh">${r}</h4>${POSITIONS.filter(p => p.rank === r).map(opt).join('')}</div>`;
+  return `<div class="lcol">${grp('SHR')}${grp('HR')}</div><div class="lcol">${grp('MR')}${grp('LR')}</div>`;
+}
+
+function rankingHtml(me){
+  const block = r => `<div class="group"><h3 class="sec">${r}</h3><div class="rows">${
+    POSITIONS.filter(p => p.rank === r).map(p => {
+      const holders = accounts.filter(a => a.pos === p.name);
+      const who = holders.length ? holders.map(h => `${esc(h.name)} · ${esc(h.u)}`).join(', ') : 'No one yet';
+      return `<div class="row"><div class="grow"><span class="name">${esc(p.name)}</span><span class="meta">${who}</span></div></div>`;
+    }).join('')}</div></div>`;
+  return `${isSHR(me) ? '<div class="page-head"><button type="button" class="pbtn" data-go="powers">Edit powers</button></div>' : ''}
+  <div class="cols2"><div>${block('SHR')}${block('HR')}</div><div>${block('MR')}${block('LR')}</div></div>`;
+}
+
+function powersHtml(){
+  if (S.view === 'phone') return phonePowers();
+  const rows = POSITIONS.map((p, i) => `
+    <div class="prow">
+      <div><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · powers fixed' : ''}</span></div>
+      ${KEYS.map(([k, label]) => `<span class="pcell"><input class="cb" type="checkbox" data-pow="${i}" data-k="${k}" aria-label="${esc(label)}, ${esc(p.name)}" ${p.powers[k] ? 'checked' : ''} ${p.locked ? 'disabled' : ''}></span>`).join('')}
+    </div>`).join('');
+  return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to ranking</button><button type="button" class="primary" data-act="save-powers">Save</button></div>
+  <div class="card pcard">
+    <div class="prow head"><span>Position</span>${KEYS.map(([, l]) => `<span>${l}</span>`).join('')}</div>
+    ${rows}
+  </div>`;
+}
+
+function filtered(){
+  const q = S.mgr.q.trim().toLowerCase();
+  const t = S.mgr.type, r = S.mgr.rank;
+  return sortAcc(accounts.filter(a =>
+    (t === 'all' || (t === 'staff' ? isStaff(a) : !isStaff(a))) &&
+    (r === 'all' || rankOf(a) === r) &&
+    (!q || a.u.includes(q) || a.name.toLowerCase().includes(q))));
+}
+
+function manageHtml(){
+  const notice = S.notice ? `<div class="notice" role="status">
+      <div class="notice-top"><span class="code">${esc(S.notice.u)} · ${esc(S.notice.pw)}</span><button type="button" class="pbtn" data-act="copy" data-v="${esc(S.notice.pw)}">Copy</button></div>
+      <span class="meta">Password shown once. Expires in 72 hours. Must be changed at first sign-in.</span>
+      <div style="margin-top:8px"><button type="button" class="pbtn" data-act="notice-close">Done</button></div>
+    </div>` : '';
+  return `<div class="mgr ${S.view === 'phone' && S.mgr.open ? 'detail-only' : ''}">
+    <div class="card list-card">
+      <div class="ltop"><h2 class="ct">Accounts<span class="count" id="acount"></span></h2><button type="button" class="pbtn" data-act="add-start">Add employee</button></div>
+      ${notice}
+      <div class="filters">
+        <input class="in sm" type="search" data-q placeholder="Search name or username" value="${esc(S.mgr.q)}" aria-label="Search accounts">
+        <div class="seg" role="group" aria-label="Account type">
+          ${[['all','All'],['staff','Staff'],['users','Users']].map(([v, l]) => `<button type="button" data-seg="${v}" aria-pressed="${S.mgr.type === v}">${l}</button>`).join('')}
+        </div>
+        <div class="rk" role="group" aria-label="Rank">
+          ${[['all','All'], ...RANKS.map(r => [r, r])].map(([v, l]) => `<button type="button" data-rank="${v}" aria-pressed="${S.mgr.rank === v}">${l}</button>`).join('')}
+        </div>
+      </div>
+      <div class="alist" id="alist"></div>
+    </div>
+    <div class="card detail" id="mdetail"></div>
+  </div>`;
+}
+
+function renderMgr(me, listOnly){
+  const list = filtered();
+  if (!S.mgr.sel || !byU(S.mgr.sel)) { const first = list.find(x => x.u !== me.u) || list[0]; S.mgr.sel = first ? first.u : null; }
+  document.getElementById('acount').textContent = `${list.length} shown`;
+  const alist = document.getElementById('alist'), lt = alist.scrollTop;
+  alist.innerHTML = list.length
+    ? list.map(a => `<button type="button" class="acc ${S.mgr.sel === a.u ? 'on' : ''}" data-pick="${esc(a.u)}">
+        ${avatar(a, 'av')}
+        <span class="grow"><span class="name name-cut" style="display:block">${esc(a.name)}</span><span class="sub2">${esc(a.u)} · ${esc(a.pos || 'User')}</span></span>
+        <span class="pill ${rankOf(a) ? '' : 'none'}">${rankOf(a) || 'User'}</span>
+      </button>`).join('')
+    : '<p class="empty">No one matches.</p>';
+  alist.scrollTop = lt;
+  if (listOnly) return;
+  const d = document.getElementById('mdetail');
+  if (S.mgr.mode === 'add') {
+    d.innerHTML = `<form data-form="add-employee" novalidate style="display:flex;flex-direction:column;gap:22px;min-height:0">
+      ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to accounts</button>' : ''}
+      <div class="dhead"><span class="av-lg" style="--avbg:#4b5563">+</span><div><h2 class="dname">Add employee</h2><p class="dsub">A temporary password is shown once</p></div></div>
+      <div class="ladder" style="grid-template-columns:minmax(0,1fr)">
+        <div><span class="lab">Username</span><input class="in" name="username" placeholder="3 to 20 lowercase letters" autocapitalize="none" autocomplete="off"></div>
+        <div style="margin-top:14px"><span class="lab">Full name</span><input class="in" name="name" autocomplete="off"></div>
+      </div>
+      <div><span class="lab">Position</span><div class="ladder">${ladderHtml('Employee', me, false)}</div></div>
+      <div class="dfoot"><span></span><div class="dact"><button type="button" class="pbtn" data-act="add-cancel">Cancel</button><button type="submit" class="primary">Create</button></div></div>
+    </form>`;
+    return;
+  }
+  const a = S.mgr.sel ? byU(S.mgr.sel) : null;
+  if (!a) { d.innerHTML = '<p class="empty">Pick an account to change it.</p>'; return; }
+  const staff = isStaff(a);
+  const locked = !canManage(me, a);
+  d.innerHTML = `
+    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to accounts</button>' : ''}
+    <div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2>
+      <p class="dsub">${esc(a.u)} · ${staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'User'}</p></div></div>
+    <div>
+      <span class="lab">Position</span>
+      <div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
+    </div>
+    <div class="dfoot">
+      ${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>Remove from position</button>` : '<span></span>'}
+      <div class="dact">
+        ${staff ? '<button type="button" class="pbtn" data-act="mgr-cancel">Cancel</button>' : ''}
+        <button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>${staff ? 'Save' : 'Make employee'}</button>
+      </div>
+    </div>`;
+}
+
+function taskRow(t, mode){
+  if (S.editTask === t.id && mode === 'by') {
+    return `<form class="row task-row" data-form="edit-task" data-id="${t.id}">
+      <div class="task-edit"><input class="in sm grow" name="title" value="${esc(t.title)}" required aria-label="Task title"></div>
+      <div class="actions-row"><button type="submit" class="pbtn">Save</button><button type="button" class="pbtn" data-act="edit-cancel">Cancel</button></div>
+    </form>`;
+  }
+  const meta = mode === 'to' ? `From ${esc(t.from)} · due ${fmtDate(t.due)}` : `To ${esc(t.to)} · due ${fmtDate(t.due)}`;
+  const status = t.done ? '<span class="pill ok">Done</span>' : (t.pri === 'High' ? '<span class="pill ink">High</span>' : '');
+  const doneBtn = t.done
+    ? `<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`
+    : `<button type="button" class="pbtn" data-act="done" data-id="${t.id}">${mode === 'to' ? 'Mark done' : 'Done'}</button>`;
+  const edit = mode === 'by' ? `<button type="button" class="pbtn" data-act="edit" data-id="${t.id}">Edit</button>` : '';
+  return `<div class="row task-row ${t.done ? 'done' : ''}">
+    <div class="grow"><span class="name">${esc(t.title)}</span><span class="meta">${meta}</span></div>
+    ${status}
+    <div class="actions-row">${edit}${doneBtn}</div>
+  </div>`;
+}
+
+function tasksHtml(me){
+  const toMe = tasks.filter(t => t.to === me.u);
+  const byMe = tasks.filter(t => t.from === me.u);
+  const assignable = canAssign(me);
+  const staffOthers = sortAcc(accounts.filter(a => isStaff(a) && a.u !== me.u));
+  const lists = `<div class="lists">
+    <div><h3 class="sec">To you</h3><div class="rows">${toMe.length ? toMe.map(t => taskRow(t, 'to')).join('') : '<p class="empty">Nothing here.</p>'}</div></div>
+    ${assignable ? `<div><h3 class="sec">By you</h3><div class="rows">${byMe.length ? byMe.map(t => taskRow(t, 'by')).join('') : '<p class="empty">Nothing here.</p>'}</div></div>` : ''}
+  </div>`;
+  if (!assignable) return `<div class="tasks solo">${lists}</div>`;
+  return `<div class="tasks">
+    <form class="card assign" data-form="assign" novalidate>
+      <h2 class="ct" style="margin-bottom:16px">Assign task</h2>
+      <div class="field"><label class="lab-s" for="ato">Employee</label><div class="selwrap"><select id="ato" class="in" name="to">${staffOthers.map(a => `<option value="${esc(a.u)}">${esc(a.name)} · ${esc(a.u)}</option>`).join('')}</select></div></div>
+      <div class="field"><label class="lab-s" for="atitle">Title</label><input id="atitle" class="in" name="title" required></div>
+      <div class="field"><label class="lab-s" for="adet">Details</label><textarea id="adet" class="in ta" name="details"></textarea></div>
+      <div class="field"><label class="lab-s" for="adue">Due date</label><input id="adue" class="in" type="date" name="due" value="2027-01-08" required></div>
+      <div class="field"><label class="lab-s" for="apri">Priority</label><div class="selwrap"><select id="apri" class="in" name="pri"><option>Normal</option><option>High</option></select></div></div>
+      <div class="actions"><button type="submit" class="primary">Assign</button></div>
+    </form>
+    ${lists}
+  </div>`;
+}
+
+function pageHtml(me){
+  switch (S.screen) {
+    case 'ranking': return rankingHtml(me);
+    case 'powers': return powersHtml();
+    case 'manage': return manageHtml();
+    case 'tasks': return tasksHtml(me);
+    default: return accountHtml(me);
+  }
+}
+
+/* ---------- phone layout ---------- */
+const PHONE_TITLE = {account:'Account', ranking:'Staff', manage:'Manage', powers:'Powers', tasks:'Tasks'};
+function phoneShell(me, inner){
+  const staffScreen = ['ranking', 'manage', 'powers'].includes(S.screen);
+  const cur = S.screen === 'powers' ? 'ranking' : S.screen;
+  const subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
+  const tabs = [['account', 'Account', I.user]].concat(isStaff(me) ? [['ranking', 'Staff', I.staff], ['tasks', 'Tasks', I.tasks]] : []);
+  return `<header class="pbar"><img class="pbadge" src="${BADGE}" alt=""><span class="pt">${PHONE_TITLE[S.screen] || ''}</span>${avatar(me, 'av')}</header>
+    <section class="page">${inner}</section>
+    ${staffScreen ? `<nav class="psub" aria-label="Staff" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${cur === s ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
+    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${(s === 'ranking' ? staffScreen : S.screen === s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function phonePowers(){
+  return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to staff</button><button type="button" class="primary" data-act="save-powers">Save</button></div>` +
+    POSITIONS.map((p, i) => `<div class="card pp">
+      <div class="pp-h"><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · powers fixed' : ''}</span></div>
+      ${KEYS.map(([k, label]) => `<label class="pp-r"><span>${esc(label)}</span><input class="cb" type="checkbox" data-pow="${i}" data-k="${k}" aria-label="${esc(label)}, ${esc(p.name)}" ${p.powers[k] ? 'checked' : ''} ${p.locked ? 'disabled' : ''}></label>`).join('')}
+    </div>`).join('');
+}
+
+/* ---------- render ---------- */
+// A re-render keeps scroll positions, typed values, picked options and focus,
+// so clicking inside a screen does not reset it. Navigation passes keep:false.
+const KEYATTRS = ['id','name','type','aria-label','data-act','data-go','data-pick','data-seg','data-rank','data-as','data-pow','data-k','data-ini','data-hide','data-q','data-form','data-id','data-u','data-c','data-v'];
+function keyOf(el){
+  const parts = [el.tagName];
+  KEYATTRS.forEach(n => { const v = el.getAttribute(n); if (v !== null) parts.push(n + '=' + v); });
+  if (el.type === 'radio') parts.push('value=' + el.value);
+  return parts.join('|');
+}
+function fieldList(root){
+  const seen = {};
+  return [...root.querySelectorAll('input,select,textarea,button')].map(el => {
+    const k = keyOf(el);
+    seen[k] = (seen[k] || 0) + 1;
+    return {el, id: k + '#' + seen[k]};
+  });
+}
+function syncOpt(r){ const o = r.closest('.opt'); if (o) o.classList.toggle('on', r.checked); }
+function snapshot(){
+  const app = document.getElementById('app');
+  const active = document.activeElement;
+  const list = fieldList(app);
+  const af = list.find(x => x.el === active);
+  let focus = null;
+  if (af) {
+    focus = {id: af.id, start: null, end: null};
+    try { focus.start = active.selectionStart; focus.end = active.selectionEnd; } catch (e) {}
+  }
+  return {
+    scroll: ['.page', '#alist', '#mdetail'].map(s => { const el = document.querySelector(s); return el ? [s, el.scrollTop] : null; }).filter(Boolean),
+    fields: list.filter(x => /^(INPUT|SELECT|TEXTAREA)$/.test(x.el.tagName)).map(x => ({id: x.id, value: x.el.value, checked: x.el.checked})),
+    focus
+  };
+}
+function restore(snap, fields){
+  const app = document.getElementById('app');
+  const byId = new Map(fieldList(app).map(x => [x.id, x.el]));
+  if (fields) snap.fields.forEach(f => {
+    const el = byId.get(f.id);
+    if (!el) return;
+    if (el.type === 'checkbox' || el.type === 'radio') el.checked = f.checked;
+    else el.value = f.value;
+  });
+  app.querySelectorAll('input[name="pos"]').forEach(syncOpt);
+  snap.scroll.forEach(([s, t]) => { const el = document.querySelector(s); if (el) el.scrollTop = t; });
+  if (snap.focus) {
+    const el = byId.get(snap.focus.id);
+    if (el) {
+      el.focus({preventScroll: true});
+      try { if (snap.focus.start !== null) el.setSelectionRange(snap.focus.start, snap.focus.end); } catch (e) {}
+    }
+  }
+}
+
+function renderModal(){
+  const m = document.getElementById('modal');
+  const c = S.confirm;
+  if (!c) { m.hidden = true; m.innerHTML = ''; return; }
+  m.hidden = false;
+  m.classList.remove('closing');
+  m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
+      <h2 id="mtitle">${esc(c.title)}</h2>
+      <p>${esc(c.body)}</p>
+      <div class="modal-actions">
+        <button type="button" class="pbtn" data-act="modal-cancel">Cancel</button>
+        <button type="button" class="${c.danger ? 'pbtn danger' : 'primary'}" data-act="modal-ok">${esc(c.ok)}</button>
+      </div>
+    </div>`;
+  m.querySelector('[data-act="modal-cancel"]').focus();
+}
+
+// Plays the closing animation, then runs the optional action.
+function closeModal(after){
+  if (!S.confirm) return;
+  const m = document.getElementById('modal');
+  S.confirm = null;
+  m.classList.add('closing');
+  setTimeout(() => {
+    m.classList.remove('closing');
+    if (!S.confirm) renderModal();
+    if (after) after();
+  }, 200);
+}
+
+function render(opts = {}){
+  const app = document.getElementById('app');
+  const snap = opts.keep === false ? null : snapshot();
+  const me = S.me ? byU(S.me) : null;
+  document.querySelectorAll('[data-as]').forEach(b => {
+    const pressed = b.dataset.as === 'none' ? !me : !!me && me.u === b.dataset.as;
+    b.setAttribute('aria-pressed', String(pressed));
+  });
+  const auth = !me || S.screen === 'setpw';
+  if (!me) S.screen = S.screen === 'create' ? 'create' : 'signin';
+  let html;
+  const phone = S.view === 'phone';
+  document.body.classList.toggle('phone', phone);
+  if (auth) {
+    html = authHtml();
+  } else {
+    const allowed = {account:true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me)};
+    if (!allowed[S.screen]) S.screen = 'account';
+    html = phone
+      ? phoneShell(me, pageHtml(me))
+      : `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
+  }
+  const enter = S.screen !== S.lastScreen;
+  S.lastScreen = S.screen;
+  app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
+  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  app.innerHTML = html;
+  if (!auth && S.screen === 'manage') renderMgr(me);
+  if (snap) restore(snap, opts.fields !== false && !auth);
+  if (S.focusIni) {
+    S.focusIni = false;
+    const i = app.querySelector('.ini-in');
+    if (i) i.focus({preventScroll: true});
+  }
+  S.revealProfile = false;
+}
+
+function viewAs(id){
+  S.me = id === 'none' ? null : id;
+  S.screen = S.me ? 'account' : 'signin';
+  S.auth = '';
+  S.mgr = {sel:null, mode:null, q:'', type:'all', rank:'all'};
+  S.notice = null;
+  S.editTask = null;
+  S.profileOpen = false;
+  S.confirm = null;
+  renderModal();
+  render({keep:false});
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  if (e.target.id === 'modal') return closeModal();
+  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view]');
+  if (!el || el.disabled) return;
+  if (el.dataset.view !== undefined) { S.view = el.dataset.view; return render({keep:false}); }
+  if (el.dataset.as !== undefined) return viewAs(el.dataset.as);
+  if (el.dataset.go) {
+    const same = S.screen === el.dataset.go;
+    if (!same) { S.profileOpen = false; S.confirm = null; renderModal(); }
+    S.screen = el.dataset.go; S.auth = ''; S.editTask = null;
+    if (S.screen === 'manage') S.mgr.mode = null;
+    return render({keep: same});
+  }
+  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.open = true; return render({fields:false}); }
+  if (el.dataset.seg) { S.mgr.type = el.dataset.seg; return render(); }
+  if (el.dataset.rank) { S.mgr.rank = el.dataset.rank; return render(); }
+
+  const me = byU(S.me);
+  const a = me ? byU(el.dataset.u || S.me) : null;
+  switch (el.dataset.act) {
+    case 'signout':
+      S.me = null; S.screen = 'signin'; S.auth = ''; S.authVals = {}; S.profileOpen = false; S.confirm = null; renderModal(); return render({keep:false});
+    case 'toggle-staff': {
+      // Toggle in place so the group animates instead of re-rendering.
+      S.staffOpen = !S.staffOpen;
+      el.setAttribute('aria-expanded', String(S.staffOpen));
+      el.nextElementSibling?.classList.toggle('closed', !S.staffOpen);
+      return;
+    }
+    case 'toggle-profile':
+      S.profileOpen = !S.profileOpen; S.revealProfile = S.profileOpen; S.focusIni = S.profileOpen; return render();
+    case 'upload':
+      return document.getElementById('photo-file').click();
+    case 'color':
+      if (me) { me.color = el.dataset.c; render(); } return;
+    case 'enroll':
+      if (me) S.confirm = {title:'Enroll in WHWai?', body:'WHWai will be turned on for your account.', ok:'Enroll', run:() => { me.enrolled = true; toast('WHWai enrolled'); render(); }};
+      return renderModal();
+    case 'unenroll':
+      if (me) S.confirm = {title:'Unenroll from WHWai?', body:'You will lose access to WHWai until you enroll again.', ok:'Unenroll', danger:true, run:() => { me.enrolled = false; toast('WHWai unenrolled'); render(); }};
+      return renderModal();
+    case 'save-powers': {
+      document.querySelectorAll('input[data-pow]').forEach(cb => {
+        const p = POSITIONS[Number(cb.dataset.pow)];
+        if (!p.locked) p.powers[cb.dataset.k] = cb.checked;
+      });
+      toast('Powers saved'); return;
+    }
+    case 'add-start':
+      S.mgr.mode = 'add'; S.mgr.open = true; return render({fields:false});
+    case 'add-cancel':
+      S.mgr.mode = null; S.mgr.open = false; return render({fields:false});
+    case 'mgr-cancel':
+      S.mgr.open = false; return render({fields:false});
+    case 'mgr-back':
+      S.mgr.open = false; return render({fields:false});
+    case 'set-pos': {
+      const target = byU(el.dataset.u);
+      const sel = document.querySelector('#mdetail input[name="pos"]:checked');
+      if (!target || !sel) { toast('Choose a position'); return; }
+      const pos = sel.value;
+      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
+      if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
+      if (target.pos === pos) { toast('No change'); return; }
+      target.pos = pos;
+      toast(`${target.name} is now ${pos}`);
+      return render();
+    }
+    case 'remove': {
+      const target = byU(el.dataset.u);
+      if (!target) return;
+      if (!canManage(me, target)) { toast('You cannot change this account'); return; }
+      target.pos = null;
+      toast(`${target.name} is no longer in a position`);
+      return render();
+    }
+    case 'copy':
+      if (navigator.clipboard) navigator.clipboard.writeText(el.dataset.v).then(() => toast('Copied'), () => toast('Select the password to copy it'));
+      else toast('Select the password to copy it');
+      return;
+    case 'notice-close':
+      S.notice = null; return render();
+    case 'done': case 'reopen': {
+      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      if (t) { t.done = el.dataset.act === 'done'; toast(t.done ? 'Marked done' : 'Reopened'); }
+      return render();
+    }
+    case 'edit':
+      S.editTask = Number(el.dataset.id); return render();
+    case 'edit-cancel':
+      S.editTask = null; return render({fields:false});
+    case 'modal-cancel':
+      return closeModal();
+    case 'modal-ok': {
+      const c = S.confirm;
+      if (!c) return;
+      el.appendChild(Object.assign(document.createElement('span'), {className: 'btn-ripple'}));
+      return closeModal(c.run);
+    }
+    default:
+  }
+});
+
+document.addEventListener('input', e => {
+  if (e.target.matches('[data-ini]')) {
+    const me = byU(S.me);
+    e.target.value = e.target.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
+    if (me) {
+      me.initials = e.target.value;
+      const t = document.getElementById('ptxt');
+      if (t) t.textContent = initialsOf(me);
+    }
+    return;
+  }
+  if (e.target.matches('[data-q]')) {
+    S.mgr.q = e.target.value;
+    const me = byU(S.me);
+    if (me) renderMgr(me, true);
+  }
+});
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.matches('input[name="pos"]')) { document.querySelectorAll('input[name="pos"]').forEach(syncOpt); return; }
+  if (t.matches('[data-hide]')) {
+    const me = byU(S.me); if (me) me.hidePhoto = t.checked;
+    return;
+  }
+  if (t.matches('[data-ini]')) {
+    const me = byU(S.me);
+    if (me && !t.value) { me.initials = ''; render(); }
+    return;
+  }
+  if (t.id === 'photo-file') {
+    const f = t.files[0];
+    t.value = '';
+    const me = byU(S.me);
+    if (!f || !me) return;
+    if (!f.type.startsWith('image/')) { toast('Choose an image file'); return; }
+    const r = new FileReader();
+    r.onload = () => {
+      me.photo = r.result;
+      me.photoState = 'checking';
+      render();
+      setTimeout(() => {
+        me.photoState = null;
+        if (S.me === me.u && S.screen === 'account') render();
+      }, 1500);
+    };
+    r.readAsDataURL(f);
+  }
+});
+
+document.addEventListener('submit', e => {
+  const f = e.target;
+  if (!f.dataset.form) return;
+  e.preventDefault();
+  const fd = new FormData(f);
+  const val = k => String(fd.get(k) ?? '').trim();
+  if (f.dataset.form === 'signin' || f.dataset.form === 'create') {
+    S.authVals = Object.fromEntries([...fd.entries()].filter(([k]) => !/pass|confirm/.test(k)));
+  }
+  switch (f.dataset.form) {
+    case 'signin': {
+      const a = byU(val('username').toLowerCase());
+      if (!a || a.pw !== String(fd.get('password') ?? '')) {
+        S.auth = 'That username or password is not right.'; return render();
+      }
+      S.me = a.u; S.auth = '';
+      S.screen = a.mustChange ? 'setpw' : 'account';
+      return render();
+    }
+    case 'create': {
+      const name = val('name'), u = val('username'), pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
+      if (!name) S.auth = 'Enter your full name.';
+      else if (!usernameOk(u)) S.auth = 'Usernames are 3 to 20 lowercase letters.';
+      else if (byU(u)) S.auth = 'That username is taken.';
+      else if (pw.length < 8) S.auth = 'Use at least 8 characters.';
+      else if (pw !== cf) S.auth = 'Passwords do not match.';
+      else {
+        accounts.push({u, name, pos:null, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:false, pw});
+        S.me = u; S.screen = 'account'; S.auth = ''; S.authVals = {};
+        toast('Account created');
+      }
+      return render();
+    }
+    case 'setpw': {
+      const pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
+      const a = byU(S.me);
+      if (pw.length < 8) S.auth = 'Use at least 8 characters.';
+      else if (pw !== cf) S.auth = 'Passwords do not match.';
+      else if (a) {
+        a.pw = pw; a.mustChange = false;
+        S.screen = 'account'; S.auth = '';
+        toast('Password updated');
+      }
+      return render({fields:false});
+    }
+    case 'add-employee': {
+      const me = byU(S.me);
+      const u = val('username'), name = val('name'), pos = String(fd.get('pos') ?? '');
+      if (!usernameOk(u)) return toast('Usernames are 3 to 20 lowercase letters.');
+      if (byU(u)) return toast('That username is taken.');
+      if (!name) return toast('Enter a full name.');
+      if (!pos) return toast('Choose a position.');
+      if (!canSetPos(me, posOf(pos))) return toast('You cannot give that position.');
+      const pw = tempPw();
+      accounts.push({u, name, pos, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, photo:null, hidePhoto:false, mustChange:true, pw});
+      S.notice = {u, pw};
+      S.mgr.mode = null; S.mgr.sel = u;
+      return render();
+    }
+    case 'assign': {
+      const me = byU(S.me);
+      const to = val('to'), title = val('title'), details = val('details'), due = val('due'), pri = val('pri') || 'Normal';
+      if (!canAssign(me)) return;
+      if (!to || !title || !due) return toast('Add a title and due date.');
+      tasks.push({id:nextTaskId++, title, details, to, from:me.u, due, pri, done:false});
+      toast('Task assigned');
+      return render();
+    }
+    case 'edit-task': {
+      const t = tasks.find(x => x.id === Number(f.dataset.id));
+      const title = val('title');
+      if (t && title) t.title = title;
+      S.editTask = null;
+      toast('Task updated');
+      return render();
+    }
+    default:
+  }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+render();
+</script>
+</body>
+</html>

@@ -317,6 +317,43 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .sel-w .in{height:46px;border-radius:12px}
 .clock-ic{display:inline-flex;color:var(--mute)}
 .clock-ic svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* Board match, round 2: WHWai settings, Services, Announcements, sidebar footer */
+.page-title{font:600 30px/1.2 var(--f);margin:0 0 6px}
+.sub{margin:0 0 24px;font-size:16px;color:var(--mute)}
+.hsec{font:600 20px/1.3 var(--f)}
+.hlist.plain .hrow{border-bottom:0}
+.hrow.hbtn{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:14px 20px;min-height:72px;margin-bottom:0}
+.hrow.hbtn .name{font:400 18px/1.3 var(--f)}
+.wh-head{margin:0 0 30px}
+.wh-head img{width:36px;height:36px}
+.wh-head h2{font:600 30px/1.2 var(--f)}
+.sel-w{width:200px}
+.sel-w .in{height:40px;border-radius:12px;font-size:16px}
+.fmt{display:flex;gap:8px;margin:0 0 14px}
+.fmt button{width:36px;height:36px;border:0;background:var(--panel);border-radius:10px;font:500 15px var(--f);color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.fmt svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ann-box{display:block;width:100%;min-height:120px;box-sizing:border-box;border:1px solid var(--fborder);border-radius:16px;background:var(--field);padding:14px 18px;font:16px/1.5 var(--f);color:var(--ink);resize:vertical;margin:0 0 22px}
+.ann-opts{display:flex;align-items:center;flex-wrap:wrap;gap:14px 32px;margin:0 0 20px}
+.ann-opt{display:flex;align-items:center;gap:14px;font:500 16px var(--f)}
+.ann-opt-label{font:500 16px var(--f);min-width:110px}
+.date-pill{display:inline-flex;align-items:center;gap:12px;height:40px;box-sizing:border-box;padding:0 14px 0 16px;border:1px solid var(--fborder);border-radius:12px;font:500 16px var(--f);background:var(--field)}
+.date-pill svg{width:18px;height:18px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.link-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 24px}
+.link-row .in{width:200px;height:40px;border-radius:12px;font-size:16px}
+.link-row .in.url{width:320px}
+.pill-btn{border:1px solid var(--fborder);background:var(--card);border-radius:999px;padding:8px 18px;font:500 15px var(--f);color:var(--ink);cursor:pointer;white-space:nowrap}
+.pill-main{border:0;background:var(--ink);color:var(--page);border-radius:999px;height:40px;padding:0 26px;font:500 16px var(--f);cursor:pointer}
+.plabel{margin:0 0 10px;font-size:15px;color:var(--mute)}
+.ann-row{padding:14px 0}
+.ann-row .name{font:600 18px/1.3 var(--f)}
+.ann-row .meta{font-size:15px}
+.foot{gap:10px}
+.who-av{width:30px;height:30px;border-radius:50%;background:var(--avbg,#2b5ccf);color:#fff;display:grid;place-items:center;font:600 12px var(--f);flex:none}
+.foot .who{flex:1;font-size:16px;font-weight:400;color:var(--mute)}
+.pill-out{border:0;background:var(--chip);border-radius:999px;padding:8px 16px;font:500 15px var(--f);color:var(--ink);cursor:pointer;white-space:nowrap}
+
+.side .chat.sub{min-height:0}
 </style>
 </head>
 <body>
@@ -533,7 +570,7 @@ function sidebar(me){
   return `<aside class="side">
     <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>
     <nav class="nav">${nav}</nav>
-    <div class="foot"><span class="who">${esc(me.u)}</span><button class="circle" type="button" data-act="signout" aria-label="Sign out">${I.out}</button></div>
+    <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
   </aside>`;
 }
 
@@ -634,7 +671,7 @@ function whwaiHtml(){
         <div class="selwrap sel-w"><select class="in" aria-label="Account creation"><option>Open sign-up</option><option>Invite only</option><option>Closed</option></select></div></div>
       <div class="hrow"><span class="name grow">Early access</span>${sw('early', 'Early access')}</div>
     </div>
-    <div class="hlist">
+    <div class="hlist plain">
       <div class="hrow"><span class="name grow">What's new</span><button type="button" class="lnk-btn" data-act="whats-new">Edit</button></div>
     </div>
     <h3 class="hsec">Advanced</h3>
@@ -648,36 +685,36 @@ function whwaiHtml(){
 }
 
 function annItemHtml(p){
-  return `<div class="ann-item"><div class="grow"><p>${esc(p.text)}</p><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pbtn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
+  return `<div class="hrow ann-row"><div class="grow"><span class="name">${esc(p.text)}</span><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
 }
 
 function announceHtml(){
-  const linkOpen = S.ann.linkOpen;
-  return `<h2 class="ct">Announcements</h2>
-    <p class="meta" style="margin:4px 0 18px">Shown to everyone on We Hate Windows.</p>
-    <div class="card" style="padding:16px 18px;margin-bottom:22px">
-      <div class="fmt" role="toolbar" aria-label="Formatting">
-        <button type="button" data-act="fmt" aria-label="Bold"><b>B</b></button>
-        <button type="button" data-act="fmt" aria-label="Italic"><i>I</i></button>
-        <button type="button" data-act="fmt" aria-label="Underline"><u>U</u></button>
-        <button type="button" data-act="fmt" aria-label="Link"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg></button>
-        <button type="button" data-act="fmt" aria-label="List"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
-      </div>
-      <textarea class="in ta" style="margin-top:10px;min-height:110px" aria-label="Announcement" placeholder="Write an announcement">${esc(S.ann.text)}</textarea>
-      ${linkOpen ? `<div class="ann-link">
-        <input class="in" aria-label="Link text" placeholder="Link text">
-        <input class="in" aria-label="Link URL" placeholder="https://">
-      </div>` : ''}
-      <div class="compose-row"><div class="grow"><span class="name">Dismissable</span></div>${sw('dismiss', 'Dismissable')}</div>
-      <div class="compose-row"><span class="name">Posted on</span><span class="meta" style="margin:0">Dec 30, 2026</span></div>
-      <div class="compose-row"><span class="name">Link</span><button type="button" class="pbtn" data-act="ann-link">${linkOpen ? 'Remove link' : 'Add link'}</button></div>
-      <div class="compose-row" style="padding-bottom:0">
-        <div class="ann-presets"><button type="button" class="pbtn" data-act="preset-maint">Scheduled maintenance</button></div>
-        <button type="button" class="primary" data-act="post-announce">Post announcement</button>
-      </div>
+  const cal = '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>';
+  const fmtIcon = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  return `<h2 class="page-title">Announcements</h2>
+    <p class="sub">Shown to everyone on We Hate Windows.</p>
+    <div class="fmt" role="toolbar" aria-label="Formatting">
+      <button type="button" data-act="fmt" aria-label="Bold"><b>B</b></button>
+      <button type="button" data-act="fmt" aria-label="Italic"><i>I</i></button>
+      <button type="button" data-act="fmt" aria-label="Underline"><u>U</u></button>
+      <button type="button" data-act="fmt" aria-label="Link">${fmtIcon('<path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/>')}</button>
+      <button type="button" data-act="fmt" aria-label="List">${fmtIcon('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>')}</button>
     </div>
-    <h3 class="sec">Previous</h3>
-    <div class="ann-list">${S.ann.prev.map(annItemHtml).join('')}</div>`;
+    <textarea class="ann-box" aria-label="Announcement" placeholder="Write an announcement">${esc(S.ann.text)}</textarea>
+    <div class="ann-opts">
+      <div class="ann-opt"><span>Dismissable</span>${sw('dismiss', 'Dismissable')}</div>
+      <div class="ann-opt"><span>Posted on</span><span class="date-pill">Dec 30, 2026 ${cal}</span></div>
+    </div>
+    <div class="link-row">
+      <span class="ann-opt-label">Link button</span>
+      <input class="in" aria-label="Button text" placeholder="Button text">
+      <input class="in url" aria-label="Link URL" placeholder="https://">
+    </div>
+    <button type="button" class="pill-main" data-act="post-announce">Post announcement</button>
+    <p class="plabel" style="margin-top:26px">Presets</p>
+    <div><button type="button" class="pill-btn" data-act="preset-maint">Scheduled maintenance</button></div>
+    <h3 class="hsec" style="margin-top:28px">Previous</h3>
+    <div class="hlist">${S.ann.prev.map(annItemHtml).join('')}</div>`;
 }
 
 function ladderHtml(current, me, locked){

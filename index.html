@@ -439,6 +439,22 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .w-ann .page-title{margin-bottom:40px}
 .w-ann .ann-box{resize:none}
 .w-ann .ann-row{padding:11px 0}
+/* Motion */
+@keyframes pageOut{to{opacity:0;transform:translateY(-6px)}}
+@keyframes photoOut{to{opacity:0;transform:translateY(-8px)}}
+@keyframes toastOut{to{opacity:0;transform:translate(-50%,6px)}}
+@keyframes arriveRow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page.out,.auth-card.out{animation:pageOut .16s ease-in both;pointer-events:none}
+.frame.enter .page > *{animation:fadeIn .32s ease-out both}
+.frame.enter .page > :nth-child(2){animation-delay:.04s}
+.frame.enter .page > :nth-child(3){animation-delay:.08s}
+.frame.enter .page > :nth-child(4){animation-delay:.12s}
+.frame.enter .page > :nth-child(n+5){animation-delay:.16s}
+.toast.out{animation:toastOut .2s ease-in both;pointer-events:none}
+.photo.out{animation:photoOut .16s ease-in both;pointer-events:none}
+.ann-row.arrive{animation:arriveRow .32s cubic-bezier(.2,.7,.2,1) both}
+.pbtn,.primary,.pill-btn,.edit-pill,.pill-out{transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s,opacity .15s}
+.pbtn:active,.primary:active,.pill-btn:active,.edit-pill:active,.pill-out:active,.hrow.hbtn:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -598,7 +614,7 @@ function toast(msg){
   t.className = 'toast';
   t.textContent = msg;
   document.body.appendChild(t);
-  setTimeout(() => t.remove(), 2200);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 200); }, 2000);
 }
 
 /* ---------- screens ---------- */
@@ -772,7 +788,7 @@ function whwaiHtml(){
 }
 
 function annItemHtml(p){
-  return `<div class="hrow ann-row"><div class="grow"><span class="name">${esc(p.text)}</span><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
+  return `<div class="hrow ann-row${S.annNew === p.id ? ' arrive' : ''}"><div class="grow"><span class="name">${esc(p.text)}</span><span class="meta">Posted ${esc(p.date)}</span></div><button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>`;
 }
 
 function announceHtml(){
@@ -1065,7 +1081,12 @@ function renderModal(){
   const m = document.getElementById('modal');
   const c = S.confirm;
   if (!c) { m.hidden = true; m.innerHTML = ''; return; }
-  if (c.enroll) { m.hidden = false; m.classList.remove('closing'); m.innerHTML = enrollCardHtml(); return; }
+  if (c.enroll) {
+    m.hidden = false;
+    const card = m.querySelector('.enroll-card');
+    if (card && !m.classList.contains('closing')) { card.querySelector('.modal-actions').innerHTML = enrollActionsHtml(); return; }
+    m.classList.remove('closing'); m.innerHTML = enrollCardHtml(); return;
+  }
   m.hidden = false;
   m.classList.remove('closing');
   m.innerHTML = `<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
@@ -1093,18 +1114,22 @@ function closeModal(after){
 }
 
 /* ---------- WHWai sign-in and enrollment ---------- */
-function enrollCardHtml(){
+function enrollActionsHtml(){
   const st = S.enrollState;
   const later = st ? '<button type="button" class="pbtn" disabled>Not now</button>' : '<button type="button" class="pbtn" data-act="enroll-later">Not now</button>';
   const main = st === 'busy' ? '<button type="button" class="primary" disabled><span class="spin-s"></span>Enrolling</button>'
     : st === 'done' ? '<button type="button" class="primary done" disabled><svg class="ck" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>'
     : '<button type="button" class="primary" data-act="enroll-now">Enroll</button>';
+  return later + main;
+}
+
+function enrollCardHtml(){
   return `<div class="modal-card enroll-card" role="dialog" aria-modal="true" aria-labelledby="mtitle">
       <img class="enroll-logo" src="${WHWAI}" alt="">
       <h2 id="mtitle">Enroll in We Hate Windows AI</h2>
       <p>Your chats, settings, and other data will be saved to this account.</p>
       <p class="fine">You can unenroll at any time from We Hate Windows. Unenrolling deletes all We Hate Windows AI data for this account.</p>
-      <div class="enroll-foot"><div class="links"><a href="#" onclick="event.preventDefault()">Privacy Policy</a><a href="#" onclick="event.preventDefault()">Terms of Use</a></div><div class="modal-actions">${later}${main}</div></div>
+      <div class="enroll-foot"><div class="links"><a href="#" onclick="event.preventDefault()">Privacy Policy</a><a href="#" onclick="event.preventDefault()">Terms of Use</a></div><div class="modal-actions">${enrollActionsHtml()}</div></div>
     </div>`;
 }
 
@@ -1118,7 +1143,7 @@ function openEnroll(){
 
 function handleEnroll(act){
   if (act === 'enroll-later') {
-    S.confirm = null; renderModal();
+    closeModal();
     return S.from ? backToWhwai(false) : null;
   }
   if (S.enrollState) return;
@@ -1130,10 +1155,12 @@ function handleEnroll(act){
     setTimeout(() => {
       const a = byU(S.me);
       if (a) a.enrolled = true;
-      S.enrollState = null; S.confirm = null; renderModal();
-      if (S.from) return backToWhwai(true);
-      render();
-      toast('Enrolled in We Hate Windows AI');
+      S.enrollState = null;
+      closeModal(() => {
+        if (S.from) return backToWhwai(true);
+        render();
+        toast('Enrolled in We Hate Windows AI');
+      });
     }, 750);
   }, 900);
 }
@@ -1160,7 +1187,21 @@ function backToWhwai(enrolled){
   }, 380);
 }
 
+let exitTimer = null;
+// Fades the outgoing page before a screen change, so the new one never pops in over it.
 function render(opts = {}){
+  const page = document.querySelector('#app .page, #app .auth-card');
+  const leaving = !!page && !opts.instant && (S.screen !== S.lastScreen || !!S.me !== S.lastAuthed || opts.keep === false);
+  if (leaving && !exitTimer) {
+    page.classList.add('out');
+    exitTimer = setTimeout(() => { exitTimer = null; renderNow(opts); }, 160);
+    return;
+  }
+  if (exitTimer) { clearTimeout(exitTimer); exitTimer = null; }
+  renderNow(opts);
+}
+
+function renderNow(opts = {}){
   const app = document.getElementById('app');
   const snap = opts.keep === false ? null : snapshot();
   const me = S.me ? byU(S.me) : null;
@@ -1185,9 +1226,11 @@ function render(opts = {}){
   }
   const enter = S.screen !== S.lastScreen;
   S.lastScreen = S.screen;
+  S.lastAuthed = !!S.me;
   app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
   document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   app.innerHTML = html;
+  S.annNew = null;
   if (!auth && S.screen === 'manage') renderMgr(me);
   if (snap) restore(snap, opts.fields !== false && !auth);
   if (S.focusIni) {
@@ -1252,8 +1295,14 @@ document.addEventListener('click', e => {
       el.nextElementSibling?.classList.toggle('closed', !S.staffOpen);
       return;
     }
-    case 'toggle-profile':
+    case 'toggle-profile': {
+      const sec = document.querySelector('#app .photo');
+      if (S.profileOpen && sec) {
+        sec.classList.add('out'); S.revealProfile = false;
+        return setTimeout(() => { S.profileOpen = false; render(); }, 160);
+      }
       S.profileOpen = !S.profileOpen; S.revealProfile = S.profileOpen; S.focusIni = S.profileOpen; return render();
+    }
     case 'upload':
       return document.getElementById('photo-file').click();
     case 'color':
@@ -1282,7 +1331,9 @@ document.addEventListener('click', e => {
     case 'post-announce': {
       const text = S.ann.text.trim();
       if (!text) return toast('Write an announcement first');
-      S.ann.prev.unshift({id: nextAnnId++, text, date: 'Dec 30, 2026'});
+      const annId = nextAnnId++;
+      S.annNew = annId;
+      S.ann.prev.unshift({id: annId, text, date: 'Dec 30, 2026'});
       S.ann.text = ''; S.ann.linkOpen = false;
       toast('Announcement posted');
       return render({fields:false});

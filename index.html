@@ -19,7 +19,8 @@ img{display:block}
 
 .stage{height:calc(100% - 48px);min-height:700px;padding:12px}
 .frame{width:100%;height:100%;border:5px solid var(--frame);border-radius:36px;padding:12px;display:flex;gap:16px;overflow:hidden;background:var(--page)}
-.frame.auth{justify-content:center;align-items:center}
+.frame.auth{justify-content:center;align-items:center;position:relative}
+.frame.auth > .auth-top{position:absolute;top:26px;left:30px;margin:0}
 
 /* Sidebar */
 .side{width:280px;flex:none;background:var(--side);border-radius:22px;padding:14px;display:flex;flex-direction:column}
@@ -179,10 +180,10 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .auth-head .badge{width:48px;height:48px}
 .auth-top{display:flex;align-items:center;gap:10px;font:600 15px/1.2 var(--f);margin-bottom:28px}
 .auth-top .badge{width:28px;height:28px}
-.auth-mid{text-align:center;margin-bottom:24px}
-.auth-logo{width:64px;height:64px;display:block;margin:0 auto 12px}
+.auth-mid{text-align:left;margin-bottom:24px}
+.auth-logo{width:64px;height:64px;display:block;margin:0 0 12px}
 .auth-title{margin:0;font:600 30px/1.2 var(--f)}
-.auth-mid .auth-sub{margin:8px 0 0;text-align:center}
+.auth-mid .auth-sub{margin:8px 0 0;text-align:left}
 
 /* Toast */
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#f5f5f5;border-radius:999px;padding:10px 18px;font:500 14px var(--f);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:toastIn .2s ease-out}
@@ -2967,14 +2968,14 @@ function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
   const head = `<div class="auth-top"><img class="badge" src="${BADGE}" alt=""><span>We Hate Windows One</span></div>`;
   const mid = `<div class="auth-mid"><img class="auth-logo" src="${BADGE}" alt=""><h2 class="auth-title">Account</h2>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}</div>`;
-  if (S.screen === 'setpw') return `<div class="auth-card">${head}<h2 class="ct2">Set a new password</h2>
+  if (S.screen === 'setpw') return `${head}<div class="auth-card"><h2 class="ct2">Set a new password</h2>
     <form data-form="setpw" novalidate>
       <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>
       <div class="field"><label class="lab-s" for="cp">Confirm new password</label><input id="cp" class="in" type="password" name="confirm" autocomplete="new-password"></div>
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Save password">→</button></div>
     </form></div>`;
-  if (S.screen === 'create') return `<div class="auth-card">${head}${mid}
+  if (S.screen === 'create') return `${head}<div class="auth-card">${mid}
     <form data-form="create" novalidate>
       <div class="field"><label class="lab-s" for="nn">Full name</label><input id="nn" class="in" name="name" value="${av('name')}" placeholder="Your full name" autocomplete="name"></div>
       <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
@@ -2984,7 +2985,7 @@ function authHtml(){
       <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
     </form>
     <p class="foot-link"><button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
-  return `<div class="auth-card">${head}${mid}
+  return `${head}<div class="auth-card">${mid}
     <form data-form="signin" novalidate>
       <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>

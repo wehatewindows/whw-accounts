@@ -209,7 +209,7 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .modal-card{width:380px;max-width:100%;background:var(--card);border:1px solid var(--border);border-radius:20px;padding:26px 26px 22px;box-shadow:0 8px 30px rgba(0,0,0,.16);animation:menuIn .2s cubic-bezier(.2,.7,.2,1) both}
 .modal-card h2{margin:0 0 8px;font:600 20px/1.25 var(--f)}
 .modal-card p{margin:0 0 22px;font-size:15px;color:var(--mute)}
-.modal-actions{display:flex;justify-content:flex-end;gap:10px}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
 [data-act="modal-ok"]{position:relative;overflow:hidden}
 .btn-ripple{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(128,128,128,.3);transform:scale(0);pointer-events:none;animation:btnRipple .55s ease-out forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -508,7 +508,8 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .field-btn:active{transform:scale(.99)}
 .field-btn .ph{color:var(--mute);padding:0 4px}
 .chip-u{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;background:var(--chip);font:500 13px var(--f);color:var(--ink);animation:rise .24s cubic-bezier(.2,.7,.2,1) both}
-.chip-u .av,.chip-u .av-sm{width:24px;height:24px;font-size:10px}
+.av-sm{width:24px;height:24px;border-radius:50%;background-color:var(--avbg);color:#fff;display:grid;place-items:center;font:600 10px/1 var(--f);flex:none;overflow:hidden;white-space:nowrap}
+.chip-u .av{width:24px;height:24px;font-size:10px}
 
 /* Assignee picker */
 .modal-card.wide{width:560px;max-width:100%}
@@ -581,6 +582,14 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .banner .grow{min-width:0;flex:1}
 .banner .meta{display:block;color:var(--mute);font-weight:400}
 .banner.warn{border-color:#f0c9c4;background:#fdf3f1}
+.ann-top{display:flex;justify-content:flex-start;margin:0 0 14px}
+.ann-glass{position:relative;box-sizing:border-box;width:100%;max-width:680px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:13px;border:1px solid #d9e6ff;background:rgba(238,244,255,.72);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);box-shadow:0 6px 20px rgba(36,71,126,.10);color:#24477e;font:500 14px/1.45 var(--f)}
+.ann-glass .ann-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.ann-glass .ann-body p{margin:0}
+.ann-glass .ann-body p+p{margin-top:6px}
+.ann-glass .ann-body a{color:#1d4ea6;font-weight:600}
+.ann-x{flex:none;width:24px;height:24px;border-radius:50%;border:0;padding:0;background:rgba(36,71,126,.08);color:#24477e;opacity:.75;font:400 18px/1 var(--f);cursor:pointer;display:grid;place-items:center}
+.ann-x:hover,.ann-x:focus-visible{opacity:1;background:rgba(36,71,126,.16)}
 
 /* Tasks */
 .task-row{align-items:center;transition:background-color .15s}
@@ -903,8 +912,8 @@ async function loadAnnounce(){
   const res = await srv('whw_announce_get', {});
   if (!res.ok) return;
   const a = res.announcement;
-  S.ann.live = a ? {id: a.id, html: a.bodyHtml, at: Date.parse(a.createdAt), until: a.expiresAt ? Date.parse(a.expiresAt) : null} : null;
-  S.ann.prev = S.ann.live ? [{id: S.ann.live.id, html: S.ann.live.html, at: S.ann.live.at, until: S.ann.live.until, cleared: false, dismissable: false, link: null}] : [];
+  S.ann.live = a ? {id: a.id, html: a.bodyHtml, at: Date.parse(a.createdAt), until: a.expiresAt ? Date.parse(a.expiresAt) : null, dismissable: a.dismissable !== false} : null;
+  S.ann.prev = S.ann.live ? [{id: S.ann.live.id, html: S.ann.live.html, at: S.ann.live.at, until: S.ann.live.until, cleared: false, dismissable: S.ann.live.dismissable, link: null}] : [];
 }
 async function loadServices(){
   const res = await srv('whw_services', {});
@@ -1244,11 +1253,24 @@ function turninHtml(id){
 /* ---------- screens ---------- */
 const SIGN_IN_OK = true;
 
+// The live WHW-wide announcement sits at the top of the main area, in page flow.
+// A dismissable one can be hidden per viewer; the key is the announcement id.
+function liveAnn(){
+  const l = S.ann.live;
+  if (!l || (l.until && l.until <= Date.now())) return null;
+  return l;
+}
+function annDismissed(l){
+  try { return localStorage.getItem('whw.ann.dismissed') === String(l.id); } catch (e) { return false; }
+}
+function topAnnHtml(){
+  const l = liveAnn();
+  if (!l || (l.dismissable && annDismissed(l))) return '';
+  const x = l.dismissable ? `<button type="button" class="ann-x" data-act="dismiss-ann" aria-label="Dismiss announcement">&times;</button>` : '';
+  return `<div class="ann-top" role="status"><div class="ann-glass"><div class="ann-body">${sanitize(l.html)}</div>${x}</div></div>`;
+}
 function bannerHtml(a){
   const out = [];
-  if (S.ann.live && (!S.ann.live.until || S.ann.live.until > Date.now())) {
-    out.push(`<div class="banner ann" role="status"><span class="grow">${sanitize(S.ann.live.html)}</span></div>`);
-  }
   if (a.pendingDel) {
     out.push(`<div class="banner warn"><span class="grow">Your account is scheduled for deletion on ${fmtStamp(a.pendingDel.due)}.<span class="meta">Requested by ${esc(who(a.pendingDel.by))}. Cancel it before then to keep your account.</span></span><button type="button" class="pbtn" data-act="cancel-del" data-u="${esc(a.u)}">Cancel deletion</button></div>`);
   }
@@ -1423,6 +1445,7 @@ function announceHtml(){
     ${rteHtml('ann', '')}
     <div class="ann-opts-row">
       <div class="ann-opt"><span>Stays up</span><div class="dur-wrap">${ddHtml('dur', DURATIONS, '0')}</div></div>
+      <div class="ann-opt"><span>Dismissable</span>${sw('dismiss', 'Dismissable')}</div>
     </div>
     <div class="link-row ann-link-row">
       <span class="ann-opt-label">Button</span>
@@ -1884,7 +1907,7 @@ function renderNow(opts = {}){
     const svcOk = can(me, 'services');
     const allowed = {account:true, privacy:true, 'whwai-data':true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me), services:svcOk, whwai:svcOk, announce:svcOk};
     if (!allowed[S.screen]) S.screen = 'account';
-    html = `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
+    html = `${sidebar(me)}<section class="main"><div class="page">${topAnnHtml()}${pageHtml(me)}</div></section>`;
   }
   const enter = S.screen !== S.lastScreen;
   S.lastScreen = S.screen;
@@ -2518,6 +2541,11 @@ document.addEventListener('click', e => {
     }
     case 'doc-back':
       return closeDoc();
+    case 'dismiss-ann': {
+      try { if (S.ann.live) localStorage.setItem('whw.ann.dismissed', String(S.ann.live.id)); } catch (e) {}
+      render({fields: false});
+      return;
+    }
     case 'post-announce': {
       const html = sanitize(S.rte.ann || '');
       if (!plain(html)) return toast('Write an announcement first.');
@@ -2529,7 +2557,7 @@ document.addEventListener('click', e => {
         bodyHtml += `<p><a href="${esc(url)}">${esc(text)}</a></p>`;
       }
       const dur = valOf('dur', '0');
-      srv('whw_announce_post', {bodyHtml, durationHours: dur}).then(async res => {
+      srv('whw_announce_post', {bodyHtml, durationHours: dur, dismissable: S.sw.dismiss !== false}).then(async res => {
         if (!res.ok) return toast(res.message || 'Could not post the announcement.');
         S.rte.ann = '';
         S.ann.link = {text: '', url: ''};

@@ -683,10 +683,19 @@ body.leaving{opacity:0;transition:opacity .35s ease}
   .cal-menu{width:min(296px,100%)}
   .fmt{flex-wrap:wrap}
 }
+
+/* Phones: WHW is desktop-only for now */
+.phone-block{display:none}
+@media (max-width:760px){
+  .stage,.phone-block{display:none!important}
+  .phone-block{display:flex!important;min-height:100vh;align-items:center;justify-content:center;padding:32px 24px;text-align:center;box-sizing:border-box;background:var(--page);color:var(--ink)}
+  .phone-block p{max-width:300px;margin:0;font:400 17px/1.5 var(--f)}
+}
 </style>
 </head>
 <body>
 <div class="stage"><div class="frame auth" id="app"></div></div>
+<div class="phone-block" role="status"><p>We Hate Windows is available on a computer for now. Phone support is coming later.</p></div>
 <div id="modal" class="modal" hidden></div>
 
 <script>

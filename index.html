@@ -892,6 +892,78 @@ async function saveProfile(patch, rollback){
   render({keep: true});
 }
 
+// Calls the backend and always returns an object with ok and message, never throws.
+async function srv(action, body){
+  try { return await authed({action, ...body}); }
+  catch (e) { return {ok: false, message: 'We Hate Windows could not be reached. Nothing was changed.'}; }
+}
+const posId = name => String(name).toLowerCase().replace(/\s+/g, '-');
+// Temporary passwords are made in the browser from the secure random source, and are shown once.
+const tempPw = () => { const set = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b = new Uint32Array(14); crypto.getRandomValues(b); return Array.from(b, x => set[x % set.length]).join(''); };
+const randomSalt = () => { const b = new Uint8Array(16); crypto.getRandomValues(b); let bin = ''; b.forEach(x => { bin += String.fromCharCode(x); }); return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+function mapPerson(p){
+  return {u: p.username, id: p.id, name: p.name || '', pos: p.position ? p.position.name : null, color: p.color || '#2559c9',
+    initials: p.initials || '', enrolled: false, disabled: p.status === 'disabled', mustChange: false, warnings: [], history: [], pendingDel: null, loaded: false};
+}
+// Loads the positions and their powers from the server, so the permission screen shows what is saved.
+async function loadPositions(){
+  const res = await srv('whw_positions', {});
+  if (!res.ok) return;
+  res.positions.forEach(sp => {
+    const p = POSITIONS.find(x => x.name === sp.name);
+    if (!p || p.locked) return;
+    const pw = sp.powers || [];
+    p.powers = {view: pw.includes('employees.view'), hire: pw.includes('employees.manage'), assign: pw.includes('tasks.assign'), services: pw.includes('services.manage')};
+  });
+}
+// Loads the people this account may see, and the signed-in person's unacknowledged warnings.
+async function loadPeople(){
+  const me = byU(S.me);
+  if (!me || !sessionToken) return;
+  await loadPositions();
+  const [list, mine] = await Promise.all([srv('whw_people_list', {}), srv('whw_my_warnings', {})]);
+  const cur = byU(S.me);
+  if (!cur) return;
+  if (mine.ok) cur.warnings = mine.warnings.map(w => ({id: w.id, text: w.message, at: Date.parse(w.created_at)}));
+  if (list.ok) accounts = [cur, ...list.people.filter(p => p.username !== S.me).map(mapPerson)];
+  render({keep: true});
+}
+// Loads one account's details: enrolment and history. Managers and the account holder only.
+async function loadDetail(a){
+  if (!a || !a.id) return;
+  const res = await srv('whw_account_detail', {target: a.id});
+  if (!res.ok) return;
+  a.enrolled = (res.account.enrollments || []).indexOf('whwai') >= 0;
+  a.history = (res.history || []).map(h => ({at: Date.parse(h.at), text: [h.actor_username, h.action, h.details].filter(Boolean).join(' · ')}));
+  a.loaded = true;
+  render({keep: true});
+}
+async function createAccount(val, fd){
+  const me = byU(S.me);
+  if (!me) return;
+  const username = val('username').toLowerCase();
+  const name = val('name');
+  if (!usernameOk(username)) return toast('Usernames are 3 to 20 lowercase letters.');
+  const isStaff = S.draft.role === 'staff';
+  const pick = fd.get('pos');
+  if (isStaff && !pick) return toast('Choose a position.');
+  const pw = tempPw();
+  const kdfSalt = randomSalt();
+  const tempSalt = randomSalt();
+  const tempDerived = await deriveKey(pw, kdfSalt);
+  const body = {username, name, role: isStaff ? 'employee' : 'user', kdfSalt, tempSalt, tempDerived};
+  if (isStaff) body.positionId = posId(pick);
+  const res = await srv('whw_add_account', body);
+  if (!res.ok) return toast(res.message || 'Could not create the account.');
+  const a = mapPerson(res.account);
+  a.mustChange = true;
+  accounts = [...accounts, a];
+  S.notice = {u: a.u, pw, kind: 'add'};
+  S.mgr.mode = null; S.mgr.open = false; S.mgr.sel = a.u; S.draft.role = 'user';
+  toast(`${a.name || a.u} was created`);
+  render({keep: true});
+}
+
 // Signed-in state kept only in memory: the key for a temporary password change, and the salt it needs.
 let pendingChange = null;
 const who = u => (byU(u) ? byU(u).name : u);
@@ -933,7 +1005,6 @@ const fmtDate = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', {
 const fmtStamp = ms => new Date(ms).toLocaleString('en-US', {month:'short', day:'numeric', year:'numeric', hour:'numeric', minute:'2-digit'});
 const todayIso = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 const usernameOk = u => /^[a-z]{3,20}$/.test(u);
-const tempPw = () => 'Brisk-Heron-' + (1000 + Math.floor(Math.random() * 9000));
 const log = (a, text) => { if (a) a.history.unshift({at: Date.now(), text}); };
 const remaining = ms => {
   const m = Math.max(0, Math.round(ms / 60000));
@@ -1457,7 +1528,7 @@ function addFormHtml(me){
 function historyHtml(){
   const a = byU(S.mgr.hist);
   if (!a) return '<p class="empty">This account is no longer available.</p>';
-  return `<div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2><p class="dsub">Account history · ${a.sessions} active session${a.sessions === 1 ? '' : 's'}</p></div></div>
+  return `<div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2><p class="dsub">Account history</p></div></div>
     <div><button type="button" class="pbtn" data-act="hist-back">Back to account</button></div>
     <div>${a.history.length ? a.history.map(h => `<div class="hist-item"><span class="dot"></span><div class="grow"><span class="name" style="display:block">${esc(h.text)}</span><span class="meta">${fmtStamp(h.at)}</span></div></div>`).join('') : '<p class="empty">No history yet.</p>'}</div>`;
 }
@@ -1534,39 +1605,36 @@ function openCritical(m){
   openModal(Object.assign({kind: 'critical'}, m));
 }
 function deleteOtherPrompt(me, a){
-  if (isSHR(me)) {
-    openCritical({
-      title: `Delete ${a.name}'s account?`,
-      body: 'This permanently removes the account and all of its data. This cannot be undone.',
-      fine: 'Enter your password to confirm.',
-      ok: 'Delete account', danger: true, needPw: true, icon: I.trash,
-      run: () => {
+  const shr = isSHR(me);
+  let result = null;
+  openCritical({
+    title: shr ? `Delete ${a.name}'s account?` : `Schedule deletion for ${a.name}?`,
+    body: shr ? 'This permanently removes the account and all of its data. This cannot be undone.'
+      : 'The account is deleted in 24 hours unless it is cancelled. The account holder or any SHR can cancel it before then.',
+    fine: 'Enter your password to confirm.',
+    ok: shr ? 'Delete account' : 'Schedule deletion', danger: true, needPw: true, icon: I.trash,
+    serverRun: async pw => {
+      const res = await srv('whw_delete_request', {target: a.id, derived: await derivedFor(pw)});
+      if (!res.ok) return res.message || 'Could not continue.';
+      result = res;
+      return null;
+    },
+    after: () => {
+      if (result && result.deleted) {
         accounts = accounts.filter(x => x.u !== a.u);
         toast(`${a.name}'s account was deleted`);
-        render({keep: false});
+        return render({keep: false});
       }
-    });
-  } else {
-    openCritical({
-      title: `Schedule deletion for ${a.name}?`,
-      body: 'The account is deleted in 24 hours unless it is cancelled. The account holder or any SHR can cancel it before then.',
-      fine: 'Enter your password to confirm.',
-      ok: 'Schedule deletion', danger: true, needPw: true, icon: I.trash,
-      run: () => {
-        a.pendingDel = {by: me.u, at: Date.now(), due: Date.now() + DAY};
-        log(a, `Deletion scheduled by ${me.name}`);
-        toast(`${a.name}'s account will be deleted in 24 hours`);
-        render({keep: true});
-      }
-    });
-  }
+      a.pendingDel = {by: me.u, due: Date.parse(result.dueAt)};
+      log(a, `Deletion scheduled by ${me.name}`);
+      toast(`${a.name}'s account will be deleted in 24 hours`);
+      render({keep: true});
+    }
+  });
 }
-
 // Removes accounts whose 24-hour deletion delay has passed.
 function sweepDeletions(){
-  const now = Date.now();
-  const gone = accounts.filter(a => a.pendingDel && now >= a.pendingDel.due);
-  if (gone.length) accounts = accounts.filter(a => !gone.includes(a));
+  // Deletions are carried out by the server. The page never removes accounts on its own.
 }
 
 /* ---------- tasks ---------- */
@@ -2197,17 +2265,24 @@ document.addEventListener('click', e => {
       S.mgr.view = 'detail'; return render({fields:false});
     case 'expand':
       S.expanded = S.expanded === el.dataset.u ? null : el.dataset.u;
+      if (S.expanded) loadDetail(byU(S.expanded));
       return render({fields:true});
     case 'toggle-disabled': {
       if (!a || !isSHR(me) || !canManage(me, a)) return;
-      a.disabled = !a.disabled;
-      log(a, a.disabled ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
-      toast(a.disabled ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
-      return render({keep: true});
+      const want = !a.disabled;
+      srv('whw_set_disabled', {target: a.id, disabled: want}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not change this account.');
+        a.disabled = want;
+        log(a, want ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
+        toast(want ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
+        render({keep: true});
+      });
+      return;
     }
     case 'history':
       if (!a) return;
       S.mgr.sel = a.u; S.mgr.view = 'history'; S.mgr.hist = a.u; S.mgr.open = true;
+      loadDetail(a);
       return render({fields:false});
     case 'reset-pw':
       if (!a || !canManage(me, a)) return;
@@ -2216,14 +2291,20 @@ document.addEventListener('click', e => {
         body: 'A temporary password is created and shown once. The user must change it at their next sign-in.',
         fine: 'Enter your password to confirm.',
         ok: 'Reset password', needPw: true, icon: I.key,
-        run: () => {
-          const pw = tempPw();
-          a.pw = pw; a.mustChange = true;
-          log(a, `Password reset by ${me.name}`);
-          S.notice = {u: a.u, pw, kind: 'reset'}; S.mgr.sel = a.u;
-          toast('Temporary password created');
-          render({keep: true});
-        }
+        serverRun: async pw => {
+          const target = a;
+          const derived = await derivedFor(pw);
+          const pre = await api({action: 'whw_prelogin', username: target.u});
+          const tempPassword = tempPw();
+          const tempSalt = randomSalt();
+          const tempDerived = await deriveKey(tempPassword, pre.kdfSalt);
+          const res = await srv('whw_reset_password', {target: target.id, derived, tempDerived, tempSalt});
+          if (!res.ok) return res.message || 'Could not reset the password.';
+          target.mustChange = true; target.sessions = 0;
+          S.notice = {u: target.u, pw: tempPassword, kind: 'reset'}; S.mgr.sel = target.u;
+          return null;
+        },
+        after: () => { log(a, `Password reset by ${me.name}`); toast('Temporary password created'); render({keep: true}); }
       });
     case 'warn':
       if (!a || !canManage(me, a)) return;
@@ -2234,9 +2315,12 @@ document.addEventListener('click', e => {
       if (!text) { const err = document.querySelector('[data-warn-err]'); if (err) err.textContent = 'Write a message first.'; return; }
       const target = byU(el.dataset.u);
       if (!target) return closeModal();
-      target.warnings.unshift({text, at: Date.now(), by: me.u});
-      log(target, `Warned by ${me.name}`);
-      return closeModal(() => { toast(`Warning sent to ${target.name}`); render({keep: true}); });
+      srv('whw_warn', {target: target.id, message: text}).then(res => {
+        if (!res.ok) { const err = document.querySelector('[data-warn-err]'); if (err) err.textContent = res.message || 'Could not send the warning.'; return; }
+        log(target, `Warned by ${me.name}`);
+        closeModal(() => { toast(`Warning sent to ${target.name}`); render({keep: true}); });
+      });
+      return;
     }
     case 'clear-sessions':
       if (!a || !canManage(me, a)) return;
@@ -2245,14 +2329,16 @@ document.addEventListener('click', e => {
         body: 'Everyone signed in to this account is signed out right away.',
         fine: 'Enter your password to confirm.',
         ok: 'Clear sessions', danger: true, needPw: true, icon: I.ban,
-        run: () => {
-          a.sessions = 0;
+        serverRun: async pw => {
+          const target = a;
+          const res = await srv('whw_revoke_sessions', {target: target.id, derived: await derivedFor(pw)});
+          if (!res.ok) return res.message || 'Could not clear the sessions.';
+          if (target.u === S.me) { saveSession(''); accounts = []; pendingChange = null; S.me = null; S.screen = 'signin'; S.authVals = {}; }
+          return null;
+        },
+        after: () => {
+          if (!S.me) { toast('Your sessions were cleared. Please sign in again.'); return render({keep: false}); }
           log(a, `All sessions cleared by ${me.name}`);
-          if (S.me === a.u) {
-            S.me = null; S.screen = 'signin'; S.authVals = {};
-            toast('Your sessions were cleared. Please sign in again.');
-            return render({keep: false});
-          }
           toast(`All sessions cleared for ${a.name}`);
           render({keep: true});
         }
@@ -2265,7 +2351,13 @@ document.addEventListener('click', e => {
         body: 'This deletes all of their We Hate Windows AI data.',
         fine: 'Enter your password to confirm.',
         ok: 'Unenroll', danger: true, needPw: true,
-        run: () => { a.enrolled = false; log(a, `Unenrolled from We Hate Windows AI by ${me.name}`); toast(`${a.name} was unenrolled`); render({keep: true}); }
+        serverRun: async pw => {
+          const res = await srv('whw_unenroll_account', {target: a.id, service: 'whwai', derived: await derivedFor(pw)});
+          if (!res.ok) return res.message || 'Could not unenroll.';
+          a.enrolled = false;
+          return null;
+        },
+        after: () => { log(a, `Unenrolled from We Hate Windows AI by ${me.name}`); toast(`${a.name} was unenrolled`); render({keep: true}); }
       });
     case 'delete-other':
       if (!a || !canManage(me, a)) return;
@@ -2273,15 +2365,23 @@ document.addEventListener('click', e => {
     case 'cancel-del': {
       if (!a) return;
       if (!(a.u === me.u || isSHR(me))) return toast('Only the account holder or an SHR can cancel this');
-      a.pendingDel = null;
-      log(a, `Scheduled deletion cancelled by ${me.name}`);
-      toast('Deletion cancelled');
-      return render({keep: true});
+      srv('whw_delete_cancel', {target: a.id}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not cancel the deletion.');
+        a.pendingDel = null;
+        log(a, `Scheduled deletion cancelled by ${me.name}`);
+        toast('Deletion cancelled');
+        render({keep: true});
+      });
+      return;
     }
     case 'ack-warn': {
-      const cur = byU(S.me);
-      if (cur) cur.warnings.splice(Number(el.dataset.i), 1);
-      return render({keep: true});
+      srv('whw_ack_warnings', {}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not acknowledge the warnings.');
+        const cur = byU(S.me);
+        if (cur) cur.warnings = [];
+        render({keep: true});
+      });
+      return;
     }
     case 'set-pos': {
       const target = byU(el.dataset.u);
@@ -2291,19 +2391,27 @@ document.addEventListener('click', e => {
       if (!canManage(me, target)) { toast('You cannot change this account'); return; }
       if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
       if (target.pos === pos) { toast('No change'); return; }
-      log(target, `Position set to ${pos} by ${me.name}`);
-      target.pos = pos;
-      toast(`${target.name} is now ${pos}`);
-      return render({keep: true});
+      srv('whw_convert_account', {target: target.id, positionId: posId(pos)}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not change the position.');
+        target.pos = res.account.position ? res.account.position.name : null;
+        log(target, `Position set to ${pos} by ${me.name}`);
+        toast(`${target.name} is now ${target.pos}`);
+        render({keep: true});
+      });
+      return;
     }
     case 'remove': {
       const target = byU(el.dataset.u);
       if (!target) return;
       if (!canManage(me, target)) { toast('You cannot change this account'); return; }
-      log(target, `Removed from position by ${me.name}`);
-      target.pos = null;
-      toast(`${target.name} is no longer in a position`);
-      return render({keep: true});
+      srv('whw_convert_account', {target: target.id, positionId: null}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not change the position.');
+        target.pos = null;
+        log(target, `Removed from position by ${me.name}`);
+        toast(`${target.name} is no longer in a position`);
+        render({keep: true});
+      });
+      return;
     }
     case 'copy':
       return copyText(el, el.dataset.v);
@@ -2314,7 +2422,15 @@ document.addEventListener('click', e => {
         const p = POSITIONS[Number(cb.dataset.pow)];
         if (!p.locked) p.powers[cb.dataset.k] = cb.checked;
       });
-      toast('Permissions saved'); return;
+      const names = {view: 'employees.view', hire: 'employees.manage', assign: 'tasks.assign', services: 'services.manage'};
+      Promise.all(POSITIONS.filter(p => !p.locked).map(p => srv('whw_set_position_powers', {
+        positionId: posId(p.name), powers: Object.keys(names).filter(k => p.powers[k]).map(k => names[k])
+      }))).then(results => {
+        const bad = results.find(r => !r.ok);
+        if (bad) { loadPositions(); return toast(bad.message || 'Could not save the permissions.'); }
+        toast('Permissions saved');
+      });
+      return;
     }
     case 'done': case 'reopen': {
       const t = tasks.find(x => x.id === Number(el.dataset.id));
@@ -2484,6 +2600,7 @@ document.addEventListener('submit', e => {
     case 'signin': { signIn(val('username').toLowerCase(), String(fd.get('password') ?? '')); return; }
     case 'create': { signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
     case 'setpw': { changePassword(String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
+    case 'add-user': { createAccount(val, fd); return; }
     case 'assign': {
       const me = byU(S.me);
       if (!canAssign(me)) return;
@@ -2661,6 +2778,7 @@ async function restoreSession(){
     if (res.ok) {
       accounts = [mapAccount(res.account)];
       S.me = accounts[0].u; S.screen = 'account';
+      loadPeople();
       return render();
     }
   } catch (err) { /* fall through to sign in */ }
@@ -2671,6 +2789,7 @@ async function restoreSession(){
 function afterAuth(){
   const a = byU(S.me);
   S.screen = 'account'; S.auth = '';
+  loadPeople();
   if (!S.from) return render();
   if (a && a.enrolled) return backToWhwai(true);
   render();

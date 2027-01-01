@@ -213,31 +213,6 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 [data-act="modal-ok"]{position:relative;overflow:hidden}
 .btn-ripple{position:absolute;left:50%;top:50%;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:rgba(128,128,128,.3);transform:scale(0);pointer-events:none;animation:btnRipple .55s ease-out forwards}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-/* Phone layout (390 x 844), used when Layout is set to Phone */
-body.phone{min-width:0}
-body.phone .stage{height:auto;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 12px;box-sizing:border-box}
-.frame.phone{width:390px;height:844px;flex:none;border:10px solid var(--frame);border-radius:52px;padding:0;gap:0;flex-direction:column}
-.frame.phone .pbar{height:58px;box-sizing:border-box;display:grid;grid-template-columns:40px 1fr 40px;align-items:center;padding:0 12px;border-bottom:1px solid var(--border);flex:none}
-.frame.phone .pbadge{width:36px;height:36px;border-radius:50%}
-.frame.phone .pt{text-align:center;font:500 18px/1.2 var(--f)}
-.frame.phone .pbar .av{width:40px;height:40px;font-size:14px;justify-self:end}
-.frame.phone .page{flex:1;min-height:0;overflow:auto;box-sizing:border-box;padding:16px 16px 12px}
-.frame.phone .psub{display:grid;height:44px;flex:none;box-sizing:border-box;border-top:1px solid var(--border)}
-.frame.phone .psub button{border:0;background:none;font:500 13px var(--f);color:var(--mute)}
-.frame.phone .psub button[aria-current="true"]{color:var(--ink);font-weight:600;box-shadow:inset 0 2px 0 var(--ink)}
-.frame.phone .ptabs{display:grid;height:68px;flex:none;box-sizing:border-box;background:var(--side);border-top:1px solid var(--border)}
-.frame.phone .ptabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:none;font:500 12px var(--f);color:var(--mute)}
-.frame.phone .ptabs button[aria-current="page"]{color:var(--ink);font-weight:600}
-.frame.phone .ptabs svg{width:22px;height:22px}
-.frame.phone .tasks,.frame.phone .cols2,.frame.phone .mgr{grid-template-columns:minmax(0,1fr)}
-.frame.phone .mgr{height:auto}
-.frame.phone .list-card{height:auto}
-.frame.phone .mgr.detail-only .list-card{display:none}
-.frame.phone .alist{overflow:visible}
-.frame.phone .auth-card{width:100%}
-.frame.phone .detail{padding:20px}
-.frame.phone .opt{padding:10px 12px;gap:10px;align-items:flex-start}
-.frame.phone .opt span{min-width:0;overflow-wrap:anywhere}
 .pbtn.back{align-self:flex-start}
 .pp{padding:14px 16px;margin-bottom:12px}
 .pp-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
@@ -390,7 +365,7 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 
 /* Board match, round 3: flush desktop app, full-height sidebar, board content widths */
 .stage{padding:0}
-.frame:not(.phone):not(.auth){border:0;border-radius:0;padding:0;gap:0}
+.frame:not(.auth){border:0;border-radius:0;padding:0;gap:0}
 .side{width:276px;border-radius:0;padding:22px 18px 16px;border-right:1px solid var(--border);background:var(--panel)}
 .main{padding:36px 48px 0}
 .w-acc{max-width:721px}
@@ -649,41 +624,6 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 @media (max-width:760px){.dd-menu{min-width:220px}}
 
 
-/* Phone layout (real phones, 760px and under): sidebar becomes a top strip, content stacks in one column */
-@media (max-width:760px){
-  body{min-width:0}
-  .stage{height:auto;min-height:100vh;padding:0}
-  .frame,.frame:not(.phone):not(.auth){flex-direction:column;height:auto;min-height:100vh;border:0;border-radius:0;padding:0;gap:0;overflow:visible}
-  .frame.auth{justify-content:flex-start;align-items:stretch;padding:28px 16px 40px}
-  .side{width:100%;border-right:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 16px;flex:none}
-  .brand{margin-bottom:8px;padding-bottom:8px;border-bottom:0}
-  .brand h1{font-size:19px}
-  .nav{flex-direction:row;flex-wrap:wrap;gap:6px}
-  .nav .chat{width:auto;min-height:34px;padding:6px 12px;font-size:14px}
-  .side .foot{margin-top:8px}
-  .main{padding:20px 16px 32px;overflow:visible;flex:none;width:100%}
-  .page{overflow:visible;flex:none}
-  .page-head{justify-content:stretch}
-  .page-head .pbtn,.page-head .pill-main{width:100%}
-  .w-acc,.w-data,.w-svc,.w-set,.w-ann{max-width:none}
-  .cols2,.tasks,.mgr,.ladder,.prow,.ann-link,.link-row,.frame.phone .tasks{grid-template-columns:minmax(0,1fr)}
-  .ann-link{display:flex;flex-direction:column}
-  .link-row .in,.link-row .in.url{width:100%}
-  .prow{row-gap:8px}
-  .mgr{height:auto}
-  .profile{flex-wrap:wrap;padding:16px}
-  .profile .edit-pill{margin-left:0}
-  .photo-tools{width:100%;align-items:stretch}
-  .dcard{flex-wrap:wrap;align-items:flex-start;gap:12px}
-  .dbtns{flex-wrap:wrap}
-  .enroll-card{width:100%;padding:24px}
-  .auth-card{width:100%;max-width:440px;margin:0 auto}
-  .modal-card{width:100%}
-  .sel-w,.dd{width:100%}
-  .cal-menu{width:min(296px,100%)}
-  .fmt{flex-wrap:wrap}
-}
-
 /* Phones: WHW is desktop-only for now */
 .phone-block{display:none}
 @media (max-width:760px){
@@ -758,7 +698,6 @@ let nextTaskId = 1;
 
 const S = {
   me: null,
-  view: 'desktop',
   screen: 'signin',
   auth: '',
   authVals: {},
@@ -1228,6 +1167,16 @@ function closeModal(after){
     if (after) after();
   }, 200);
 }
+function identHtml(m){
+  const a = byU(m.u);
+  if (!a) return '<p class="empty">This account is no longer available.</p>';
+  return `<h2 id="mtitle">Name and username</h2>
+    <form data-form="ident-edit" data-u="${esc(a.u)}" novalidate>
+      <div class="field"><label class="lab-s" for="iname">Full name</label><input id="iname" class="in" name="name" value="${esc(a.name)}" autocomplete="off"></div>
+      <div class="field"><label class="lab-s" for="iuser">Username</label><input id="iuser" class="in" name="username" value="${esc(a.u)}" autocapitalize="none" autocomplete="off" placeholder="3 to 20 lowercase letters"></div>
+      <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
+    </form>`;
+}
 function openModal(m){
   S.modal = m;
   renderModal();
@@ -1264,10 +1213,20 @@ function warnHtml(m){
     <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="send-warn" data-u="${esc(m.u)}">Send warning</button></div>`;
 }
 function editTaskHtml(id){
-  const t = tasks.find(x => x.id === id);
+  const e = S.edit;
+  if (!e || e.id !== id) return '<p class="empty">This task is no longer available.</p>';
+  const chosen = e.to.map(u => byU(u)).filter(Boolean);
   return `<h2 id="mtitle">Edit task</h2>
-    <form data-form="edit-task" data-id="${id}" novalidate>
-      <div class="field"><label class="lab-s" for="etitle">Title</label><input id="etitle" class="in" name="title" value="${esc(t ? t.title : '')}" required></div>
+    <form data-form="edit-task" data-id="${esc(id)}" novalidate>
+      <div class="field"><span class="lab-s">Assign to</span>
+        <button type="button" class="field-btn" data-act="open-assignees">${chosen.length
+          ? `<span class="chips">${chosen.map(a => `<span class="chip-u">${avatar(a, 'av-sm')}${esc(a.name)}</span>`).join('')}</span>`
+          : '<span class="ph">Choose employees</span>'}</button></div>
+      <div class="field"><label class="lab-s" for="etitle">Title</label><input id="etitle" class="in" name="title" value="${esc(e.title)}" required></div>
+      <div class="field"><span class="lab-s">Details</span>${rteHtml('edit', 'Add details, steps or links')}</div>
+      <div class="field"><span class="lab-s">Attachments</span>${attHtml('edit')}</div>
+      <div class="field"><span class="lab-s">Due date (optional)</span>${dateHtml('edue', '')}</div>
+      <div class="field"><span class="lab-s">Priority</span>${ddHtml('epri', PRIS, 'Normal')}</div>
       <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
     </form>`;
 }
@@ -1497,7 +1456,7 @@ function noticeHtml(){
 
 function manageHtml(me){
   const seeAll = seesEveryone(me);
-  return `<div class="mgr ${S.view === 'phone' && S.mgr.open ? 'detail-only' : ''}">
+  return `<div class="mgr">
     <div class="card list-card">
       <div class="ltop"><h2 class="ct">People<span class="count" id="acount"></span></h2>${canHire(me) ? '<button type="button" class="pbtn" data-act="add-start">Add</button>' : ''}</div>
       ${S.notice ? noticeHtml() : ''}
@@ -1528,9 +1487,10 @@ function expandHtml(a, me){
   if (isSHR(me)) {
     rows.push(`<div class="arow"><div class="grow"><span class="name">Account enabled</span><span class="meta">Turn off to stop this person signing in</span></div><div class="switch-wrap"><button type="button" class="switch" role="switch" aria-checked="${!a.disabled}" aria-label="Account enabled" data-act="toggle-disabled" data-u="${esc(a.u)}"></button></div></div>`);
     rows.push(actionRow('Reset password', 'Creates a temporary password, shown once', 'Reset', 'reset-pw', a.u, 'pbtn'));
+    rows.push(actionRow('Name and username', 'Set or correct the full name and username', 'Edit', 'edit-ident', a.u, 'pbtn'));
     rows.push(actionRow('Warn account', 'Shows a warning the next time they open their account', 'Warn', 'warn', a.u, 'pbtn'));
     rows.push(actionRow('Account history', 'Sign-ins, changes and warnings', 'View', 'history', a.u, 'pbtn'));
-    rows.push(actionRow('Clear all sessions', `${a.sessions} active session${a.sessions === 1 ? '' : 's'}`, 'Clear', 'clear-sessions', a.u, 'pbtn'));
+    rows.push(actionRow('Clear all sessions', 'Signs this account out everywhere', 'Clear', 'clear-sessions', a.u, 'pbtn'));
   }
   if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll', 'unenroll-other', a.u, 'pbtn danger-fill'));
   if (a.pendingDel) {
@@ -1558,7 +1518,6 @@ function rowHtml(a, me){
 function addFormHtml(me){
   const role = S.draft.role || 'user';
   return `<form data-form="add-user" novalidate style="display:flex;flex-direction:column;gap:22px;min-height:0">
-    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to people</button>' : ''}
     <div class="dhead"><span class="av-lg" style="--avbg:#4b5563">+</span><div><h2 class="dname">Add account</h2><p class="dsub">Choose the kind of account to create. A temporary password is shown once.</p></div></div>
     <div class="seg role-seg" role="group" aria-label="Account type">
       <button type="button" data-act="role" data-r="user" aria-pressed="${role === 'user'}">Regular user</button>
@@ -1597,7 +1556,6 @@ function renderMgr(me, listOnly){
   const staff = isStaff(a);
   const locked = !canManage(me, a);
   d.innerHTML = `
-    ${S.view === 'phone' ? '<button type="button" class="pbtn back" data-act="mgr-back">Back to people</button>' : ''}
     <div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2>
       <p class="dsub">${esc(a.u)} · ${staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'User'}${a.disabled ? ' · Disabled' : ''}</p></div></div>
     <div>
@@ -1811,32 +1769,6 @@ function pageHtml(me){
   }
 }
 
-/* ---------- phone layout ---------- */
-const PHONE_TITLE = {account:'Account', privacy:'Data & privacy', 'whwai-data':'WHWAI data', ranking:'People', manage:'Manage', powers:'Manage permissions', tasks:'Tasks', services:'Services', whwai:'We Hate Windows AI', announce:'Announcements'};
-function phoneShell(me, inner){
-  const staffScreen = ['ranking', 'manage', 'powers'].includes(S.screen);
-  const adminScreen = ['services', 'whwai', 'announce'].includes(S.screen);
-  let subs = [];
-  if (staffScreen) subs = [['ranking', 'Ranking']].concat(canHire(me) ? [['manage', 'Manage']] : []);
-  if (adminScreen) subs = [['services', 'Services'], ['announce', 'Announcements']];
-  const tabs = [['account', 'Account', I.user], ['privacy', 'Privacy', I.shield]]
-    .concat(isStaff(me) ? [['ranking', 'People', I.staff], ['tasks', 'Tasks', I.tasks]] : [])
-    .concat(can(me, 'services') ? [['services', 'Services', I.apps]] : []);
-  const current = s => s === 'ranking' ? staffScreen : s === 'services' ? adminScreen : (S.screen === s || (s === 'privacy' && S.screen === 'whwai-data'));
-  const subCur = s => s === 'services' && S.screen === 'whwai' ? true : (S.screen === s || (s === 'ranking' && S.screen === 'powers'));
-  return `<header class="pbar"><img class="pbadge" src="${BADGE}" alt=""><span class="pt">${PHONE_TITLE[S.screen] || ''}</span>${avatar(me, 'av')}</header>
-    <section class="page">${inner}</section>
-    ${subs.length ? `<nav class="psub" aria-label="${adminScreen ? 'Services' : 'People'}" style="grid-template-columns:repeat(${subs.length},1fr)">${subs.map(([s, l]) => `<button type="button" data-go="${s}" aria-current="${subCur(s) ? 'true' : 'false'}">${l}</button>`).join('')}</nav>` : ''}
-    <nav class="ptabs" aria-label="Main" style="grid-template-columns:repeat(${tabs.length},1fr)">${tabs.map(([s, l, ic]) => `<button type="button" data-go="${s}" aria-current="${current(s) ? 'page' : 'false'}">${ic}<span>${l}</span></button>`).join('')}</nav>`;
-}
-function phonePowers(){
-  return `<div class="bar"><button type="button" class="pbtn" data-go="ranking">Back to people</button><button type="button" class="primary" data-act="save-powers">Save</button></div>` +
-    POSITIONS.map((p, i) => `<div class="card pp">
-      <div class="pp-h"><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · permissions fixed' : ''}</span></div>
-      ${KEYS.map(([k, label]) => `<label class="pp-r"><span>${esc(label)}</span><input class="cb" type="checkbox" data-pow="${i}" data-k="${k}" aria-label="${esc(label)}, ${esc(p.name)}" ${p.powers[k] ? 'checked' : ''} ${p.locked ? 'disabled' : ''}></label>`).join('')}
-    </div>`).join('');
-}
-
 /* ---------- motion helpers ---------- */
 // A copy of the outgoing element fades out while the new screen renders at once.
 function ghostOut(el){
@@ -1945,27 +1877,23 @@ function renderNow(opts = {}){
   const auth = !me || S.screen === 'setpw';
   if (!me) S.screen = S.screen === 'create' ? 'create' : 'signin';
   let html;
-  const phone = S.view === 'phone';
-  document.body.classList.toggle('phone', phone);
   if (auth) {
     html = authHtml();
   } else {
     const svcOk = can(me, 'services');
     const allowed = {account:true, privacy:true, 'whwai-data':true, ranking:isStaff(me), powers:isSHR(me), manage:canHire(me), tasks:isStaff(me), services:svcOk, whwai:svcOk, announce:svcOk};
     if (!allowed[S.screen]) S.screen = 'account';
-    html = phone
-      ? phoneShell(me, pageHtml(me))
-      : `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
+    html = `${sidebar(me)}<section class="main"><div class="page">${pageHtml(me)}</div></section>`;
   }
   const enter = S.screen !== S.lastScreen;
   S.lastScreen = S.screen;
   S.lastAuthed = !!S.me;
-  app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
+  app.className = (auth ? 'frame auth' : 'frame') + (enter ? ' enter' : '');
   app.innerHTML = html;
   S.annNew = null;
   if (!auth && S.screen === 'manage') renderMgr(me);
   if (snap) restore(snap, opts.fields !== false && !auth);
-  if (!auth && !phone) placeInd(prevInd);
+  if (!auth) placeInd(prevInd);
   if (S.focusIni) {
     S.focusIni = false;
     const i = app.querySelector('.ini-in');
@@ -1995,6 +1923,7 @@ function renderModal(){
     doc: () => docHtml(m.key),
     whatsnew: () => whatsNewHtml(),
     warn: () => warnHtml(m),
+    ident: () => identHtml(m),
     edittask: () => editTaskHtml(m.id),
     turnin: () => turninHtml(m.id),
     assignees: () => assigneesHtml(m),
@@ -2141,7 +2070,7 @@ document.addEventListener('click', e => {
     return;
   }
 
-  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view],[data-sw],[data-doc]');
+  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-sw],[data-doc]');
   if (!el || el.disabled) return;
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
@@ -2297,7 +2226,7 @@ document.addEventListener('click', e => {
       if (!/^https?:\/\/\S+$/i.test(url)) return toast('Enter a full link that starts with https://');
       S.att[name].push({kind: 'link', name: url.replace(/^https?:\/\//i, '').slice(0, 60), url});
       if (input) input.value = '';
-      return name === 'turnin' ? renderModal() : render({keep: true});
+      return (name === 'turnin' || name === 'edit') ? renderModal() : render({keep: true});
     }
     case 'att-file': {
       const input = document.querySelector(`[data-att-file="${el.dataset.att}"]`);
@@ -2307,7 +2236,7 @@ document.addEventListener('click', e => {
     case 'att-remove': {
       const name = el.dataset.att;
       S.att[name].splice(Number(el.dataset.i), 1);
-      return name === 'turnin' ? renderModal() : render({keep: true});
+      return (name === 'turnin' || name === 'edit') ? renderModal() : render({keep: true});
     }
     case 'add-start':
       S.mgr.mode = 'add'; S.mgr.open = true; S.draft.role = 'user'; return render({fields:false});
@@ -2364,6 +2293,9 @@ document.addEventListener('click', e => {
         },
         after: () => { log(a, `Password reset by ${me.name}`); toast('Temporary password created'); render({keep: true}); }
       });
+    case 'edit-ident':
+      if (!a || !isSHR(me)) return;
+      return openModal({kind: 'ident', u: a.u});
     case 'warn':
       if (!a || !canManage(me, a)) return;
       return openModal({kind: 'warn', u: a.u});
@@ -2522,16 +2454,36 @@ document.addEventListener('click', e => {
     case 'open-task':
       return openModal({kind: 'taskdetail', id: el.dataset.id});
     case 'open-assignees':
+      if (S.modal && S.modal.kind === 'edittask' && S.edit) {
+        S.pickReturn = 'edit';
+        S.draft.to = S.edit.to.slice();
+      }
       return openModal({kind: 'assignees', q: ''});
     case 'pick-clear':
       S.draft.to = [];
       { const list = document.querySelector('[data-pick-list]'); if (list) list.innerHTML = pickListHtml(S.modal ? S.modal.q : ''); }
       { const cnt = document.querySelector('[data-pick-count]'); if (cnt) cnt.textContent = '0 selected'; }
       return;
-    case 'pick-done':
+    case 'pick-done': {
+      if (S.pickReturn === 'edit' && S.edit) {
+        S.pickReturn = null;
+        S.edit.to = S.draft.to.slice();
+        S.draft.to = [];
+        return openModal({kind: 'edittask', id: S.edit.id});
+      }
       return afterChange(() => {});
-    case 'edit-task':
-      return openModal({kind: 'edittask', id: el.dataset.id});
+    }
+    case 'edit-task': {
+      const t = taskById(el.dataset.id);
+      if (!t) return;
+      S.edit = {id: t.id, title: t.title, to: t.to.slice(), serverAtts: t.attachments.filter(a => a.serverId).map(a => ({...a}))};
+      S.rte.edit = t.details || '';
+      S.att.edit = t.attachments.map(a => ({...a}));
+      S.vals.edue = t.due || '';
+      S.vals.epri = t.pri || 'Normal';
+      S.pickReturn = null;
+      return openModal({kind: 'edittask', id: t.id});
+    }
     case 'turnin':
       S.att.turnin = [];
       S.rte.turnin = '';
@@ -2612,6 +2564,7 @@ document.addEventListener('input', e => {
   if (t.matches('[data-ann-link-text]')) { S.ann.link.text = t.value; return; }
   if (t.matches('[data-ann-link-url]')) { S.ann.link.url = t.value; return; }
   if (t.matches('[data-draft="title"], #atitle')) { S.draft.title = t.value; return; }
+  if (t.matches('#etitle') && S.edit) { S.edit.title = t.value; return; }
   if (t.matches('[data-ini]')) {
     const me = byU(S.me);
     t.value = t.value.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
@@ -2664,7 +2617,7 @@ document.addEventListener('change', e => {
     const r = new FileReader();
     r.onload = () => {
       S.att[name].push({kind: 'file', name: f.name, url: r.result});
-      if (name === 'turnin') renderModal(); else render({keep: true});
+      if (name === 'turnin' || name === 'edit') renderModal(); else render({keep: true});
     };
     r.readAsDataURL(f);
   }
@@ -2681,9 +2634,34 @@ document.addEventListener('submit', e => {
   }
   switch (f.dataset.form) {
     case 'signin': { signIn(val('username').toLowerCase(), String(fd.get('password') ?? '')); return; }
-    case 'create': { signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
+    case 'create': { signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? ''), val('name')); return; }
     case 'setpw': { changePassword(String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
     case 'add-user': { createAccount(val, fd); return; }
+    case 'ident-edit': {
+      const a = byU(f.dataset.u);
+      if (!a || !isSHR(byU(S.me))) return;
+      const name = val('name');
+      const newU = val('username').toLowerCase();
+      if (name.length < 2) return toast('Enter a full name.');
+      if (!usernameOk(newU)) return toast('Usernames are 3 to 20 lowercase letters.');
+      (async () => {
+        if (name !== a.name) {
+          const r1 = await srv('whw_set_name', {target: a.id, name});
+          if (!r1.ok) return toast(r1.message || 'Could not change the name.');
+          a.name = name;
+        }
+        if (newU !== a.u) {
+          const r2 = await srv('whw_set_username', {target: a.id, username: newU});
+          if (!r2.ok) return toast(r2.message || 'Could not change the username.');
+          if (S.me === a.u) S.me = newU;
+          if (S.expanded === a.u) S.expanded = newU;
+          if (S.mgr.sel === a.u) S.mgr.sel = newU;
+          a.u = newU;
+        }
+        closeModal(() => { toast('Saved'); render({keep: true}); });
+      })();
+      return;
+    }
     case 'assign': {
       const me = byU(S.me);
       if (!canAssign(me)) return;
@@ -2706,13 +2684,27 @@ document.addEventListener('submit', e => {
     }
     case 'edit-task': {
       const t = taskById(f.dataset.id);
+      const e = S.edit;
       const title = val('title');
-      if (!t || !title) return toast('Add a title.');
-      srv('whw_task_update', {taskId: t.id, title}).then(res => {
+      if (!t || !e) return;
+      if (!title) return toast('Add a title.');
+      const ids = e.to.map(u => (byU(u) || {}).id).filter(Boolean);
+      if (!ids.length) return toast('Choose at least one employee.');
+      const keep = S.att.edit.map(a => a.serverId).filter(Boolean);
+      const removed = e.serverAtts.map(a => a.serverId).filter(id => keep.indexOf(id) < 0);
+      const added = S.att.edit.filter(a => !a.serverId).map(toServerAtt);
+      const body = {taskId: t.id, title, detailsHtml: sanitize(S.rte.edit || ''), priority: val('epri') || 'Normal', dueOn: val('edue') || null};
+      (async () => {
+        let res = await srv('whw_task_update', body);
         if (!res.ok) return toast(res.message || 'Could not update the task.');
-        t.title = title;
+        res = await srv('whw_task_set_assignees', {taskId: t.id, assignees: ids});
+        if (!res.ok) return toast(res.message || 'Could not change who the task is given to.');
+        for (const id of removed) await srv('whw_task_attachment_remove', {attachmentId: id});
+        for (const a of added) await srv('whw_task_attachment_add', {taskId: t.id, attachment: a});
+        S.edit = null; S.rte.edit = ''; S.att.edit = []; S.pickReturn = null;
+        await loadTasks();
         closeModal(() => { toast('Task updated'); render({keep: true}); });
-      });
+      })();
       return;
     }
     case 'add-employee':
@@ -2824,7 +2816,8 @@ async function signIn(username, password){
   }
 }
 
-async function signUp(username, password, confirm){
+async function signUp(username, password, confirm, name){
+  if (!name || name.length < 2) { S.auth = 'Enter your full name.'; return render(); }
   if (!usernameOk(username)) { S.auth = 'Usernames are 3 to 20 lowercase letters.'; return render(); }
   if (password.length < 10) { S.auth = 'Use at least 10 characters.'; return render(); }
   if (password !== confirm) { S.auth = 'Passwords do not match.'; return render(); }
@@ -2833,7 +2826,7 @@ async function signUp(username, password, confirm){
   try {
     const pre = await api({action: 'whw_prelogin', username});
     const derived = await deriveKey(password, pre.kdfSalt);
-    const res = await api({action: 'whw_signup', username, kdfSalt: pre.kdfSalt, derived});
+    const res = await api({action: 'whw_signup', username, name, kdfSalt: pre.kdfSalt, derived});
     if (!res.ok) { S.auth = res.message || 'Could not create the account.'; return render(); }
     saveSession(res.sessionToken);
     accounts = [mapAccount(res.account)];
@@ -2915,6 +2908,7 @@ function authHtml(){
     </form></div>`;
   if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create account</h2>
     <form data-form="create" novalidate>
+      <div class="field"><label class="lab-s" for="nn">Full name</label><input id="nn" class="in" name="name" value="${av('name')}" placeholder="Your full name" autocomplete="name"></div>
       <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 10 characters" autocomplete="new-password"></div>
       <div class="field"><label class="lab-s" for="cw">Confirm password</label><input id="cw" class="in" type="password" name="confirm" autocomplete="new-password"></div>
@@ -2954,7 +2948,6 @@ function rankingHtml(me){
 }
 
 function powersHtml(){
-  if (S.view === 'phone') return phonePowers();
   const rows = POSITIONS.map((p, i) => `
     <div class="prow">
       <div><span class="name">${esc(p.name)}</span><span class="meta">${p.rank}${p.locked ? ' · powers fixed' : ''}</span></div>

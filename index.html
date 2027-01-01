@@ -181,7 +181,8 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .auth-top{display:flex;align-items:center;gap:10px;font:600 15px/1.2 var(--f);margin-bottom:28px}
 .auth-top .badge{width:28px;height:28px}
 .auth-mid{text-align:left;margin-bottom:24px}
-.auth-logo{width:64px;height:64px;display:block;margin:0 0 12px}
+.auth-title-row{display:flex;align-items:center;gap:14px}
+.auth-logo{width:52px;height:52px;display:block;margin:0;flex:none}
 .auth-title{margin:0;font:600 30px/1.2 var(--f)}
 .auth-mid .auth-sub{margin:8px 0 0;text-align:left}
 
@@ -2967,7 +2968,7 @@ function showReturnError(message){
 function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
   const head = `<div class="auth-top"><img class="badge" src="${BADGE}" alt=""><span>We Hate Windows One</span></div>`;
-  const mid = `<div class="auth-mid"><img class="auth-logo" src="${BADGE}" alt=""><h2 class="auth-title">Account</h2>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}</div>`;
+  const mid = `<div class="auth-mid"><div class="auth-title-row"><img class="auth-logo" src="${BADGE}" alt=""><h2 class="auth-title">Account</h2></div>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}</div>`;
   if (S.screen === 'setpw') return `${head}<div class="auth-card"><h2 class="ct2">Set a new password</h2>
     <form data-form="setpw" novalidate>
       <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>

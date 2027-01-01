@@ -869,6 +869,29 @@ function mapAccount(acc){
     mustChange: !!acc.mustChange, disabled: acc.status === 'disabled', warnings: [], history: [], sessions: 1, pendingDel: null
   };
 }
+// Calls the backend as the signed-in person. An ended session signs them out.
+async function authed(body){
+  const res = await api({...body, sessionToken});
+  if (res && res.error === 'signed_out') {
+    saveSession(''); accounts = []; pendingChange = null; S.me = null; S.screen = 'signin';
+    S.auth = 'Your session ended. Sign in again.'; S.authVals = {}; render();
+  }
+  return res;
+}
+// Saves profile fields. If the server refuses or cannot be reached, the change is rolled back.
+async function saveProfile(patch, rollback){
+  let res = null;
+  try { res = await authed({action: 'whw_update_profile', ...patch}); } catch (e) { res = null; }
+  const me = byU(S.me);
+  if (!res || !res.ok) {
+    if (rollback) rollback();
+    toast(res && res.message ? res.message : 'We Hate Windows could not be reached. Your change was not saved.');
+  } else if (me && res.account) {
+    me.color = res.account.color || me.color; me.initials = res.account.initials || '';
+  }
+  render({keep: true});
+}
+
 // Signed-in state kept only in memory: the key for a temporary password change, and the salt it needs.
 let pendingChange = null;
 const who = u => (byU(u) ? byU(u).name : u);
@@ -2014,8 +2037,13 @@ document.addEventListener('click', e => {
       S.profileOpen = true; S.revealProfile = true; S.focusIni = true;
       return render();
     }
-    case 'color':
-      if (me) { me.color = el.dataset.c; render({keep: true}); } return;
+    case 'color': {
+      if (!me || el.dataset.c === me.color) return;
+      const old = me.color;
+      me.color = el.dataset.c; render({keep: true});
+      saveProfile({color: me.color}, () => { me.color = old; });
+      return;
+    }
     case 'enroll':
       if (me) return openEnroll();
       return;
@@ -2375,12 +2403,24 @@ document.addEventListener('input', e => {
   }
 });
 
+document.addEventListener('focusin', e => {
+  if (e.target.matches && e.target.matches('[data-ini]')) e.target.dataset.prev = e.target.value;
+});
+
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.matches('input[name="pos"]')) { document.querySelectorAll('input[name="pos"]').forEach(syncOpt); return; }
   if (t.matches('[data-ini]')) {
     const me = byU(S.me);
-    if (me && !t.value) { me.initials = ''; render({keep: true}); }
+    if (!me) return;
+    const prev = t.dataset.prev || '';
+    if (!/^[A-Z]{1,3}$/.test(t.value)) {
+      t.value = prev; me.initials = prev;
+      toast('Use 1 to 3 letters.'); render({keep: true});
+      return;
+    }
+    if (t.value === prev) return;
+    saveProfile({initials: t.value}, () => { me.initials = prev; });
     return;
   }
   if (t.matches('[data-att-file]')) {

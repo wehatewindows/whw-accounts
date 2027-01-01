@@ -2778,6 +2778,7 @@ document.addEventListener('keydown', e => {
 });
 
 S.from = new URLSearchParams(location.search).get('from') === 'whwai' ? 'whwai' : null;
+if (S.from && new URLSearchParams(location.search).get('screen') === 'create') S.screen = 'create';
 document.body.insertAdjacentHTML('beforeend', '<div class="return-note" id="return-note"></div>');
 document.addEventListener('click', e => {
   if (e.target.closest('[data-act="replay"]')) location.reload();

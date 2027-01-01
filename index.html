@@ -648,6 +648,41 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 /* Stay fluid on small screens */
 @media (max-width:760px){.dd-menu{min-width:220px}}
 
+
+/* Phone layout (real phones, 760px and under): sidebar becomes a top strip, content stacks in one column */
+@media (max-width:760px){
+  body{min-width:0}
+  .stage{height:auto;min-height:100vh;padding:0}
+  .frame,.frame:not(.phone):not(.auth){flex-direction:column;height:auto;min-height:100vh;border:0;border-radius:0;padding:0;gap:0;overflow:visible}
+  .frame.auth{justify-content:flex-start;align-items:stretch;padding:28px 16px 40px}
+  .side{width:100%;border-right:0;border-bottom:1px solid var(--border);border-radius:0;padding:12px 16px;flex:none}
+  .brand{margin-bottom:8px;padding-bottom:8px;border-bottom:0}
+  .brand h1{font-size:19px}
+  .nav{flex-direction:row;flex-wrap:wrap;gap:6px}
+  .nav .chat{width:auto;min-height:34px;padding:6px 12px;font-size:14px}
+  .side .foot{margin-top:8px}
+  .main{padding:20px 16px 32px;overflow:visible;flex:none;width:100%}
+  .page{overflow:visible;flex:none}
+  .page-head{justify-content:stretch}
+  .page-head .pbtn,.page-head .pill-main{width:100%}
+  .w-acc,.w-data,.w-svc,.w-set,.w-ann{max-width:none}
+  .cols2,.tasks,.mgr,.ladder,.prow,.ann-link,.link-row,.frame.phone .tasks{grid-template-columns:minmax(0,1fr)}
+  .ann-link{display:flex;flex-direction:column}
+  .link-row .in,.link-row .in.url{width:100%}
+  .prow{row-gap:8px}
+  .mgr{height:auto}
+  .profile{flex-wrap:wrap;padding:16px}
+  .profile .edit-pill{margin-left:0}
+  .photo-tools{width:100%;align-items:stretch}
+  .dcard{flex-wrap:wrap;align-items:flex-start;gap:12px}
+  .dbtns{flex-wrap:wrap}
+  .enroll-card{width:100%;padding:24px}
+  .auth-card{width:100%;max-width:440px;margin:0 auto}
+  .modal-card{width:100%}
+  .sel-w,.dd{width:100%}
+  .cal-menu{width:min(296px,100%)}
+  .fmt{flex-wrap:wrap}
+}
 </style>
 </head>
 <body>

@@ -750,8 +750,6 @@ const POSITIONS = [
   {name:'Employee', rank:'LR', powers:{view:true,hire:false,assign:false,services:false}}
 ];
 
-const T0 = Date.parse('2026-12-29T10:00:00-10:00');
-const T1 = Date.parse('2026-12-20T10:00:00-10:00');
 let accounts = [];
 
 // Tasks: to and subs are keyed by username. doneAt drives the 3-day automatic clear.
@@ -786,11 +784,8 @@ const S = {
   indPos: null,
   annNew: null,
   whatsNew: 'Smoother replies and a faster chat history.',
-  sw: {enabled: true, early: false, stim: false, offToday: true, dismiss: true},
-  ann: {linkOpen: false, link: {text:'', url:''}, prev: [
-    {id: 1, html: 'Scheduled maintenance tonight. We Hate Windows will be unavailable for a short time.', at: T0, until: null, cleared: false, dismissable: true, link: null},
-    {id: 2, html: 'Stimulation mode update', at: T1, until: T1 + DAY, cleared: true, dismissable: true, link: null}
-  ]}
+  sw: {enabled: false, early: false, stim: false, offToday: true, dismiss: true},
+  ann: {linkOpen: false, link: {text:'', url:''}, prev: [], live: null}
 };
 let nextAnnId = 3;
 
@@ -926,7 +921,58 @@ async function loadPeople(){
   if (!cur) return;
   if (mine.ok) cur.warnings = mine.warnings.map(w => ({id: w.id, text: w.message, at: Date.parse(w.created_at)}));
   if (list.ok) accounts = [cur, ...list.people.filter(p => p.username !== S.me).map(mapPerson)];
+  await loadTasks();
+  await loadAnnounce();
+  await loadServices();
   render({keep: true});
+}
+// Maps a server attachment to the shape the screens use. Files are fetched with a short-lived link when opened.
+function mapAtt(a){
+  return a.kind === 'link' ? {kind: 'link', name: a.name, url: a.url} : {kind: 'file', name: a.name, url: '', serverId: a.id};
+}
+function mapTask(s){
+  const mineId = (byU(S.me) || {}).id;
+  const mine = s.assignees.find(x => x.id === mineId) || null;
+  const subs = {};
+  s.turnins.forEach(tn => {
+    const who = s.assignees.find(x => x.id === tn.identityId) || accounts.find(x => x.id === tn.identityId);
+    if (who && who.username) subs[who.username] = {html: tn.bodyHtml, files: tn.attachments.map(mapAtt), at: Date.parse(tn.createdAt)};
+  });
+  const by = accounts.find(x => x.id === s.assignedBy);
+  return {
+    id: s.id, title: s.title, details: s.detailsHtml, attachments: s.attachments.map(mapAtt),
+    to: s.assignees.map(x => x.username).filter(Boolean), from: by ? by.u : '',
+    due: s.dueOn, pri: s.priority, done: !!(mine && mine.status === 'done'), doneAt: mine && mine.doneAt ? Date.parse(mine.doneAt) : null,
+    cleared: false, subs, myStatus: s.myStatus, canEdit: s.canEdit
+  };
+}
+async function loadTasks(){
+  if (!byU(S.me)) return;
+  const res = await srv('whw_tasks_list', {});
+  if (res.ok) tasks = res.tasks.map(mapTask);
+}
+const taskById = id => tasks.find(x => x.id === id) || null;
+// Turns a local attachment into what the server takes.
+function toServerAtt(a){
+  if (a.kind === 'link') return {kind: 'link', name: a.name, url: a.url};
+  const i = a.url.indexOf(',');
+  const mime = a.url.slice(5, a.url.indexOf(';') > 0 ? a.url.indexOf(';') : i);
+  return {kind: 'file', name: a.name, mime, data: a.url.slice(i + 1)};
+}
+// Loads the live announcement (one at a time, WHW-wide) and the service switches.
+async function loadAnnounce(){
+  const res = await srv('whw_announce_get', {});
+  if (!res.ok) return;
+  const a = res.announcement;
+  S.ann.live = a ? {id: a.id, html: a.bodyHtml, at: Date.parse(a.createdAt), until: a.expiresAt ? Date.parse(a.expiresAt) : null} : null;
+  S.ann.prev = S.ann.live ? [{id: S.ann.live.id, html: S.ann.live.html, at: S.ann.live.at, until: S.ann.live.until, cleared: false, dismissable: false, link: null}] : [];
+}
+async function loadServices(){
+  const res = await srv('whw_services', {});
+  if (!res.ok) return;
+  const row = res.services.find(x => x.service === 'whwai');
+  if (row) S.sw.enabled = row.enabled !== false;
+  S.canManageServices = !!res.canManage;
 }
 // Loads one account's details: enrolment and history. Managers and the account holder only.
 async function loadDetail(a){
@@ -1161,7 +1207,7 @@ function attListHtml(list){
   if (!list || !list.length) return '';
   return `<div class="chips">${list.map(f => f.kind === 'link'
     ? `<a class="att" href="${esc(f.url)}" target="_blank" rel="noopener">${I.link}<span class="att-n">${esc(f.name)}</span></a>`
-    : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`).join('')}</div>`;
+    : (f.serverId ? `<button type="button" class="att" data-act="open-file" data-id="${esc(f.serverId)}">${I.file}<span class="att-n">${esc(f.name)}</span></button>` : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`)).join('')}</div>`;
 }
 function downloadText(name, text, type = 'application/json'){
   const url = URL.createObjectURL(new Blob([text], {type}));
@@ -1240,6 +1286,9 @@ const SIGN_IN_OK = true;
 
 function bannerHtml(a){
   const out = [];
+  if (S.ann.live && (!S.ann.live.until || S.ann.live.until > Date.now())) {
+    out.push(`<div class="banner ann" role="status"><span class="grow">${sanitize(S.ann.live.html)}</span></div>`);
+  }
   if (a.pendingDel) {
     out.push(`<div class="banner warn"><span class="grow">Your account is scheduled for deletion on ${fmtStamp(a.pendingDel.due)}.<span class="meta">Requested by ${esc(who(a.pendingDel.by))}. Cancel it before then to keep your account.</span></span><button type="button" class="pbtn" data-act="cancel-del" data-u="${esc(a.u)}">Cancel deletion</button></div>`);
   }
@@ -1404,7 +1453,7 @@ function annStatus(p){
 function annItemHtml(p){
   const live = !p.cleared && (!p.until || Date.now() < p.until);
   return `<div class="hrow ann-row ${S.annNew === p.id ? 'arrive' : ''}">
-    <div class="grow"><div class="name">${sanitize(p.html)}</div><span class="meta">Posted ${fmtStamp(p.at)}${p.dismissable ? '' : ' · Not dismissable'}${p.link ? ` · Button: ${esc(p.link.text)}` : ''}</span></div>
+    <div class="grow"><div class="name">${sanitize(p.html)}</div><span class="meta">Posted ${fmtStamp(p.at)}${p.link ? ` · Button: ${esc(p.link.text)}` : ''}</span></div>
     <div class="ann-actions">${annStatus(p)}${live ? `<button type="button" class="pbtn" data-act="clear-ann" data-id="${p.id}">Clear</button>` : ''}<button type="button" class="pill-btn" data-act="post-again" data-id="${p.id}">Post again</button></div>
   </div>`;
 }
@@ -1413,7 +1462,6 @@ function announceHtml(){
   return `<h2 class="page-title">Announcements</h2>
     ${rteHtml('ann', '')}
     <div class="ann-opts-row">
-      <div class="ann-opt"><span>Dismissable</span>${sw('dismiss', 'Dismissable')}</div>
       <div class="ann-opt"><span>Stays up</span><div class="dur-wrap">${ddHtml('dur', DURATIONS, '0')}</div></div>
     </div>
     <div class="link-row ann-link-row">
@@ -1719,7 +1767,7 @@ function attListHtml(list){
   if (!list || !list.length) return '';
   return `<div class="chips">${list.map(f => f.kind === 'link'
     ? `<a class="att" href="${esc(f.url)}" target="_blank" rel="noopener">${I.link}<span class="att-n">${esc(f.name)}</span></a>`
-    : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`).join('')}</div>`;
+    : (f.serverId ? `<button type="button" class="att" data-act="open-file" data-id="${esc(f.serverId)}">${I.file}<span class="att-n">${esc(f.name)}</span></button>` : `<a class="att" href="${esc(f.url)}" download="${esc(f.name)}">${I.file}<span class="att-n">${esc(f.name)}</span></a>`)).join('')}</div>`;
 }
 
 function taskDetailHtml(id){
@@ -2097,6 +2145,16 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
+  if (el.dataset.sw === 'enabled') {
+    const want = !S.sw.enabled;
+    srv('whw_service_set', {service: 'whwai', enabled: want}).then(res => {
+      if (!res.ok) return toast(res.message || 'Could not change the service.');
+      S.sw.enabled = want;
+      el.setAttribute('aria-checked', String(want));
+      toast(want ? 'We Hate Windows AI is on' : 'We Hate Windows AI is off');
+    });
+    return;
+  }
   if (el.dataset.sw !== undefined) {
     S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
     el.setAttribute('aria-checked', String(S.sw[el.dataset.sw]));
@@ -2433,21 +2491,36 @@ document.addEventListener('click', e => {
       return;
     }
     case 'done': case 'reopen': {
-      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      const t = taskById(el.dataset.id);
       if (!t) return;
-      t.done = el.dataset.act === 'done';
-      t.doneAt = t.done ? Date.now() : null;
-      return afterChange(() => toast(t.done ? 'Marked done. It clears from the list in 3 days.' : 'Reopened'));
+      const want = el.dataset.act === 'done';
+      srv('whw_task_set_done', {taskId: t.id, done: want}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not update the task.');
+        t.done = want; t.doneAt = want ? Date.now() : null;
+        afterChange(() => toast(want ? 'Marked done. It clears from the list in 3 days.' : 'Reopened'));
+      });
+      return;
     }
     case 'clear-task': {
-      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      const t = taskById(el.dataset.id);
       if (!t) return;
-      ghostOut(el.closest('.task-row'));
-      t.cleared = true;
-      return render({keep: true});
+      srv('whw_task_hide', {taskId: t.id}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not hide the task.');
+        ghostOut(el.closest('.task-row'));
+        t.cleared = true;
+        render({keep: true});
+      });
+      return;
+    }
+    case 'open-file': {
+      srv('whw_task_file_url', {attachmentId: el.dataset.id}).then(res => {
+        if (!res.ok || !res.url) return toast(res.message || 'That file is not available.');
+        window.open(res.url, '_blank', 'noopener');
+      });
+      return;
     }
     case 'open-task':
-      return openModal({kind: 'taskdetail', id: Number(el.dataset.id)});
+      return openModal({kind: 'taskdetail', id: el.dataset.id});
     case 'open-assignees':
       return openModal({kind: 'assignees', q: ''});
     case 'pick-clear':
@@ -2458,13 +2531,13 @@ document.addEventListener('click', e => {
     case 'pick-done':
       return afterChange(() => {});
     case 'edit-task':
-      return openModal({kind: 'edittask', id: Number(el.dataset.id)});
+      return openModal({kind: 'edittask', id: el.dataset.id});
     case 'turnin':
       S.att.turnin = [];
       S.rte.turnin = '';
-      return openModal({kind: 'turnin', id: Number(el.dataset.id)});
+      return openModal({kind: 'turnin', id: el.dataset.id});
     case 'submit-turnin': {
-      const t = tasks.find(x => x.id === Number(el.dataset.id));
+      const t = taskById(el.dataset.id);
       const html = sanitize(S.rte.turnin || '');
       const files = S.att.turnin.slice();
       if (!t || !me) return;
@@ -2472,10 +2545,16 @@ document.addEventListener('click', e => {
         const err = document.querySelector('[data-turn-err]'); if (err) err.textContent = 'Add a note or an attachment first.';
         return;
       }
-      t.subs = t.subs || {};
-      t.subs[me.u] = {html, files, at: Date.now()};
-      S.rte.turnin = ''; S.att.turnin = [];
-      return closeModal(() => { toast('Work turned in'); render({keep: true}); });
+      srv('whw_task_turnin', {taskId: t.id, bodyHtml: html, attachments: files.map(toServerAtt)}).then(async res => {
+        if (!res.ok) {
+          const err = document.querySelector('[data-turn-err]'); if (err) err.textContent = res.message || 'Could not turn in the work.';
+          return;
+        }
+        S.rte.turnin = ''; S.att.turnin = [];
+        await loadTasks();
+        closeModal(() => { toast('Work turned in'); render({keep: true}); });
+      });
+      return;
     }
     case 'modal-cancel':
       return closeModal();
@@ -2490,20 +2569,22 @@ document.addEventListener('click', e => {
       const html = sanitize(S.rte.ann || '');
       if (!plain(html)) return toast('Write an announcement first.');
       const text = S.ann.link.text.trim(), url = S.ann.link.url.trim();
-      let link = null;
+      let bodyHtml = html;
       if (text || url) {
         if (!text || !url) return toast('Add both the button text and its link, or clear both.');
-        if (!/^https?:\/\/\S+$/i.test(url)) return toast('The button link must start with https://');
-        link = {text, url};
+        if (!/^https:\/\/\S+$/i.test(url)) return toast('The button link must start with https://');
+        bodyHtml += `<p><a href="${esc(url)}">${esc(text)}</a></p>`;
       }
       const dur = valOf('dur', '0');
-      const id = nextAnnId++;
-      S.annNew = id;
-      S.ann.prev.unshift({id, html, at: Date.now(), until: dur === '0' ? null : Date.now() + Number(dur) * 3600000, cleared: false, dismissable: S.sw.dismiss, link});
-      S.rte.ann = '';
-      S.ann.link = {text: '', url: ''};
-      toast('Announcement posted');
-      return render({fields: false});
+      srv('whw_announce_post', {bodyHtml, durationHours: dur}).then(async res => {
+        if (!res.ok) return toast(res.message || 'Could not post the announcement.');
+        S.rte.ann = '';
+        S.ann.link = {text: '', url: ''};
+        await loadAnnounce();
+        toast('Announcement posted');
+        render({fields: false});
+      });
+      return;
     }
     case 'post-again': {
       const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
@@ -2513,11 +2594,13 @@ document.addEventListener('click', e => {
       return render({fields: false});
     }
     case 'clear-ann': {
-      const p = S.ann.prev.find(x => String(x.id) === el.dataset.id);
-      if (!p) return;
-      p.cleared = true;
-      toast('Announcement cleared');
-      return render({keep: true});
+      srv('whw_announce_clear', {}).then(async res => {
+        if (!res.ok) return toast(res.message || 'Could not clear the announcement.');
+        await loadAnnounce();
+        toast('Announcement cleared');
+        render({keep: true});
+      });
+      return;
     }
     default:
   }
@@ -2605,22 +2688,32 @@ document.addEventListener('submit', e => {
       const me = byU(S.me);
       if (!canAssign(me)) return;
       const title = val('title'), due = val('due'), pri = val('pri') || 'Normal';
-      const to = S.draft.to.filter(u => byU(u));
-      if (!to.length) return toast('Choose at least one employee.');
+      const toU = S.draft.to.filter(u => byU(u));
+      if (!toU.length) return toast('Choose at least one employee.');
       if (!title) return toast('Add a title.');
-      tasks.push({id: nextTaskId++, title, details: sanitize(S.rte.task || ''), attachments: S.att.task.slice(), to, from: me.u, due: due || null, pri, done: false, doneAt: null, cleared: false, subs: {}});
-      S.draft = {title: '', to: [], files: [], role: S.draft.role};
-      S.rte.task = ''; S.att.task = [];
-      S.vals.due = ''; S.vals.pri = 'Normal';
-      toast('Task assigned');
-      return render({fields: false});
+      const assignees = toU.map(u => byU(u).id).filter(Boolean);
+      const body = {title, detailsHtml: sanitize(S.rte.task || ''), priority: pri, dueOn: due || null, assignees, attachments: S.att.task.map(toServerAtt)};
+      srv('whw_task_create', body).then(async res => {
+        if (!res.ok) return toast(res.message || 'Could not assign the task.');
+        S.draft = {title: '', to: [], files: [], role: S.draft.role};
+        S.rte.task = ''; S.att.task = [];
+        S.vals.due = ''; S.vals.pri = 'Normal';
+        await loadTasks();
+        toast('Task assigned');
+        render({fields: false});
+      });
+      return;
     }
     case 'edit-task': {
-      const t = tasks.find(x => x.id === Number(f.dataset.id));
+      const t = taskById(f.dataset.id);
       const title = val('title');
       if (!t || !title) return toast('Add a title.');
-      t.title = title;
-      return closeModal(() => { toast('Task updated'); render({keep: true}); });
+      srv('whw_task_update', {taskId: t.id, title}).then(res => {
+        if (!res.ok) return toast(res.message || 'Could not update the task.');
+        t.title = title;
+        closeModal(() => { toast('Task updated'); render({keep: true}); });
+      });
+      return;
     }
     case 'add-employee':
     default:

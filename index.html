@@ -1495,6 +1495,41 @@ function renderMgr(me, listOnly){
 }
 
 /* Critical prompts: enroll-style card. Own data needs the password. Other accounts get a 24-hour delay. */
+// Runs a confirm dialog. Server-backed actions verify the password on the server and keep the dialog open on failure.
+async function runCritical(m){
+  if (m.busy) return;
+  const v = m.needPw ? ((document.querySelector('[data-crit-pw]') || {}).value || '') : '';
+  const fail = msg => {
+    const err = document.querySelector('[data-crit-err]');
+    if (err) err.textContent = msg;
+    const card = document.querySelector('#modal .modal-card');
+    if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
+  };
+  if (m.needPw && !v) return fail('Enter your password to continue.');
+  if (m.serverRun) {
+    m.busy = true;
+    let err = null;
+    try { err = await m.serverRun(v); } catch (e) { err = 'We Hate Windows could not be reached. Nothing was changed.'; }
+    m.busy = false;
+    if (err) return fail(err);
+    return closeModal(() => { if (m.after) m.after(); });
+  }
+  if (m.needPw) return fail('This action is not connected yet.');
+  return closeModal(() => m.run());
+}
+// The password is never kept in the page. The key is derived from it here, using the account's salt from the server.
+async function derivedFor(pw){
+  const pre = await api({action: 'whw_prelogin', username: S.me});
+  return deriveKey(pw, pre.kdfSalt);
+}
+// Copies the server's account fields into the on-screen account, keeping anything else the screens hold.
+function applyAccount(acc){
+  const me = byU(S.me);
+  if (!me || !acc) return;
+  const m = mapAccount(acc);
+  Object.assign(me, {name: m.name, pos: m.pos, color: m.color, initials: m.initials, enrolled: m.enrolled, disabled: m.disabled, mustChange: m.mustChange});
+}
+
 function openCritical(m){
   openModal(Object.assign({kind: 'critical'}, m));
 }
@@ -2055,7 +2090,13 @@ document.addEventListener('click', e => {
         body: 'Unenrolling deletes all We Hate Windows AI data for this account.',
         fine: 'Enter your password to confirm.',
         ok: 'Unenroll', danger: true, needPw: true,
-        run: () => { me.enrolled = false; log(me, 'Unenrolled from We Hate Windows AI'); toast('Unenrolled from We Hate Windows AI'); render({keep: true}); }
+        serverRun: async pw => {
+          const res = await authed({action: 'whw_unenroll_own', derived: await derivedFor(pw), service: 'whwai'});
+          if (!res.ok) return res.message || 'Could not unenroll.';
+          applyAccount(res.account);
+          return null;
+        },
+        after: () => { log(me, 'Unenrolled from We Hate Windows AI'); toast('Unenrolled from We Hate Windows AI'); render({keep: true}); }
       });
     case 'delete-own':
       if (!me) return;
@@ -2064,7 +2105,13 @@ document.addEventListener('click', e => {
         body: 'This removes your We Hate Windows account and all of its data. This cannot be undone.',
         fine: 'Enter your password to confirm.',
         ok: 'Delete account', danger: true, needPw: true, icon: I.trash,
-        run: () => { accounts = accounts.filter(x => x.u !== me.u); S.me = null; S.screen = 'signin'; toast('Your account was deleted'); render({keep: false}); }
+        serverRun: async pw => {
+          const res = await authed({action: 'whw_delete_own', derived: await derivedFor(pw)});
+          if (!res.ok) return res.message || 'Could not delete the account.';
+          saveSession(''); accounts = []; pendingChange = null;
+          return null;
+        },
+        after: () => { S.me = null; S.screen = 'signin'; S.authVals = {}; toast('Your account was deleted'); render({keep: false}); }
       });
     case 'clear-chats':
       if (!me) return;
@@ -2078,15 +2125,11 @@ document.addEventListener('click', e => {
       });
     case 'download': {
       if (!me) return;
-      const data = {username: me.u, name: me.name, position: me.pos, enrolled: me.enrolled, exported: new Date().toISOString(), history: me.history};
-      downloadText(`${me.u}-account-data.json`, JSON.stringify(data, null, 2));
-      return toast('Your account data was downloaded');
+      return downloadAccountData();
     }
     case 'download-whwai': {
       if (!me) return;
-      const data = {username: me.u, service: 'We Hate Windows AI', exported: new Date().toISOString(), chats: [], settings: {}};
-      downloadText(`${me.u}-whwai-data.json`, JSON.stringify(data, null, 2));
-      return toast('Your WHWAI data was downloaded');
+      return toast('We Hate Windows AI data downloads return when We Hate Windows AI is back');
     }
     case 'whats-new':
       return openModal({kind: 'whatsnew'});
@@ -2323,17 +2366,7 @@ document.addEventListener('click', e => {
     case 'crit-ok': {
       const m = S.modal;
       if (!m || m.kind !== 'critical' || !me) return;
-      if (m.needPw) {
-        const v = (document.querySelector('[data-crit-pw]') || {}).value || '';
-        if (v !== me.pw) {
-          const err = document.querySelector('[data-crit-err]');
-          if (err) err.textContent = v ? 'That password is not right.' : 'Enter your password to continue.';
-          const card = document.querySelector('#modal .modal-card');
-          if (card) { card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake'); }
-          return;
-        }
-      }
-      return closeModal(() => m.run());
+      return runCritical(m);
     }
     case 'doc-back':
       return closeDoc();
@@ -2524,7 +2557,16 @@ function enrollCardHtml(){
     </div>`;
 }
 
-function handleEnroll(act){
+// Downloads the signed-in person's data as exported by the server.
+async function downloadAccountData(){
+  let res = null;
+  try { res = await authed({action: 'whw_export_my_data'}); } catch (e) { res = null; }
+  if (!res || !res.ok) return toast(res && res.message ? res.message : 'We Hate Windows could not be reached.');
+  downloadText(`${S.me}-account-data.json`, JSON.stringify(res.export, null, 2));
+  toast('Your account data was downloaded');
+}
+
+async function handleEnroll(act){
   if (act === 'enroll-later') {
     closeModal();
     return S.from ? backToWhwai(false) : null;
@@ -2532,20 +2574,25 @@ function handleEnroll(act){
   if (S.enrollState) return;
   S.enrollState = 'busy';
   renderModal();
+  let res = null;
+  try { res = await authed({action: 'whw_enroll', service: 'whwai'}); } catch (e) { res = null; }
+  if (!res || !res.ok) {
+    S.enrollState = null; renderModal();
+    return toast(res && res.message ? res.message : 'We Hate Windows could not be reached. You were not enrolled.');
+  }
+  applyAccount(res.account);
+  const a = byU(S.me);
+  if (a) log(a, 'Enrolled in We Hate Windows AI');
+  S.enrollState = 'done';
+  renderModal();
   setTimeout(() => {
-    S.enrollState = 'done';
-    renderModal();
-    setTimeout(() => {
-      const a = byU(S.me);
-      if (a) { a.enrolled = true; log(a, 'Enrolled in We Hate Windows AI'); }
-      S.enrollState = null;
-      closeModal(() => {
-        if (S.from) return backToWhwai(true);
-        render({keep: true});
-        toast('Enrolled in We Hate Windows AI');
-      });
-    }, 750);
-  }, 900);
+    S.enrollState = null;
+    closeModal(() => {
+      if (S.from) return backToWhwai(true);
+      render({keep: true});
+      toast('Enrolled in We Hate Windows AI');
+    });
+  }, 750);
 }
 
 async function signIn(username, password){

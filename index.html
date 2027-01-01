@@ -732,7 +732,8 @@ const S = {
   indPos: null,
   annNew: null,
   whatsNew: 'Smoother replies and a faster chat history.',
-  sw: {enabled: false, early: false, stim: false, offToday: true, dismiss: true},
+  sw: {enabled: false, early: false, offToday: false, dismiss: true},
+  offUntil: 0,
   ann: {linkOpen: false, link: {text:'', url:''}, prev: [], live: null}
 };
 let nextAnnId = 3;
@@ -919,7 +920,12 @@ async function loadServices(){
   const res = await srv('whw_services', {});
   if (!res.ok) return;
   const row = res.services.find(x => x.service === 'whwai');
-  if (row) S.sw.enabled = row.enabled !== false;
+  if (row) {
+    S.sw.enabled = row.enabled !== false;
+    S.sw.early = !!row.early_access;
+    S.offUntil = row.account_off_until ? Date.parse(row.account_off_until) || 0 : 0;
+    S.sw.offToday = S.offUntil > Date.now();
+  }
   S.canManageServices = !!res.canManage;
 }
 // Loads one account's details: enrolment and history. Managers and the account holder only.
@@ -1316,8 +1322,8 @@ function accountHtml(a){
     </button>
     <div class="grow">
       <div class="pname-row"><h2 class="pname">${esc(a.name)}</h2>${staff ? '<span class="pill ink">Employee</span>' : ''}</div>
-      <p class="puser">${esc(a.u)}</p>
       ${staff ? `<p class="ppos">${esc(a.pos)} · ${rankOf(a)}</p>` : ''}
+      <p class="puser">${esc(a.u)}</p>
     </div>
     <button type="button" class="edit-pill" data-act="toggle-profile" aria-expanded="${S.profileOpen}">${I.pencil}Edit</button>
   </div>
@@ -1387,13 +1393,16 @@ function servicesHtml(){
     </div>`;
 }
 
-function countdownText(){
-  // Stimulation off for today resets at midnight Hawaii time, which is 10:00 UTC.
-  const now = Date.now();
+// The account requirement off for today ends at the time stored for WHWai (midnight Hawaii, 10:00 UTC).
+function nextResetIso(){
   const d = new Date();
   let next = Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate(), 10);
-  if (next <= now) next += DAY;
-  const ms = next - now;
+  if (next <= Date.now()) next += DAY;
+  return new Date(next).toISOString();
+}
+function countdownText(){
+  const ms = (S.offUntil || 0) - Date.now();
+  if (ms <= 0) return '';
   return `Turns back on in ${Math.floor(ms / 3600000)}h ${Math.floor(ms % 3600000 / 60000)}m`;
 }
 
@@ -1418,7 +1427,6 @@ function whwaiHtml(){
     </div>
     <h3 class="hsec">Advanced</h3>
     <div class="hlist">
-      <div class="hrow"><span class="name grow">Stimulation mode</span>${sw('stim', 'Stimulation mode')}</div>
       <div class="hrow">
         <div class="grow"><span class="name">Turn off the account requirement for today</span>${cd}</div>
         ${sw('offToday', 'Turn off the account requirement for today', clock)}
@@ -2108,10 +2116,23 @@ document.addEventListener('click', e => {
     });
     return;
   }
+  if (el.dataset.sw === 'early' || el.dataset.sw === 'offToday') {
+    const key = el.dataset.sw;
+    const want = !S.sw[key];
+    const body = key === 'early'
+      ? {service: 'whwai', earlyAccess: want}
+      : {service: 'whwai', accountOffUntil: want ? nextResetIso() : null};
+    srv('whw_service_set', body).then(res => {
+      if (!res.ok) return toast(res.message || 'Could not save that setting.');
+      S.sw[key] = want;
+      if (key === 'offToday') S.offUntil = want ? Date.parse(body.accountOffUntil) : 0;
+      render({keep: true});
+    });
+    return;
+  }
   if (el.dataset.sw !== undefined) {
     S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
     el.setAttribute('aria-checked', String(S.sw[el.dataset.sw]));
-    if (el.dataset.sw === 'offToday') return render({keep: true});
     return;
   }
   if (el.dataset.go) {

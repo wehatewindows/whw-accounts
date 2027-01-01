@@ -16,10 +16,6 @@ svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 img{display:block}
 
 /* Prototype bar (not part of the product) */
-.demo{height:48px;display:flex;align-items:center;gap:8px;padding:0 14px;background:#1d1d1f;color:#e8e8ea;font:500 13px var(--f)}
-.demo b{opacity:.6;font-weight:500;margin-right:6px}
-.demo button{border:0;background:#333336;color:#f2f2f2;border-radius:999px;padding:6px 12px;cursor:pointer;font:500 13px var(--f)}
-.demo button[aria-pressed="true"]{background:#f2f2f2;color:#111}
 
 .stage{height:calc(100% - 48px);min-height:700px;padding:12px}
 .frame{width:100%;height:100%;border:5px solid var(--frame);border-radius:36px;padding:12px;display:flex;gap:16px;overflow:hidden;background:var(--page)}
@@ -655,16 +651,6 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 </style>
 </head>
 <body>
-<div class="demo" role="group" aria-label="View as">
-  <b>View as</b>
-  <button type="button" data-as="none">Signed out</button>
-  <button type="button" data-as="mayak">Maya Kim · regular</button>
-  <button type="button" data-as="jor">Jo Reyes · LR employee</button>
-  <button type="button" data-as="ellism">Ellis Marsh · CEO (SHR)</button>
-  <b style="margin-left:14px">Layout</b>
-  <button type="button" data-view="desktop" aria-pressed="true">Desktop</button>
-  <button type="button" data-view="phone" aria-pressed="false">Phone</button>
-</div>
 <div class="stage"><div class="frame auth" id="app"></div></div>
 <div id="modal" class="modal" hidden></div>
 
@@ -722,35 +708,15 @@ const POSITIONS = [
 
 const T0 = Date.parse('2026-12-29T10:00:00-10:00');
 const T1 = Date.parse('2026-12-20T10:00:00-10:00');
-// Placeholder accounts. Every placeholder password is "placeholder".
-let accounts = [
-  {u:'mayak', name:'Maya Kim', pos:null, color:'#2559c9', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'ivanp', name:'Ivan Petrov', pos:null, color:'#8e5cd9', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'ellism', name:'Ellis Marsh', pos:'CEO', color:'#3f6ce0', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'priyas', name:'Priya Shah', pos:'Administration Department', color:'#8e5cd9', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'tomb', name:'Tom Brandt', pos:'Administration Department', color:'#0e9aa7', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'leen', name:'Lee Nguyen', pos:'Chief Financial Officer', color:'#0e9aa7', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'kaid', name:'Kai Dunn', pos:'Website Manager', color:'#d9822b', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'ruthv', name:'Ruth Vance', pos:'Employee Assistant', color:'#d6336c', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'samt', name:'Sam Teo', pos:'Supervisor', color:'#2fa35a', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'jor', name:'Jo Reyes', pos:'Employee', color:'#4b5563', initials:'', enrolled:true, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'ashn', name:'Ash Nair', pos:null, color:'#e2574c', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null},
-  {u:'noorh', name:'Noor Haddad', pos:null, color:'#0e9aa7', initials:'', enrolled:false, mustChange:false, pw:'placeholder', disabled:false, warnings:[], history:[{at:T1, text:'Account created'}], sessions:1, pendingDel:null}
-];
+let accounts = [];
 
 // Tasks: to and subs are keyed by username. doneAt drives the 3-day automatic clear.
-let tasks = [
-  {id:1, title:'Approve the Q1 staff list', details:'', attachments:[], to:['ellism'], from:'priyas', due:'2027-01-04', pri:'High', done:false, doneAt:null, cleared:false, subs:{}},
-  {id:2, title:'Review the WHWai access list', details:'', attachments:[], to:['ellism'], from:'tomb', due:'2027-01-09', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}},
-  {id:3, title:'Sign the position powers draft', details:'', attachments:[], to:['ellism'], from:'ellism', due:'2026-12-15', pri:'Normal', done:true, doneAt:T0, cleared:false, subs:{}},
-  {id:4, title:'Update the CFO contact sheet', details:'', attachments:[], to:['leen'], from:'ellism', due:'2027-01-08', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}},
-  {id:5, title:'Welcome ashn to the team', details:'', attachments:[], to:['ashn'], from:'ellism', due:null, pri:'Normal', done:true, doneAt:Date.parse('2026-12-29T09:00:00-10:00'), cleared:false, subs:{}},
-  {id:6, title:'Finish the onboarding checklist', details:'', attachments:[], to:['jor'], from:'samt', due:'2027-01-06', pri:'Normal', done:false, doneAt:null, cleared:false, subs:{}}
-];
-let nextTaskId = 7;
+let tasks = [];
+let nextTaskId = 1;
 
 const S = {
   me: null,
+  view: 'desktop',
   screen: 'signin',
   auth: '',
   authVals: {},
@@ -817,6 +783,50 @@ const I = {
 /* ---------- helpers ---------- */
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byU = u => accounts.find(a => a.u === u) || null;
+
+// ---- WHW backend ----
+const WHW_API = 'https://script.google.com/macros/s/AKfycbydb5UAagP-7N3MbClq2khx7n2dJHvYxWFSqI58WHqr1nTXEJHH795UMOO6aSwVvo0/exec';
+const SESSION_KEY = 'whw.session';
+let sessionToken = '';
+try { sessionToken = localStorage.getItem(SESSION_KEY) || ''; } catch (e) { sessionToken = ''; }
+function saveSession(t){
+  sessionToken = t || '';
+  try { if (t) localStorage.setItem(SESSION_KEY, t); else localStorage.removeItem(SESSION_KEY); } catch (e) {}
+}
+async function api(body){
+  const res = await fetch(WHW_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return res.json();
+}
+// Password key: PBKDF2-SHA256, 256 bits, salted by the server. The password never leaves the browser.
+async function deriveKey(password, kdfSalt){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const bits = await crypto.subtle.deriveBits({name:'PBKDF2', hash:'SHA-256', salt: enc.encode(kdfSalt), iterations: 600000}, base, 256);
+  let bin = ''; new Uint8Array(bits).forEach(b => { bin += String.fromCharCode(b); });
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+// Have I Been Pwned check. Only the first 5 characters of the SHA-1 hash are sent.
+async function breachCount(password){
+  try {
+    const digest = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(password)));
+    const hex = Array.from(digest, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const res = await fetch('https://api.pwnedpasswords.com/range/' + hex.slice(0, 5), {headers: {'Add-Padding': 'true'}});
+    if (!res.ok) return 0;
+    const suffix = hex.slice(5);
+    for (const line of (await res.text()).split('\n')) { const [h, n] = line.trim().split(':'); if (h === suffix) return Number(n) || 0; }
+    return 0;
+  } catch (e) { return 0; }
+}
+// Maps the server's account to the shape the screens use.
+function mapAccount(acc){
+  return {
+    u: acc.username, id: acc.id, name: acc.name || '', pos: acc.position ? acc.position.name : null,
+    color: acc.color || '#2559c9', initials: acc.initials || '', enrolled: (acc.enrollments || []).indexOf('whwai') >= 0,
+    mustChange: !!acc.mustChange, disabled: acc.status === 'disabled', warnings: [], history: [], sessions: 1, pendingDel: null
+  };
+}
+// Signed-in state kept only in memory: the key for a temporary password change, and the salt it needs.
+let pendingChange = null;
 const who = u => (byU(u) ? byU(u).name : u);
 const posOf = name => POSITIONS.find(p => p.name === name) || null;
 const isStaff = a => !!(a && a.pos);
@@ -1714,10 +1724,6 @@ function renderNow(opts = {}){
   const prevInd = S.indPos;
   const me = S.me ? byU(S.me) : null;
   if (S.me && !me) S.me = null;
-  document.querySelectorAll('[data-as]').forEach(b => {
-    const pressed = b.dataset.as === 'none' ? !me : !!me && me.u === b.dataset.as;
-    b.setAttribute('aria-pressed', String(pressed));
-  });
   const auth = !me || S.screen === 'setpw';
   if (!me) S.screen = S.screen === 'create' ? 'create' : 'signin';
   let html;
@@ -1737,7 +1743,6 @@ function renderNow(opts = {}){
   S.lastScreen = S.screen;
   S.lastAuthed = !!S.me;
   app.className = (auth ? 'frame auth' : 'frame') + (phone ? ' phone' : '') + (enter ? ' enter' : '');
-  document.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
   app.innerHTML = html;
   S.annNew = null;
   if (!auth && S.screen === 'manage') renderMgr(me);
@@ -1751,20 +1756,6 @@ function renderNow(opts = {}){
   S.revealProfile = false;
 }
 
-function viewAs(id){
-  S.me = id === 'none' ? null : id;
-  S.screen = S.me ? 'account' : 'signin';
-  S.auth = '';
-  S.mgr = {sel:null, mode:null, q:'', type:'all', rank:'all', view:'detail', hist:null, open:false};
-  S.notice = null;
-  S.expanded = null;
-  S.editTask = null;
-  S.profileOpen = false;
-  S.modal = null;
-  S.indPos = null;
-  renderModal();
-  render({keep:false});
-}
 
 function renderModal(){
   const el = document.getElementById('modal');
@@ -1935,8 +1926,6 @@ document.addEventListener('click', e => {
   const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-view],[data-sw],[data-doc]');
   if (!el || el.disabled) return;
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
-  if (el.dataset.view !== undefined) { S.view = el.dataset.view; return render({keep:false}); }
-  if (el.dataset.as !== undefined) return viewAs(el.dataset.as);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
   if (el.dataset.sw !== undefined) {
     S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
@@ -1960,8 +1949,9 @@ document.addEventListener('click', e => {
   const a = el.dataset.u ? byU(el.dataset.u) : null;
   switch (el.dataset.act) {
     case 'signout': {
-      const cur = byU(S.me);
-      if (cur) cur.sessions = Math.max(0, (cur.sessions || 0) - 1);
+      const tok = sessionToken;
+      if (tok) api({action: 'whw_logout', sessionToken: tok}).catch(() => {});
+      saveSession(''); accounts = []; pendingChange = null;
       S.me = null; S.screen = 'signin'; S.auth = ''; S.authVals = {}; S.profileOpen = false; S.modal = null; renderModal();
       return render({keep:false});
     }
@@ -2374,69 +2364,9 @@ document.addEventListener('submit', e => {
     S.authVals = Object.fromEntries([...fd.entries()].filter(([k]) => !/pass|confirm/.test(k)));
   }
   switch (f.dataset.form) {
-    case 'signin': {
-      const a = byU(val('username').toLowerCase());
-      if (!a || a.pw !== String(fd.get('password') ?? '')) {
-        S.auth = 'That username or password is not right.'; return render();
-      }
-      if (a.disabled) { S.auth = 'This account is turned off. Contact a manager.'; return render(); }
-      S.me = a.u; S.auth = '';
-      a.sessions = (a.sessions || 0) + 1;
-      log(a, 'Signed in');
-      if (a.mustChange) { S.screen = 'setpw'; return render(); }
-      return afterAuth();
-    }
-    case 'create': {
-      const name = val('name'), u = val('username'), pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
-      if (!name) S.auth = 'Enter your full name.';
-      else if (!usernameOk(u)) S.auth = 'Usernames are 3 to 20 lowercase letters.';
-      else if (byU(u)) S.auth = 'That username is taken.';
-      else if (pw.length < 8) S.auth = 'Use at least 8 characters.';
-      else if (pw !== cf) S.auth = 'Passwords do not match.';
-      else {
-        const acc = {u, name, pos:null, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, mustChange:false, pw, disabled:false, warnings:[], history:[], sessions:1, pendingDel:null};
-        log(acc, 'Account created');
-        accounts.push(acc);
-        S.me = u; S.screen = 'account'; S.auth = ''; S.authVals = {};
-        toast('Account created');
-      }
-      return render();
-    }
-    case 'setpw': {
-      const pw = String(fd.get('password') ?? ''), cf = String(fd.get('confirm') ?? '');
-      const a = byU(S.me);
-      if (pw.length < 8) S.auth = 'Use at least 8 characters.';
-      else if (pw !== cf) S.auth = 'Passwords do not match.';
-      else if (a) {
-        a.pw = pw; a.mustChange = false;
-        log(a, 'Changed password at first sign-in');
-        S.auth = '';
-        toast('Password updated');
-        return afterAuth();
-      }
-      return render({fields:false});
-    }
-    case 'add-user': {
-      const me = byU(S.me);
-      const role = S.draft.role || 'user';
-      const u = val('username').toLowerCase(), name = val('name');
-      const pos = role === 'staff' ? String(fd.get('pos') ?? '') : null;
-      if (!usernameOk(u)) return toast('Usernames are 3 to 20 lowercase letters.');
-      if (byU(u)) return toast('That username is taken.');
-      if (!name) return toast('Enter a full name.');
-      if (role === 'staff') {
-        if (!pos) return toast('Choose a position.');
-        if (!canSetPos(me, posOf(pos))) return toast('You cannot give that position.');
-      }
-      const pw = tempPw();
-      const acc = {u, name, pos, color:COLORS[accounts.length % COLORS.length], initials:'', enrolled:false, mustChange:true, pw, disabled:false, warnings:[], history:[], sessions:0, pendingDel:null};
-      log(acc, `Account created by ${me.name}`);
-      accounts.push(acc);
-      S.notice = {u, pw, kind: 'new'};
-      S.mgr.mode = null; S.mgr.sel = u; S.draft.role = 'user';
-      toast('Account created');
-      return render({fields:false});
-    }
+    case 'signin': { signIn(val('username').toLowerCase(), String(fd.get('password') ?? '')); return; }
+    case 'create': { signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
+    case 'setpw': { changePassword(String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
     case 'assign': {
       const me = byU(S.me);
       if (!canAssign(me)) return;
@@ -2476,7 +2406,7 @@ document.body.insertAdjacentHTML('beforeend', '<div class="return-note" id="retu
 document.addEventListener('click', e => {
   if (e.target.closest('[data-act="replay"]')) location.reload();
 });
-render();
+restoreSession();
 
 /* ---------- feedback and enrollment ---------- */
 function toast(msg){
@@ -2534,6 +2464,79 @@ function handleEnroll(act){
   }, 900);
 }
 
+async function signIn(username, password){
+  if (!username || !password) { S.auth = 'Enter your username and password.'; return render(); }
+  S.auth = 'Signing in...'; render();
+  try {
+    const pre = await api({action: 'whw_prelogin', username});
+    const derived = await deriveKey(password, pre.kdfSalt);
+    const res = await api({action: 'whw_login', username, derived});
+    if (!res.ok) { S.auth = res.message || 'That username or password is not right.'; return render(); }
+    saveSession(res.sessionToken);
+    accounts = [mapAccount(res.account)];
+    S.me = accounts[0].u; S.auth = ''; S.authVals = {};
+    pendingChange = res.mustChange ? {derived, kdfSalt: pre.kdfSalt} : null;
+    if (accounts[0].mustChange || res.mustChange) { S.screen = 'setpw'; return render(); }
+    return afterAuth();
+  } catch (err) {
+    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+  }
+}
+
+async function signUp(username, password, confirm){
+  if (!usernameOk(username)) { S.auth = 'Usernames are 3 to 20 lowercase letters.'; return render(); }
+  if (password.length < 10) { S.auth = 'Use at least 10 characters.'; return render(); }
+  if (password !== confirm) { S.auth = 'Passwords do not match.'; return render(); }
+  if (await breachCount(password) > 0) { S.auth = 'That password has appeared in a data breach. Choose another.'; return render(); }
+  S.auth = 'Creating your account...'; render();
+  try {
+    const pre = await api({action: 'whw_prelogin', username});
+    const derived = await deriveKey(password, pre.kdfSalt);
+    const res = await api({action: 'whw_signup', username, kdfSalt: pre.kdfSalt, derived});
+    if (!res.ok) { S.auth = res.message || 'Could not create the account.'; return render(); }
+    saveSession(res.sessionToken);
+    accounts = [mapAccount(res.account)];
+    S.me = accounts[0].u; S.auth = ''; S.authVals = {};
+    pendingChange = null;
+    return afterAuth();
+  } catch (err) {
+    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+  }
+}
+
+async function changePassword(password, confirm){
+  if (password.length < 10) { S.auth = 'Use at least 10 characters.'; return render(); }
+  if (password !== confirm) { S.auth = 'Passwords do not match.'; return render(); }
+  if (!pendingChange) { S.auth = 'Sign in again to change your password.'; S.me = null; S.screen = 'signin'; return render(); }
+  if (await breachCount(password) > 0) { S.auth = 'That password has appeared in a data breach. Choose another.'; return render(); }
+  S.auth = 'Saving...'; render();
+  try {
+    const newDerived = await deriveKey(password, pendingChange.kdfSalt);
+    const res = await api({action: 'whw_change_password', sessionToken, derived: pendingChange.derived, newDerived});
+    if (!res.ok) { S.auth = res.message || 'Could not change the password.'; return render(); }
+    pendingChange = null;
+    if (accounts[0]) accounts[0].mustChange = false;
+    S.auth = '';
+    return afterAuth();
+  } catch (err) {
+    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+  }
+}
+
+async function restoreSession(){
+  if (!sessionToken) return render();
+  try {
+    const res = await api({action: 'whw_me', sessionToken});
+    if (res.ok) {
+      accounts = [mapAccount(res.account)];
+      S.me = accounts[0].u; S.screen = 'account';
+      return render();
+    }
+  } catch (err) { /* fall through to sign in */ }
+  saveSession('');
+  render();
+}
+
 function afterAuth(){
   const a = byU(S.me);
   S.screen = 'account'; S.auth = '';
@@ -2569,9 +2572,8 @@ function authHtml(){
     </form></div>`;
   if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create account</h2>
     <form data-form="create" novalidate>
-      <div class="field"><label class="lab-s" for="fn">Full name</label><input id="fn" class="in" name="name" value="${av('name')}" autocomplete="name"></div>
       <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
-      <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 8 characters" autocomplete="new-password"></div>
+      <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 10 characters" autocomplete="new-password"></div>
       <div class="field"><label class="lab-s" for="cw">Confirm password</label><input id="cw" class="in" type="password" name="confirm" autocomplete="new-password"></div>
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>

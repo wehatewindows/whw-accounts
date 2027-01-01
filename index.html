@@ -77,6 +77,8 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .foot-link{margin:18px 0 0;font-size:14px;color:var(--mute)}
 .actions{display:flex;justify-content:flex-end;margin-top:6px}
 .row-end{display:flex;justify-content:flex-end;margin-top:6px}
+.submit-pill{width:100%;height:50px;border-radius:999px;border:0;background:var(--ink);color:var(--page);display:flex;align-items:center;justify-content:space-between;padding:0 7px 0 22px;font:600 15px/1 var(--f);cursor:pointer}
+.submit-pill .submit-arrow{width:36px;height:36px;border-radius:50%;background:var(--page);color:var(--ink);display:grid;place-items:center;font-size:18px;flex:none}
 
 /* Pills and checkboxes */
 .pill{font:600 12px/1 var(--f);border-radius:999px;padding:5px 10px;white-space:nowrap;background:var(--chip);color:var(--ink);display:inline-block}
@@ -2974,7 +2976,7 @@ function authHtml(){
       <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>
       <div class="field"><label class="lab-s" for="cp">Confirm new password</label><input id="cp" class="in" type="password" name="confirm" autocomplete="new-password"></div>
       ${err}
-      <div class="row-end"><button class="round" type="submit" aria-label="Save password">→</button></div>
+      <div class="row-end"><button class="submit-pill" type="submit"><span>Save password</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form></div>`;
   if (S.screen === 'create') return `${head}<div class="auth-card">${mid}
     <form data-form="create" novalidate>
@@ -2983,7 +2985,7 @@ function authHtml(){
       <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 10 characters" autocomplete="new-password"></div>
       <div class="field"><label class="lab-s" for="cw">Confirm password</label><input id="cw" class="in" type="password" name="confirm" autocomplete="new-password"></div>
       ${err}
-      <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
+      <div class="row-end"><button class="submit-pill" type="submit"><span>Create account</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form>
     <p class="foot-link"><button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
   return `${head}<div class="auth-card">${mid}
@@ -2991,7 +2993,7 @@ function authHtml(){
       <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
       ${err}
-      <div class="row-end"><button class="round" type="submit" aria-label="Sign in">→</button></div>
+      <div class="row-end"><button class="submit-pill" type="submit"><span>Sign in</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form>
     <p class="foot-link"><button class="link" type="button" data-go="create">Create account</button></p></div>`;
 }

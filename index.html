@@ -2921,6 +2921,7 @@ async function restoreSession(){
     if (res.ok) {
       accounts = [mapAccount(res.account)];
       S.me = accounts[0].u; S.screen = 'account';
+      if (S.from) return afterAuth();
       loadPeople();
       return render();
     }
@@ -2939,17 +2940,20 @@ function afterAuth(){
   openEnroll();
 }
 
-function backToWhwai(enrolled){
-  const a = byU(S.me);
-  document.body.classList.add('leaving');
-  setTimeout(() => {
-    const note = document.getElementById('return-note');
-    note.innerHTML = `<div><h2>Returning to We Hate Windows AI</h2>
-      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows One as '}${esc(a ? a.name : '')}.</p>
-      <button type="button" class="pbtn" data-act="replay">Start again</button></div>`;
-    document.body.classList.remove('leaving');
-    note.classList.add('on');
-  }, 380);
+const WHWAI_RETURN = 'https://ai.wehatewindows.org/';
+// Sends the person back to We Hate Windows AI. Enrolled: a short-lived token goes in the URL fragment, which is never sent to a server.
+// Not enrolled: no token, only a status. Any failure stays here with a retry.
+async function backToWhwai(enrolled){
+  if (!enrolled) { location.replace(WHWAI_RETURN + '#whw_status=not_enrolled'); return; }
+  let res = null;
+  try { res = await authed({action: 'whw_handoff'}); } catch (e) { res = null; }
+  if (!res || !res.ok || !res.token) return showReturnError(res && res.message ? res.message : 'We Hate Windows AI could not be reached. Try again.');
+  location.replace(WHWAI_RETURN + '#whw_token=' + encodeURIComponent(res.token));
+}
+function showReturnError(message){
+  const note = document.getElementById('return-note');
+  note.innerHTML = `<div><h2>Couldn't return to We Hate Windows AI</h2><p>${esc(message)}</p><button type="button" class="pbtn" data-act="replay">Try again</button></div>`;
+  note.classList.add('on');
 }
 
 

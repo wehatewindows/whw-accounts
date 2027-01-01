@@ -710,7 +710,7 @@ const POSITIONS = [
   {name:'Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
   {name:'Vice Chairman', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
   {name:'CEO', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
-  {name:'Vice CEO', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
+  {name:'President', rank:'SHR', locked:true, powers:{view:true,hire:true,assign:true,services:true}},
   {name:'Administration Department', rank:'HR', powers:{view:true,hire:true,assign:false,services:false}},
   {name:'Chief Financial Officer', rank:'HR', powers:{view:true,hire:false,assign:true,services:false}},
   {name:'Chief Operations Officer', rank:'HR', powers:{view:true,hire:false,assign:true,services:false}},
@@ -825,18 +825,25 @@ const isSHR = a => rankOf(a) === 'SHR';
 const can = (a, k) => !!(a && a.pos && posOf(a.pos).powers[k]);
 const canHire = a => can(a, 'hire');
 const canAssign = a => can(a, 'assign');
-const isCEO = a => !!(a && (a.pos === 'CEO' || a.pos === 'Vice CEO'));
+const isCEO = a => !!(a && (a.pos === 'CEO' || a.pos === 'President'));
+// Hierarchy level. CEO and President are level 10 (they manage everyone below them). Chairman and Vice Chairman are level 8 (they manage everyone below them, not each other).
+const LEVEL = {'Employee':1, 'Website Manager':2, 'Employee Assistant':3, 'Supervisor':4, 'Administration Department':5, 'Chief Financial Officer':6, 'Chief Operations Officer':7, 'Chairman':8, 'Vice Chairman':8, 'CEO':10, 'President':10};
+const levelOf = a => isStaff(a) ? (LEVEL[a.pos] || 0) : 0;
+const levelOfPos = p => (p && LEVEL[p.name]) || 0;
 const rankIdx = a => isStaff(a) ? RANKS.indexOf(rankOf(a)) : 99;
 const canSetPos = (me, p) => {
   if (!me || !p) return false;
-  if (p.rank === 'SHR') return isCEO(me);
+  if (isSHR(me)) return levelOf(me) > levelOfPos(p);
+  if (p.rank === 'SHR') return false;
   return RANKS.indexOf(p.rank) > rankIdx(me);
 };
-// Who may change an account: CEO and Vice CEO manage everyone; others manage only lower ranks.
+// Who may change an account. SHR (CEO, President, Chairman, Vice Chairman) manage anyone below their level, never themselves.
+// Chairs cannot manage each other (both level 8); CEO and President cannot manage each other (both level 10).
+// Everyone else manages only lower ranks.
 const canManage = (me, target) => {
-  if (!me || !target || me.u === target.u) return false;
-  if (isSHR(target)) return isCEO(me);
-  if (isCEO(me)) return true;
+  if (!me || !target || me.u === target.u || !canHire(me)) return false;
+  if (isSHR(me)) return levelOf(me) > levelOf(target);
+  if (isSHR(target)) return false;
   return rankIdx(target) > rankIdx(me);
 };
 // Manage Permissions belongs to SHR. Only SHR can see regular (non-employee) users.

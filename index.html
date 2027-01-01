@@ -2968,7 +2968,7 @@ function authHtml(){
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Save password">→</button></div>
     </form></div>`;
-  if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create account</h2>
+  if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create your We Hate Windows account</h2>
     <form data-form="create" novalidate>
       <div class="field"><label class="lab-s" for="nn">Full name</label><input id="nn" class="in" name="name" value="${av('name')}" placeholder="Your full name" autocomplete="name"></div>
       <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
@@ -2978,14 +2978,14 @@ function authHtml(){
       <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
     </form>
     <p class="foot-link">Have an account? <button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
-  return `<div class="auth-card">${head}<h2 class="ct2">Sign in</h2>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}
+  return `<div class="auth-card">${head}<h2 class="ct2">Sign in to We Hate Windows One</h2><p class="auth-sub">${S.from ? 'Use your We Hate Windows account to continue to We Hate Windows AI.' : 'Use your We Hate Windows account.'}</p>
     <form data-form="signin" novalidate>
       <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Sign in">→</button></div>
     </form>
-    <p class="foot-link">New here? <button class="link" type="button" data-go="create">Create account</button></p></div>`;
+    <p class="foot-link">New here? <button class="link" type="button" data-go="create">Create a We Hate Windows account</button></p></div>`;
 }
 
 function ladderHtml(current, me, locked){

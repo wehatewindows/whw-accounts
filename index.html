@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>We Hate Windows Accounts</title>
+<title>We Hate Windows One</title>
 <style>
 :root{--frame:#bdbdbd;--side:#e6e6e6;--chip:#dcdcdc;--sel:#c9c9c9;--page:#fff;--card:#fff;--panel:#f7f7f7;--border:#e4e4e4;--fborder:#d5d5d5;--field:#fff;--ink:#111;--mute:#666;--ok:#1f7a3a;--ok-bg:#e7f6ec;--danger:#b52a2a;--link:#2559c9;--f:"Helvetica Neue",Helvetica,Inter,Arial,sans-serif}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--frame:#3a3a3c;--side:#1c1c1e;--chip:#2c2c2e;--sel:#3a3a3f;--page:#111114;--card:#1c1c1e;--panel:#1c1c1e;--border:#3a3a3c;--fborder:#48484a;--field:#2c2c2e;--ink:#f2f2f2;--mute:#a1a1a6;--ok:#7ee09a;--ok-bg:#163524;--danger:#ff8a8a;--link:#8fb4ff;color-scheme:dark}}
@@ -644,7 +644,7 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 </head>
 <body>
 <div class="stage"><div class="frame auth" id="app"></div></div>
-<div class="phone-block" role="status"><p>We Hate Windows is available on a computer for now. Phone support is coming later.</p></div>
+<div class="phone-block" role="status"><p>We Hate Windows One is available on a computer for now. Phone support is coming later.</p></div>
 <div id="modal" class="modal" hidden></div>
 
 <script>
@@ -673,7 +673,7 @@ const DOCS = {
     ['p', 'This summary is provided for the prototype. The final legal wording must be reviewed before release.']
   ]},
   terms: {title: 'Terms of Use', paras: [
-    ['h', 'Using We Hate Windows'],
+    ['h', 'Using We Hate Windows One'],
     ['p', 'Your account is for your own use. Keep your password private and do not share your sign-in with anyone else.'],
     ['h', 'Staff responsibilities'],
     ['p', 'Staff may use the tools their position allows. Use those tools only for the work they are meant for, and keep account changes accurate.'],
@@ -829,7 +829,7 @@ async function saveProfile(patch, rollback){
   const me = byU(S.me);
   if (!res || !res.ok) {
     if (rollback) rollback();
-    toast(res && res.message ? res.message : 'We Hate Windows could not be reached. Your change was not saved.');
+    toast(res && res.message ? res.message : 'We Hate Windows One could not be reached. Your change was not saved.');
   } else if (me && res.account) {
     me.color = res.account.color || me.color; me.initials = res.account.initials || '';
   }
@@ -839,7 +839,7 @@ async function saveProfile(patch, rollback){
 // Calls the backend and always returns an object with ok and message, never throws.
 async function srv(action, body){
   try { return await authed({action, ...body}); }
-  catch (e) { return {ok: false, message: 'We Hate Windows could not be reached. Nothing was changed.'}; }
+  catch (e) { return {ok: false, message: 'We Hate Windows One could not be reached. Nothing was changed.'}; }
 }
 const posId = name => String(name).toLowerCase().replace(/\s+/g, '-');
 // Temporary passwords are made in the browser from the secure random source, and are shown once.
@@ -1306,7 +1306,7 @@ function sidebar(me){
     nav += `<button class="chat ${sc === 'tasks' ? 'on' : ''}" data-go="tasks">${I.tasks}Tasks${openTasks ? `<span class="dot-badge" aria-label="${openTasks} assigned">${openTasks}</span>` : ''}</button>`;
   }
   return `<aside class="side">
-    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>
+    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows One</h1></div>
     <nav class="nav">${nav}</nav>
     <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
   </aside>`;
@@ -1348,7 +1348,7 @@ function privacyHtml(a){
   const db = '<svg viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg>';
   return `${bannerHtml(a)}<h2 class="page-title">Data &amp; privacy</h2>
     <section class="dcard">
-      <div class="dtxt"><h3>All account data</h3><p>Your profile, enrollments and all of your We Hate Windows data are included.</p></div>
+      <div class="dtxt"><h3>All account data</h3><p>Your profile, enrollments and all of your We Hate Windows One data are included.</p></div>
       <div class="dbtns"><button type="button" class="pbtn" data-act="download">Download</button><button type="button" class="pbtn danger-fill" data-act="delete-own">Delete account</button></div>
     </section>
     <h3 class="slabel">Services</h3>
@@ -1378,7 +1378,7 @@ function whwaiDataHtml(a){
     </div>
     <h3 class="hsec">Account</h3>
     <div class="hlist">
-      <div class="hrow"><div class="grow"><span class="name">All other account data</span><span class="meta">Your profile, enrollments and account deletion are managed on We Hate Windows.</span></div><button type="button" class="pbtn" data-go="privacy">Open Data &amp; privacy</button></div>
+      <div class="hrow"><div class="grow"><span class="name">All other account data</span><span class="meta">Your profile, enrollments and account deletion are managed on We Hate Windows One.</span></div><button type="button" class="pbtn" data-go="privacy">Open Data &amp; privacy</button></div>
     </div>`;
 }
 
@@ -1618,7 +1618,7 @@ async function runCritical(m){
   if (m.serverRun) {
     m.busy = true;
     let err = null;
-    try { err = await m.serverRun(v); } catch (e) { err = 'We Hate Windows could not be reached. Nothing was changed.'; }
+    try { err = await m.serverRun(v); } catch (e) { err = 'We Hate Windows One could not be reached. Nothing was changed.'; }
     m.busy = false;
     if (err) return fail(err);
     return closeModal(() => { if (m.after) m.after(); });
@@ -2202,7 +2202,7 @@ document.addEventListener('click', e => {
       if (!me) return;
       return openCritical({
         title: 'Delete your account?',
-        body: 'This removes your We Hate Windows account and all of its data. This cannot be undone.',
+        body: 'This removes your We Hate Windows One account and all of its data. This cannot be undone.',
         fine: 'Enter your password to confirm.',
         ok: 'Delete account', danger: true, needPw: true, icon: I.trash,
         serverRun: async pw => {
@@ -2811,7 +2811,7 @@ function enrollCardHtml(){
       <img class="enroll-logo" src="${WHWAI}" alt="">
       <h2 id="mtitle">Enroll in We Hate Windows AI</h2>
       <p>Your chats, settings, and other data will be saved to this account.</p>
-      <p class="fine">You can unenroll at any time from We Hate Windows. Unenrolling deletes all We Hate Windows AI data for this account.</p>
+      <p class="fine">You can unenroll at any time from We Hate Windows One. Unenrolling deletes all We Hate Windows AI data for this account.</p>
       <div class="enroll-foot"><div class="links"><button type="button" class="link-btn" data-doc="privacy">Privacy Policy</button><button type="button" class="link-btn" data-doc="terms">Terms of Use</button></div><div class="modal-actions">${enrollActionsHtml()}</div></div>
     </div>`;
 }
@@ -2820,7 +2820,7 @@ function enrollCardHtml(){
 async function downloadAccountData(){
   let res = null;
   try { res = await authed({action: 'whw_export_my_data'}); } catch (e) { res = null; }
-  if (!res || !res.ok) return toast(res && res.message ? res.message : 'We Hate Windows could not be reached.');
+  if (!res || !res.ok) return toast(res && res.message ? res.message : 'We Hate Windows One could not be reached.');
   downloadText(`${S.me}-account-data.json`, JSON.stringify(res.export, null, 2));
   toast('Your account data was downloaded');
 }
@@ -2837,7 +2837,7 @@ async function handleEnroll(act){
   try { res = await authed({action: 'whw_enroll', service: 'whwai'}); } catch (e) { res = null; }
   if (!res || !res.ok) {
     S.enrollState = null; renderModal();
-    return toast(res && res.message ? res.message : 'We Hate Windows could not be reached. You were not enrolled.');
+    return toast(res && res.message ? res.message : 'We Hate Windows One could not be reached. You were not enrolled.');
   }
   applyAccount(res.account);
   const a = byU(S.me);
@@ -2869,7 +2869,7 @@ async function signIn(username, password){
     if (accounts[0].mustChange || res.mustChange) { S.screen = 'setpw'; return render(); }
     return afterAuth();
   } catch (err) {
-    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+    S.auth = 'We Hate Windows One could not be reached. Try again.'; render();
   }
 }
 
@@ -2891,7 +2891,7 @@ async function signUp(username, password, confirm, name){
     pendingChange = null;
     return afterAuth();
   } catch (err) {
-    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+    S.auth = 'We Hate Windows One could not be reached. Try again.'; render();
   }
 }
 
@@ -2910,7 +2910,7 @@ async function changePassword(password, confirm){
     S.auth = '';
     return afterAuth();
   } catch (err) {
-    S.auth = 'We Hate Windows could not be reached. Try again.'; render();
+    S.auth = 'We Hate Windows One could not be reached. Try again.'; render();
   }
 }
 
@@ -2945,7 +2945,7 @@ function backToWhwai(enrolled){
   setTimeout(() => {
     const note = document.getElementById('return-note');
     note.innerHTML = `<div><h2>Returning to We Hate Windows AI</h2>
-      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows as '}${esc(a ? a.name : '')}.</p>
+      <p>${enrolled ? 'Signed in as ' : 'Signed out. Signed in to We Hate Windows One as '}${esc(a ? a.name : '')}.</p>
       <button type="button" class="pbtn" data-act="replay">Start again</button></div>`;
     document.body.classList.remove('leaving');
     note.classList.add('on');
@@ -2955,7 +2955,7 @@ function backToWhwai(enrolled){
 
 function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
-  const head = `<div class="auth-head"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows</h1></div>`;
+  const head = `<div class="auth-head"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows One</h1></div>`;
   if (S.screen === 'setpw') return `<div class="auth-card">${head}<h2 class="ct2">Set a new password</h2>
     <form data-form="setpw" novalidate>
       <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>

@@ -1306,7 +1306,7 @@ function sidebar(me){
     nav += `<button class="chat ${sc === 'tasks' ? 'on' : ''}" data-go="tasks">${I.tasks}Tasks${openTasks ? `<span class="dot-badge" aria-label="${openTasks} assigned">${openTasks}</span>` : ''}</button>`;
   }
   return `<aside class="side">
-    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows One</h1></div>
+    <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>One</h1></div>
     <nav class="nav">${nav}</nav>
     <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
   </aside>`;

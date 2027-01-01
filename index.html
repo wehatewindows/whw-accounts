@@ -1761,7 +1761,7 @@ function taskDetailHtml(id){
   const subs = Object.entries(t.subs || {});
   const actions = [];
   if (mine && !t.done) actions.push(`<button type="button" class="primary" data-act="turnin" data-id="${t.id}">Turn in</button>`);
-  if (mineFrom) {
+  if (mineFrom || isSHR(me)) {
     actions.push(`<button type="button" class="pbtn" data-act="edit-task" data-id="${t.id}">Edit title</button>`);
     actions.push(t.done
       ? `<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`

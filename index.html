@@ -177,7 +177,12 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .auth-card{width:420px}
 .auth-head{display:flex;align-items:center;gap:12px;margin-bottom:24px}
 .auth-head .badge{width:48px;height:48px}
-.auth-head h1{margin:0;font:400 26px/1.2 var(--f)}
+.auth-top{display:flex;align-items:center;gap:10px;font:600 15px/1.2 var(--f);margin-bottom:28px}
+.auth-top .badge{width:28px;height:28px}
+.auth-mid{text-align:center;margin-bottom:24px}
+.auth-logo{width:64px;height:64px;display:block;margin:0 auto 12px}
+.auth-title{margin:0;font:600 30px/1.2 var(--f)}
+.auth-mid .auth-sub{margin:8px 0 0;text-align:center}
 
 /* Toast */
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111;color:#f5f5f5;border-radius:999px;padding:10px 18px;font:500 14px var(--f);z-index:50;box-shadow:0 6px 20px rgba(0,0,0,.2);animation:toastIn .2s ease-out}
@@ -2960,7 +2965,8 @@ function showReturnError(message){
 
 function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
-  const head = `<div class="auth-head"><img class="badge" src="${BADGE}" alt=""><h1>We Hate Windows One</h1></div>`;
+  const head = `<div class="auth-top"><img class="badge" src="${BADGE}" alt=""><span>We Hate Windows One</span></div>`;
+  const mid = `<div class="auth-mid"><img class="auth-logo" src="${BADGE}" alt=""><h2 class="auth-title">Account</h2>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}</div>`;
   if (S.screen === 'setpw') return `<div class="auth-card">${head}<h2 class="ct2">Set a new password</h2>
     <form data-form="setpw" novalidate>
       <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>
@@ -2968,7 +2974,7 @@ function authHtml(){
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Save password">→</button></div>
     </form></div>`;
-  if (S.screen === 'create') return `<div class="auth-card">${head}<h2 class="ct2">Create your We Hate Windows account</h2>
+  if (S.screen === 'create') return `<div class="auth-card">${head}${mid}
     <form data-form="create" novalidate>
       <div class="field"><label class="lab-s" for="nn">Full name</label><input id="nn" class="in" name="name" value="${av('name')}" placeholder="Your full name" autocomplete="name"></div>
       <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
@@ -2977,15 +2983,15 @@ function authHtml(){
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Create account">→</button></div>
     </form>
-    <p class="foot-link">Have an account? <button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
-  return `<div class="auth-card">${head}<h2 class="ct2">Sign in to We Hate Windows One</h2><p class="auth-sub">${S.from ? 'Use your We Hate Windows account to continue to We Hate Windows AI.' : 'Use your We Hate Windows account.'}</p>
+    <p class="foot-link"><button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
+  return `<div class="auth-card">${head}${mid}
     <form data-form="signin" novalidate>
       <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
       <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
       ${err}
       <div class="row-end"><button class="round" type="submit" aria-label="Sign in">→</button></div>
     </form>
-    <p class="foot-link">New here? <button class="link" type="button" data-go="create">Create a We Hate Windows account</button></p></div>`;
+    <p class="foot-link"><button class="link" type="button" data-go="create">Create account</button></p></div>`;
 }
 
 function ladderHtml(current, me, locked){

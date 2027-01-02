@@ -701,13 +701,13 @@ const ACCOUNT_CREATION = [{v:'open', l:'Open sign-up'}, {v:'invite', l:'Invite o
 const DOCS = {
   privacy: {title: 'Privacy Policy', paras: [
     ['h', 'What we collect'],
-    ['p', 'Your username, name, profile initials and color, your position if you are staff, and your sign-in activity. If you enroll in We Hate Windows AI, we also store your WHWAI chats and settings for your account.'],
+    ['p', 'Your username, name, profile initials and color, your position if you are staff, and your sign-in activity. If you enroll in We Hate Windows AI, we also store your WHWai chats and settings for your account.'],
     ['h', 'How we use it'],
     ['p', 'We use this information to run your account, show you the screens your position allows, keep your data secure and send announcements.'],
     ['h', 'Who can see it'],
-    ['p', 'Staff can see account details that their position allows. Administrators cannot read your WHWAI chats.'],
+    ['p', 'Staff can see account details that their position allows. Administrators cannot read your WHWai chats.'],
     ['h', 'Your choices'],
-    ['p', 'You can download your data, clear your WHWAI chat history or unenroll at any time. Deleting your own account removes its data. Deleting someone else\u2019s account waits 24 hours before it takes effect, and it can be cancelled during that time.'],
+    ['p', 'You can download your data, clear your WHWai chat history or unenroll at any time. Deleting your own account removes its data. Deleting someone else\u2019s account waits 24 hours before it takes effect, and it can be cancelled during that time.'],
     ['p', 'This summary is provided for the prototype. The final legal wording must be reviewed before release.']
   ]},
   terms: {title: 'Terms of Use', paras: [
@@ -1468,7 +1468,7 @@ function whwaiDataHtml(a){
   return `${back}${head}
     <h3 class="hsec">Your data</h3>
     <div class="hlist">
-      <div class="hrow"><div class="grow"><span class="name">Download my WHWAI data</span><span class="meta">A file with your chats and settings</span></div><button type="button" class="pbtn" data-act="download-whwai">Download</button></div>
+      <div class="hrow"><div class="grow"><span class="name">Download my WHWai data</span><span class="meta">A file with your chats and settings</span></div><button type="button" class="pbtn" data-act="download-whwai">Download</button></div>
       <div class="hrow"><div class="grow"><span class="name">Clear chat history</span><span class="meta">Deletes every chat. Your enrollment and settings stay.</span></div><button type="button" class="pbtn danger-fill" data-act="clear-chats">Clear chats</button></div>
     </div>
     <h3 class="hsec">Account</h3>
@@ -1628,7 +1628,7 @@ function accountRowsHtml(a, me, locked){
   rows.push(actionRow('Warn account', 'Shows a warning the next time they open their account', 'Send warning', 'warn', a.u, 'pbtn'));
   rows.push(actionRow('Account history', 'Sign-ins, changes and warnings', 'View history', 'history', a.u, 'pbtn'));
   if (isSHR(me)) rows.push(actionRow('Clear all sessions', 'Signs this account out everywhere', 'Clear sessions', 'clear-sessions', a.u, 'pbtn'));
-  if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll from WHWAI', 'unenroll-other', a.u, 'pbtn danger-fill'));
+  if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll from WHWai', 'unenroll-other', a.u, 'pbtn danger-fill'));
   if (a.pendingDel) {
     rows.push(actionRow('Deletion scheduled', `Takes effect ${fmtStamp(a.pendingDel.due)}`, 'Cancel deletion', 'cancel-del', a.u, 'pbtn'));
   } else {
@@ -1639,15 +1639,14 @@ function accountRowsHtml(a, me, locked){
   return rows.join('');
 }
 
-// The position row. Change position opens the position picker inside the same panel.
+// The position list: every position is listed here, with the current one selected. Change position applies the selection.
 function positionHtml(a, me, staff, locked){
-  const current = staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'Regular user, not in a position';
-  if (!S.mgr.posOpen || locked) {
-    return `<div class="arow"><div class="grow"><span class="name">Current position</span><span class="meta">${current}</span></div>${locked ? '' : `<div class="btn-col"><button type="button" class="pbtn" data-act="pos-open">${staff ? 'Change position' : 'Choose position'}</button></div>`}</div>`;
+  if (locked) {
+    return `<div class="ladder">${ladderHtml(a.pos, me, true)}</div>`;
   }
-  return `<div class="pos-edit"><span class="lab">Choose a position</span><div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
+  return `<div class="pos-edit"><div class="ladder">${ladderHtml(a.pos, me, false)}</div>
     <div class="dfoot"><div>${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}">Remove from position</button>` : ''}</div>
-      <div class="dact"><button type="button" class="pbtn" data-act="pos-close">Cancel</button><button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}">${staff ? 'Save position' : 'Make employee'}</button></div></div></div>`;
+      <div class="dact"><button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}">${staff ? 'Change position' : 'Make employee'}</button></div></div></div>`;
 }
 
 function rowHtml(a, me){
@@ -2260,7 +2259,7 @@ document.addEventListener('click', e => {
     if (target === 'manage') S.mgr.mode = null;
     return render({keep: same});
   }
-  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.view = 'detail'; S.mgr.open = true; S.mgr.posOpen = false; return render({fields:false}); }
+  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.view = 'detail'; S.mgr.open = true; return render({fields:false}); }
   if (el.dataset.seg) { S.mgr.type = el.dataset.seg; return render(); }
   if (el.dataset.rank) { S.mgr.rank = el.dataset.rank; return render(); }
 
@@ -2334,7 +2333,7 @@ document.addEventListener('click', e => {
       if (!me) return;
       return openCritical({
         logo: true,
-        title: 'Clear all WHWAI chats?',
+        title: 'Clear all WHWai chats?',
         body: 'This deletes every We Hate Windows AI chat. Your enrollment and settings stay.',
         fine: 'Enter your password to confirm.',
         ok: 'Clear chats', danger: true, needPw: true,
@@ -2542,7 +2541,7 @@ document.addEventListener('click', e => {
       const pos = sel.value;
       if (!canManage(me, target)) { toast('You cannot change this account'); return; }
       if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
-      if (target.pos === pos) { toast('No change'); return; }
+      if (target.pos === pos) { toast('Choose a different position first'); return; }
       return confirmOther({
         title: `Change ${target.name}'s position?`,
         body: `${target.name} moves from ${target.pos || 'no position'} to ${pos}.`,
@@ -2550,7 +2549,6 @@ document.addEventListener('click', e => {
         send: () => srv('whw_convert_account', {target: target.id, positionId: posId(pos)}),
         done: res => {
           target.pos = res.account.position ? res.account.position.name : null;
-          S.mgr.posOpen = false;
           log(target, `Position set to ${pos} by ${me.name}`);
           toast(`${target.name} is now ${target.pos}`);
           render({keep: true});
@@ -2568,17 +2566,12 @@ document.addEventListener('click', e => {
         send: () => srv('whw_convert_account', {target: target.id, positionId: null}),
         done: () => {
           target.pos = null;
-          S.mgr.posOpen = false;
           log(target, `Removed from position by ${me.name}`);
           toast(`${target.name} is no longer in a position`);
           render({keep: true});
         }
       });
     }
-    case 'pos-open':
-      S.mgr.posOpen = true; return render({fields: false});
-    case 'pos-close':
-      S.mgr.posOpen = false; return render({fields: false});
     case 'copy':
       return copyText(el, el.dataset.v);
     case 'notice-close':

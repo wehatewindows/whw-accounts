@@ -964,6 +964,7 @@ async function loadServices(){
     S.sw.offToday = S.offUntil > Date.now();
   }
   S.canManageServices = !!res.canManage;
+  S.whwaiSync = res.whwaiSync || null;
 }
 // Loads one account's details: enrolment and history. Managers and the account holder only.
 async function loadDetail(a){
@@ -1443,6 +1444,16 @@ function countdownText(){
   return `Turns back on in ${Math.floor(ms / 3600000)}h ${Math.floor(ms % 3600000 / 60000)}m`;
 }
 
+// Shows whether the last WHWai change has reached We Hate Windows AI yet, or why it has not.
+function syncRowHtml(){
+  const sync = S.whwaiSync;
+  if (!sync || !sync.pending) return '';
+  const text = sync.lastError
+    ? `Not received by We Hate Windows AI yet: ${esc(sync.lastError)}`
+    : 'Sending to We Hate Windows AI…';
+  const color = sync.lastError ? 'var(--danger)' : 'var(--mute)';
+  return `<div class="hrow"><span class="meta" style="color:${color}">${text}</span></div>`;
+}
 function sw(key, label, extra = ''){
   return `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${S.sw[key]}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
 }
@@ -1455,6 +1466,7 @@ function whwaiHtml(){
     <h3 class="hsec">Access</h3>
     <div class="hlist">
       <div class="hrow"><span class="name grow">Enabled</span>${sw('enabled', 'Enabled')}</div>
+      ${syncRowHtml()}
       <div class="hrow"><span class="name grow">Account creation</span>
         <div style="width:200px">${ddHtml('acct', ACCOUNT_CREATION, 'open')}</div></div>
       <div class="hrow"><span class="name grow">Early access</span>${sw('early', 'Early access')}</div>
@@ -2150,6 +2162,7 @@ document.addEventListener('click', e => {
       S.sw.enabled = want;
       el.setAttribute('aria-checked', String(want));
       toast(want ? 'We Hate Windows AI is on' : 'We Hate Windows AI is off');
+      loadServices().then(() => render({keep: true}));
     });
     return;
   }
@@ -2164,6 +2177,7 @@ document.addEventListener('click', e => {
       S.sw[key] = want;
       if (key === 'offToday') S.offUntil = want ? Date.parse(body.accountOffUntil) : 0;
       render({keep: true});
+      if (key === 'early') loadServices().then(() => render({keep: true}));
     });
     return;
   }

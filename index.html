@@ -171,6 +171,7 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .seg button,.rk button{border:0;background:transparent;border-radius:999px;padding:6px 12px;font:500 13px/1.2 var(--f);color:var(--ink);cursor:pointer}
 .seg button{flex:1}
 .seg button[aria-pressed="true"],.rk button[aria-pressed="true"]{background:var(--ink);color:var(--page)}
+.enroll-seg{width:200px}
 .rk{display:flex;gap:6px;flex-wrap:wrap}
 .rk button{border:1px solid var(--fborder);background:var(--field)}
 .rk button[aria-pressed="true"]{border-color:var(--ink)}
@@ -959,7 +960,7 @@ async function loadServices(){
   const row = res.services.find(x => x.service === 'whwai');
   if (row) {
     S.sw.enabled = row.enabled !== false;
-    S.sw.early = !!row.early_access;
+    S.sw.allowEnroll = row.early_access !== true;
     S.offUntil = row.account_off_until ? Date.parse(row.account_off_until) || 0 : 0;
     S.sw.offToday = S.offUntil > Date.now();
   }
@@ -1469,7 +1470,8 @@ function whwaiHtml(){
       ${syncRowHtml()}
       <div class="hrow"><span class="name grow">Account creation</span>
         <div style="width:200px">${ddHtml('acct', ACCOUNT_CREATION, 'open')}</div></div>
-      <div class="hrow"><span class="name grow">Early access</span>${sw('early', 'Early access')}</div>
+      <div class="hrow"><span class="name grow">Allow enrollments</span>
+        <div class="seg enroll-seg" role="group" aria-label="Allow enrollments"><button type="button" data-enroll="closed" aria-pressed="${!S.sw.allowEnroll}">Closed</button><button type="button" data-enroll="normal" aria-pressed="${!!S.sw.allowEnroll}">Normal</button></div></div>
     </div>
     <div class="hlist plain">
       <div class="hrow"><div class="grow"><span class="name">What's new</span><span class="meta">${esc(S.whatsNew)}</span></div><button type="button" class="lnk-btn" data-act="whats-new">Edit</button></div>
@@ -2151,7 +2153,7 @@ document.addEventListener('click', e => {
     return;
   }
 
-  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-sw],[data-doc]');
+  const el = e.target.closest('[data-go],[data-act],[data-as],[data-pick],[data-seg],[data-rank],[data-sw],[data-doc],[data-enroll]');
   if (!el || el.disabled) return;
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
@@ -2166,18 +2168,25 @@ document.addEventListener('click', e => {
     });
     return;
   }
-  if (el.dataset.sw === 'early' || el.dataset.sw === 'offToday') {
+  if (el.dataset.enroll) {
+    const want = el.dataset.enroll === 'normal';
+    if (want === !!S.sw.allowEnroll) return;
+    srv('whw_service_set', {service: 'whwai', allowEnrollments: want}).then(res => {
+      if (!res.ok) return toast(res.message || 'Could not save that setting.');
+      S.sw.allowEnroll = want;
+      render({keep: true});
+    });
+    return;
+  }
+  if (el.dataset.sw === 'offToday') {
     const key = el.dataset.sw;
     const want = !S.sw[key];
-    const body = key === 'early'
-      ? {service: 'whwai', earlyAccess: want}
-      : {service: 'whwai', accountOffUntil: want ? nextResetIso() : null};
+    const body = {service: 'whwai', accountOffUntil: want ? nextResetIso() : null};
     srv('whw_service_set', body).then(res => {
       if (!res.ok) return toast(res.message || 'Could not save that setting.');
       S.sw[key] = want;
-      if (key === 'offToday') S.offUntil = want ? Date.parse(body.accountOffUntil) : 0;
+      S.offUntil = want ? Date.parse(body.accountOffUntil) : 0;
       render({keep: true});
-      if (key === 'early') loadServices().then(() => render({keep: true}));
     });
     return;
   }

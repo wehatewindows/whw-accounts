@@ -437,6 +437,11 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .svc-card{align-items:flex-start;padding-top:20px}
 .svc-card .svc{margin-top:2px}
 
+/* Service settings save bar */
+.save-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:22px;padding:14px 16px;border-radius:14px;background:var(--panel);border:1px solid var(--border);opacity:.55;transition:opacity .2s}
+.save-bar.on{opacity:1}
+.save-bar .dact{display:flex;gap:8px;flex-wrap:wrap}
+
 /* Ranking tiles */
 .pos-group{margin-bottom:16px}
 .pos-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
@@ -703,7 +708,6 @@ const KEYS = [['view', 'View people list'], ['hire', 'Hire, convert and change p
 const NOTICE_TEXT = 'This temporary password is displayed only once and expires after 72 hours. The user must change their password upon first sign-in.';
 const DURATIONS = [{v:'0', l:'Until cleared'}, {v:'1', l:'1 hour'}, {v:'24', l:'24 hours'}, {v:'168', l:'7 days'}];
 const PRIS = [{v:'Normal', l:'Normal'}, {v:'High', l:'High'}];
-const ACCOUNT_CREATION = [{v:'open', l:'Open sign-up'}, {v:'invite', l:'Invite only'}, {v:'closed', l:'Closed'}];
 const DOCS = {
   privacy: {title: 'Privacy Policy', paras: [
     ['h', 'What we collect'],
@@ -1520,19 +1524,49 @@ function sw(key, label, extra = ''){
   return `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${S.sw[key]}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
 }
 
+// The value on screen: the pending draft if there is one, otherwise the saved value.
+function svcVal(key){
+  if (S.svcDraft && key in S.svcDraft) return S.svcDraft[key];
+  if (key === 'allowEnroll') return !!S.sw.allowEnroll;
+  return !!S.sw[key];
+}
+function svcDirty(){
+  return !!S.svcDraft && ['enabled', 'allowEnroll', 'offToday'].some(k => svcVal(k) !== (k === 'allowEnroll' ? !!S.sw.allowEnroll : !!S.sw[k]));
+}
+// Sends every changed setting. Stops at the first refusal and reports it.
+async function saveServices(){
+  if (!svcDirty()) return;
+  const was = {enabled: !!S.sw.enabled, allowEnroll: !!S.sw.allowEnroll, offToday: !!S.sw.offToday, offUntil: S.offUntil};
+  const want = {enabled: svcVal('enabled'), allowEnroll: svcVal('allowEnroll'), offToday: svcVal('offToday')};
+  const draft = S.svcDraft;
+  const until = want.offToday ? nextResetIso() : null;
+  const sends = [];
+  if (want.enabled !== was.enabled) sends.push({enabled: want.enabled});
+  if (want.allowEnroll !== was.allowEnroll) sends.push({allowEnrollments: want.allowEnroll});
+  if (want.offToday !== was.offToday) sends.push({accountOffUntil: until});
+  const apply = () => { S.sw.enabled = want.enabled; S.sw.allowEnroll = want.allowEnroll; S.sw.offToday = want.offToday; S.offUntil = want.offToday ? Date.parse(until) : 0; S.svcDraft = null; };
+  const undo = () => { S.sw.enabled = was.enabled; S.sw.allowEnroll = was.allowEnroll; S.sw.offToday = was.offToday; S.offUntil = was.offUntil; S.svcDraft = draft; };
+  await optimistic(apply, undo, async () => {
+    for (const body of sends) {
+      const res = await srv('whw_service_set', Object.assign({service: 'whwai'}, body));
+      if (!res.ok) return res;
+    }
+    return {ok: true};
+  }, () => { toast('Settings saved'); loadServices().then(() => render({keep: true})); });
+}
 function whwaiHtml(){
-  const clock = S.sw.offToday ? `<span class="clock-ic">${I.clock}</span>` : '';
+  const clock = svcVal('offToday') ? `<span class="clock-ic">${I.clock}</span>` : '';
   const cd = S.sw.offToday ? `<span class="meta">${countdownText()}</span>` : '';
+  const dirty = svcDirty();
+  const swD = (key, label, extra = '') => `<div class="switch-wrap">${extra}<button type="button" class="switch" role="switch" aria-checked="${svcVal(key)}" aria-label="${esc(label)}" data-sw="${key}"></button></div>`;
   return `<button type="button" class="back-pill" data-go="services">${I.back}Services</button>
     <div class="wh-head"><img src="${WHWAI}" alt=""><h2>We Hate Windows AI</h2></div>
     <h3 class="hsec">Access</h3>
     <div class="hlist">
-      <div class="hrow"><span class="name grow">Enabled</span>${sw('enabled', 'Enabled')}</div>
+      <div class="hrow"><span class="name grow">Enabled</span>${swD('enabled', 'Enabled')}</div>
       ${syncRowHtml()}
-      <div class="hrow"><span class="name grow">Account creation</span>
-        <div style="width:200px">${ddHtml('acct', ACCOUNT_CREATION, 'open')}</div></div>
-      <div class="hrow"><span class="name grow">Allow enrollments</span>
-        <div class="seg enroll-seg" role="group" aria-label="Allow enrollments"><button type="button" data-enroll="closed" aria-pressed="${!S.sw.allowEnroll}">Closed</button><button type="button" data-enroll="normal" aria-pressed="${!!S.sw.allowEnroll}">Normal</button></div></div>
+      <div class="hrow"><div class="grow"><span class="name">Allow enrollments</span><span class="meta">Closed stops new people enrolling. Existing enrollments are not affected.</span></div>
+        <div class="seg enroll-seg" role="group" aria-label="Allow enrollments"><button type="button" data-enroll="closed" aria-pressed="${!svcVal('allowEnroll')}">Closed</button><button type="button" data-enroll="normal" aria-pressed="${svcVal('allowEnroll')}">Normal</button></div></div>
     </div>
     <div class="hlist plain">
       <div class="hrow"><div class="grow"><span class="name">What's new</span><span class="meta">${esc(S.whatsNew)}</span></div><button type="button" class="lnk-btn" data-act="whats-new">Edit</button></div>
@@ -1541,8 +1575,12 @@ function whwaiHtml(){
     <div class="hlist">
       <div class="hrow">
         <div class="grow"><span class="name">Turn off the account requirement for today</span>${cd}</div>
-        ${sw('offToday', 'Turn off the account requirement for today', clock)}
+        ${swD('offToday', 'Turn off the account requirement for today', clock)}
       </div>
+    </div>
+    <div class="save-bar ${dirty ? 'on' : ''}" role="region" aria-label="Unsaved changes">
+      <span class="meta">${dirty ? 'You have unsaved changes.' : 'All changes are saved.'}</span>
+      <div class="dact"><button type="button" class="pbtn" data-act="svc-discard" ${dirty ? '' : 'disabled'}>Discard changes</button><button type="button" class="primary" data-act="svc-save" ${dirty ? '' : 'disabled'}>Save changes</button></div>
     </div>`;
 }
 
@@ -2228,28 +2266,16 @@ document.addEventListener('click', e => {
   if (!el || el.disabled) return;
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
-  if (el.dataset.sw === 'enabled') {
-    const was = S.sw.enabled, want = !was;
-    optimistic(() => { S.sw.enabled = want; }, () => { S.sw.enabled = was; },
-      () => srv('whw_service_set', {service: 'whwai', enabled: want}),
-      () => { toast(want ? 'We Hate Windows AI is on' : 'We Hate Windows AI is off'); loadServices().then(() => render({keep: true})); });
-    return;
+  // Service settings change a draft. Nothing is sent until Save changes.
+  if (el.dataset.sw === 'enabled' || el.dataset.sw === 'offToday') {
+    const key = el.dataset.sw;
+    S.svcDraft = Object.assign({}, S.svcDraft || {}, {[key]: !svcVal(key)});
+    return render({keep: true});
   }
   if (el.dataset.enroll) {
-    const was = !!S.sw.allowEnroll, want = el.dataset.enroll === 'normal';
-    if (want === was) return;
-    optimistic(() => { S.sw.allowEnroll = want; }, () => { S.sw.allowEnroll = was; },
-      () => srv('whw_service_set', {service: 'whwai', allowEnrollments: want}));
-    return;
-  }
-  if (el.dataset.sw === 'offToday') {
-    const key = el.dataset.sw;
-    const was = S.sw[key], was2 = S.offUntil, want = !was;
-    const until = want ? nextResetIso() : null;
-    optimistic(() => { S.sw[key] = want; S.offUntil = want ? Date.parse(until) : 0; },
-      () => { S.sw[key] = was; S.offUntil = was2; },
-      () => srv('whw_service_set', {service: 'whwai', accountOffUntil: until}));
-    return;
+    const want = el.dataset.enroll === 'normal';
+    S.svcDraft = Object.assign({}, S.svcDraft || {}, {allowEnroll: want});
+    return render({keep: true});
   }
   if (el.dataset.sw !== undefined) {
     S.sw[el.dataset.sw] = !S.sw[el.dataset.sw];
@@ -2352,6 +2378,10 @@ document.addEventListener('click', e => {
       if (!me) return;
       return toast('We Hate Windows AI data downloads return when We Hate Windows AI is back');
     }
+    case 'svc-save':
+      return saveServices();
+    case 'svc-discard':
+      S.svcDraft = null; return render({keep: true});
     case 'whats-new':
       return openModal({kind: 'whatsnew'});
     case 'save-whatsnew': {

@@ -442,6 +442,13 @@ body.leaving{opacity:0;transition:opacity .35s ease}
 .save-bar.on{opacity:1}
 .save-bar .dact{display:flex;gap:8px;flex-wrap:wrap}
 
+/* Account sessions and data export */
+.sess{display:flex;flex-direction:column;gap:6px}
+.sess-head{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.exp-list{display:grid;gap:8px;margin:6px 0 4px}
+.exp-row{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--border);border-radius:14px;cursor:pointer}
+.exp-row input{margin-top:3px;width:16px;height:16px;accent-color:var(--ink)}
+
 /* Ranking tiles */
 .pos-group{margin-bottom:16px}
 .pos-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-top:14px}
@@ -951,6 +958,8 @@ async function pullAll(){
   await loadTasks();
   await loadAnnounce();
   await loadServices();
+  const sr = await srv('whw_sessions_list', {});
+  if (sr.ok) S.sessions = sr.sessions;
 }
 // What the screens show, as one string, so a refresh only redraws when something actually changed.
 function liveKey(){
@@ -1351,6 +1360,18 @@ function editTaskHtml(id){
       <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="submit" class="primary">Save</button></div>
     </form>`;
 }
+// Chooses what the download includes. Chats and settings for We Hate Windows AI are kept by that service, so they are downloaded there.
+function exportHtml(){
+  return `<h2 id="mtitle">Download your data</h2>
+    <p>Choose what to include. Everything you can access can be downloaded.</p>
+    <div class="exp-list">
+      <label class="exp-row"><input type="checkbox" data-exp="account" checked><span class="grow"><span class="name">We Hate Windows One account</span><span class="meta">Your profile, position and enrollments</span></span></label>
+      <label class="exp-row"><input type="checkbox" data-exp="services" checked><span class="grow"><span class="name">Services</span><span class="meta">Which services you use</span></span></label>
+      <label class="exp-row"><input type="checkbox" data-exp="other" checked><span class="grow"><span class="name">Everything else you can access</span><span class="meta">Your tasks, turned-in work and warnings</span></span></label>
+    </div>
+    <p class="err-line" data-exp-err role="alert"></p>
+    <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="export-run">Download</button></div>`;
+}
 function turninHtml(id){
   const t = tasks.find(x => x.id === id);
   return `<h2 id="mtitle">Turn in work</h2>
@@ -1414,8 +1435,24 @@ function sidebar(me){
   return `<aside class="side">
     <div class="brand"><img class="badge" src="${BADGE}" alt=""><h1>One</h1></div>
     <nav class="nav">${nav}</nav>
-    <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span><button class="pill-out" type="button" data-act="signout">Sign out</button></div>
+    <div class="foot"><span class="who-av" style="--avbg:${esc(me.color)}">${esc(initialsOf(me))}</span><span class="who">${esc(me.u)}</span></div>
   </aside>`;
+}
+
+// Active sessions: when each was last used, and which one is this browser. Clearing them all needs your password.
+function sessionsHtml(){
+  const list = S.sessions;
+  const rows = !list ? '<p class="meta">Loading sessions…</p>'
+    : list.map(x => `<div class="arow"><div class="grow"><span class="name">${x.current ? 'This browser' : 'Another session'}</span><span class="meta">Last active ${fmtStamp(Date.parse(x.lastSeenAt))}</span></div></div>`).join('');
+  return `<section class="card sess">
+    <div class="sess-head"><div><h3 class="lab2">Active sessions</h3><p class="meta">${list ? `${list.length} active. Clearing them signs you out everywhere, including this browser.` : ''}</p></div>
+      <button type="button" class="pbtn danger-fill" data-act="clear-own-sessions">Clear all sessions</button></div>
+    ${rows}
+  </section>
+  <section class="card sess">
+    <div class="sess-head"><div><h3 class="lab2">Sign out</h3><p class="meta">Signs you out of this browser only.</p></div>
+      <button type="button" class="pbtn" data-act="signout">Sign out</button></div>
+  </section>`;
 }
 
 function accountHtml(a){
@@ -1433,6 +1470,7 @@ function accountHtml(a){
     </div>
     <button type="button" class="edit-pill" data-act="toggle-profile" aria-expanded="${S.profileOpen}">${I.pencil}Edit</button>
   </div>
+  ${sessionsHtml()}
   ${S.profileOpen ? `<section class="card photo${S.revealProfile ? ' reveal' : ''}">
     <div class="ed">
       <div>
@@ -2128,6 +2166,7 @@ function renderModal(){
     ident: () => identHtml(m),
     edittask: () => editTaskHtml(m.id),
     turnin: () => turninHtml(m.id),
+    export: () => exportHtml(),
     assignees: () => assigneesHtml(m),
     taskdetail: () => taskDetailHtml(m.id)
   }[m.kind]();
@@ -2307,6 +2346,24 @@ document.addEventListener('click', e => {
   const me = byU(S.me);
   const a = el.dataset.u ? byU(el.dataset.u) : null;
   switch (el.dataset.act) {
+    case 'clear-own-sessions':
+      if (!me) return;
+      return openCritical({
+        title: 'Clear all sessions?',
+        body: 'You will be signed out everywhere, including this browser.',
+        fine: 'Enter your password to confirm.',
+        ok: 'Clear all sessions', danger: true, needPw: true, icon: I.ban,
+        serverRun: async pw => {
+          const res = await srv('whw_revoke_sessions', {target: me.id, derived: await derivedFor(pw)});
+          return res.ok ? null : (res.message || 'Could not clear the sessions.');
+        },
+        after: () => {
+          saveSession(''); accounts = []; pendingChange = null;
+          S.me = null; S.screen = 'signin'; S.authVals = {}; S.profileOpen = false; S.modal = null; S.sessions = null;
+          S.auth = 'You were signed out everywhere.';
+          render({keep: false});
+        }
+      });
     case 'signout': {
       const tok = sessionToken;
       if (tok) api({action: 'whw_logout', sessionToken: tok}).catch(() => {});
@@ -2382,7 +2439,7 @@ document.addEventListener('click', e => {
       });
     case 'download': {
       if (!me) return;
-      return downloadAccountData();
+      return openModal({kind: 'export'});
     }
     case 'download-whwai': {
       if (!me) return;
@@ -2699,6 +2756,20 @@ document.addEventListener('click', e => {
       S.pickReturn = null;
       return openModal({kind: 'edittask', id: t.id});
     }
+    case 'export-run': {
+      const inc = {};
+      document.querySelectorAll('[data-exp]').forEach(i => { inc[i.dataset.exp] = i.checked; });
+      const err = document.querySelector('[data-exp-err]');
+      if (!Object.values(inc).some(Boolean)) { if (err) err.textContent = 'Choose at least one section.'; return; }
+      (async () => {
+        let res = null;
+        try { res = await authed({action: 'whw_export_my_data', include: inc}); } catch (e) { res = null; }
+        if (!res || !res.ok) { if (err) err.textContent = res && res.message ? res.message : 'We Hate Windows One could not be reached.'; return; }
+        downloadText(`${S.me}-whw-one-data.json`, JSON.stringify(res.export, null, 2));
+        closeModal(() => toast('Your data was downloaded'));
+      })();
+      return;
+    }
     case 'turnin':
       S.att.turnin = [];
       S.rte.turnin = '';
@@ -2988,15 +3059,6 @@ function enrollCardHtml(){
       <p class="fine">You can unenroll at any time from We Hate Windows One. Unenrolling deletes all We Hate Windows AI data for this account.</p>
       <div class="enroll-foot"><div class="links"><button type="button" class="link-btn" data-doc="privacy">Privacy Policy</button><button type="button" class="link-btn" data-doc="terms">Terms of Use</button></div><div class="modal-actions">${enrollActionsHtml()}</div></div>
     </div>`;
-}
-
-// Downloads the signed-in person's data as exported by the server.
-async function downloadAccountData(){
-  let res = null;
-  try { res = await authed({action: 'whw_export_my_data'}); } catch (e) { res = null; }
-  if (!res || !res.ok) return toast(res && res.message ? res.message : 'We Hate Windows One could not be reached.');
-  downloadText(`${S.me}-account-data.json`, JSON.stringify(res.export, null, 2));
-  toast('Your account data was downloaded');
 }
 
 async function handleEnroll(act){

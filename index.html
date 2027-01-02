@@ -1974,6 +1974,7 @@ function renderNow(opts = {}){
   app.className = (auth ? 'frame auth' : 'frame') + (enter ? ' enter' : '');
   app.innerHTML = html;
   S.annNew = null;
+  if (auth) focusAuthField(app, enter);
   if (!auth && S.screen === 'manage') renderMgr(me);
   if (snap) restore(snap, opts.fields !== false && !auth);
   if (!auth) placeInd(prevInd);
@@ -3051,6 +3052,27 @@ document.addEventListener('click', e => {
   b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
   b.innerHTML = show ? authEyeOff() : authEye();
 });
+// Puts the cursor in the right field on each auth screen: the first empty one when a screen opens, the password after a failed sign-in.
+function focusAuthField(root, opened){
+  const card = root.querySelector('.auth-card'); if (!card) return;
+  if (!opened) {
+    if (S.authFieldErr) { const p = card.querySelector('#sp'); if (p) { p.value = ''; p.focus({preventScroll: true}); } }
+    return;
+  }
+  const inputs = [...card.querySelectorAll('input.in')];
+  const first = inputs.find(i => !i.value) || inputs[0];
+  if (first) first.focus({preventScroll: true});
+}
+// Enter on an incomplete create form: the submit button is disabled, so the browser would do nothing. Move to the first field still needing work instead.
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.isComposing) return;
+  const f = e.target.form; if (!f || f.dataset.form !== 'create') return;
+  const c = createChecks(f); if (c.all) return;
+  e.preventDefault();
+  const firstBad = [['name', c.name], ['username', c.user], ['password', c.pw], ['confirm', c.match]].find(([, ok]) => !ok);
+  const el = firstBad && f.querySelector(`[name="${firstBad[0]}"]`);
+  if (el) el.focus();
+});
 document.addEventListener('input', e => {
   const f = e.target.form; if (!f || !f.dataset.form) return;
   if (f.dataset.form === 'create') applyCreateChecks(f);
@@ -3071,7 +3093,8 @@ function authHtml(){
       ${pwField('cp', 'Confirm new password', 'confirm', 'new-password')}
       ${err}
       <div class="row-end"><button class="submit-pill" type="submit"><span>Save password</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
-    </form></div>`;
+    </form>
+    <p class="foot-link"><button class="link" type="button" data-act="signout">Sign out instead</button></p></div>`;
   const fieldErr = S.authFieldErr ? `<p class="field-err" role="alert">${esc(S.authFieldErr)}</p>` : '';
   const credBad = S.authFieldErr ? 'invalid' : '';
   if (S.screen === 'create') {

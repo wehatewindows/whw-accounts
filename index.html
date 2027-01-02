@@ -79,6 +79,34 @@ select.in{-webkit-appearance:none;appearance:none;padding-right:44px;cursor:poin
 .row-end{display:flex;justify-content:flex-end;margin-top:6px}
 .submit-pill{width:auto;height:44px;border-radius:999px;border:0;background:var(--ink);color:var(--page);display:inline-flex;align-items:center;gap:16px;padding:0 5px 0 18px;font:600 14px/1 var(--f);cursor:pointer}
 .submit-pill .submit-arrow{width:32px;height:32px;border-radius:50%;background:var(--page);color:var(--ink);display:grid;place-items:center;font-size:16px;flex:none}
+.submit-pill .submit-arrow{box-sizing:border-box}
+.submit-pill{transition:padding .3s ease,gap .3s ease,opacity .2s ease}
+.submit-label{display:inline-block;max-width:160px;overflow:hidden;white-space:nowrap;transition:max-width .3s ease,opacity .2s ease}
+.submit-pill:hover:not(:disabled){opacity:.86}
+.submit-pill:disabled{opacity:.35;cursor:not-allowed}
+.submit-pill.loading{padding:0 6px;gap:0;cursor:progress}
+.submit-pill.loading:disabled{opacity:1}
+.submit-pill.loading .submit-label{max-width:0;opacity:0}
+.submit-pill.loading .submit-arrow{font-size:0;background:transparent;color:transparent;border:2.5px solid var(--page);border-right-color:transparent;animation:authspin .7s linear infinite}
+@keyframes authspin{to{transform:rotate(360deg)}}
+.in:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.in.invalid{border-color:var(--danger)}
+.in.invalid:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 16%,transparent)}
+.pw-wrap{position:relative}
+.pw-wrap .in{padding-right:52px}
+.pw-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border:0;border-radius:50%;background:none;color:var(--mute);display:grid;place-items:center;cursor:pointer;padding:0;transition:color .15s,background-color .15s}
+.pw-eye:hover{color:var(--ink);background:var(--panel)}
+.pw-eye:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
+.pw-eye svg{width:18px;height:18px}
+.field-err{margin:6px 0 0 18px;font-size:13px;line-height:1.4;color:var(--danger)}
+.field-err[hidden],.hint[hidden]{display:none}
+.hint{margin:6px 0 0 18px;font-size:13px;line-height:1.4;color:var(--mute);display:flex;align-items:center;gap:6px;transition:color .2s}
+.hint.ok{color:var(--ok)}
+.hint .tick{width:14px;height:14px;display:none;flex:none}
+.hint.ok .tick{display:inline-block}
+.link{transition:opacity .15s}
+.link:hover{opacity:.72;text-decoration:none}
+@media (prefers-reduced-motion:reduce){.submit-pill.loading .submit-arrow{animation-duration:2.4s}}
 
 /* Pills and checkboxes */
 .pill{font:600 12px/1 var(--f);border-radius:999px;padding:5px 10px;white-space:nowrap;background:var(--chip);color:var(--ink);display:inline-block}
@@ -2693,7 +2721,7 @@ document.addEventListener('submit', e => {
   }
   switch (f.dataset.form) {
     case 'signin': { signIn(val('username').toLowerCase(), String(fd.get('password') ?? '')); return; }
-    case 'create': { signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? ''), val('name')); return; }
+    case 'create': { if (!createChecks(f).all) return; signUp(val('username').toLowerCase(), String(fd.get('password') ?? ''), String(fd.get('confirm') ?? ''), val('name')); return; }
     case 'setpw': { changePassword(String(fd.get('password') ?? ''), String(fd.get('confirm') ?? '')); return; }
     case 'add-user': { createAccount(val, fd); return; }
     case 'ident-edit': {
@@ -2866,12 +2894,12 @@ async function handleEnroll(act){
 
 async function signIn(username, password){
   if (!username || !password) { S.auth = 'Enter your username and password.'; return render(); }
-  S.auth = 'Signing in...'; render();
+  S.authFieldErr = ''; setAuthBusy(true);
   try {
     const pre = await api({action: 'whw_prelogin', username});
     const derived = await deriveKey(password, pre.kdfSalt);
     const res = await api({action: 'whw_login', username, derived});
-    if (!res.ok) { S.auth = res.message || 'That username or password is not right.'; return render(); }
+    if (!res.ok) { S.authFieldErr = 'Incorrect username or password.'; return render(); }
     saveSession(res.sessionToken);
     accounts = [mapAccount(res.account)];
     S.me = accounts[0].u; S.auth = ''; S.authVals = {};
@@ -2889,7 +2917,7 @@ async function signUp(username, password, confirm, name){
   if (password.length < 10) { S.auth = 'Use at least 10 characters.'; return render(); }
   if (password !== confirm) { S.auth = 'Passwords do not match.'; return render(); }
   if (await breachCount(password) > 0) { S.auth = 'That password has appeared in a data breach. Choose another.'; return render(); }
-  S.auth = 'Creating your account...'; render();
+  setAuthBusy(true);
   try {
     const pre = await api({action: 'whw_prelogin', username});
     const derived = await deriveKey(password, pre.kdfSalt);
@@ -2967,33 +2995,81 @@ function showReturnError(message){
 }
 
 
+function authEye(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'; }
+function authEyeOff(){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3 3l18 18"/></svg>'; }
+function authTick(){ return '<svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'; }
+function pwField(id, label, name, autocomplete, o){
+  o = o || {};
+  return `<div class="field"><label class="lab-s" for="${id}">${label}</label><div class="pw-wrap"><input id="${id}" class="in${o.cls ? ' ' + o.cls : ''}" type="password" name="${name}"${o.placeholder ? ` placeholder="${o.placeholder}"` : ''} autocomplete="${autocomplete}"><button type="button" class="pw-eye" data-eye aria-label="Show password" aria-pressed="false">${authEye()}</button></div>${o.after || ''}</div>`;
+}
+function setAuthBusy(on){ const b = document.querySelector('#app .submit-pill'); if (!b) return; b.classList.toggle('loading', !!on); b.disabled = !!on; }
+function createChecks(form){
+  const v = sel => { const el = form.querySelector(sel); return el ? String(el.value || '') : ''; };
+  const user = v('[name="username"]').trim().toLowerCase(), pw = v('[name="password"]'), cf = v('[name="confirm"]'), name = v('[name="name"]').trim();
+  const c = { user: usernameOk(user), pw: pw.length >= 10, match: cf.length > 0 && cf === pw, showMismatch: cf.length > 0 && cf !== pw, name: name.length >= 2 };
+  c.all = c.user && c.pw && c.match && c.name;
+  return c;
+}
+function applyCreateChecks(form){
+  const c = createChecks(form);
+  const hint = (sel, on) => { const el = form.querySelector(sel); if (el) el.classList.toggle('ok', !!on); };
+  hint('[data-hint="user"]', c.user); hint('[data-hint="pw"]', c.pw);
+  const mm = form.querySelector('[data-hint="match"]'); if (mm) mm.hidden = !c.showMismatch;
+  const cw = form.querySelector('[name="confirm"]'); if (cw) cw.classList.toggle('invalid', c.showMismatch);
+  const btn = form.querySelector('.submit-pill'); if (btn && !btn.classList.contains('loading')) btn.disabled = !c.all;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-eye]'); if (!b) return;
+  e.preventDefault();
+  const input = b.parentElement && b.parentElement.querySelector('input'); if (!input) return;
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  b.setAttribute('aria-pressed', String(show));
+  b.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+  b.innerHTML = show ? authEyeOff() : authEye();
+});
+document.addEventListener('input', e => {
+  const f = e.target.form; if (!f || !f.dataset.form) return;
+  if (f.dataset.form === 'create') applyCreateChecks(f);
+  if (f.dataset.form === 'signin' && S.authFieldErr) {
+    S.authFieldErr = '';
+    f.querySelectorAll('.invalid').forEach(n => n.classList.remove('invalid'));
+    f.querySelectorAll('.field-err').forEach(n => n.remove());
+  }
+});
+
 function authHtml(){
   const err = S.auth ? `<p class="err" role="alert">${esc(S.auth)}</p>` : '';
   const head = `<div class="auth-top"><img class="badge" src="${BADGE}" alt=""><span>We Hate Windows One</span></div>`;
   const mid = `<div class="auth-mid"><div class="auth-title-row"><img class="auth-logo" src="${BADGE}" alt=""><h2 class="auth-title">Account</h2></div>${S.from ? '<p class="auth-sub">to continue to We Hate Windows AI</p>' : ''}</div>`;
   if (S.screen === 'setpw') return `${head}<div class="auth-card"><h2 class="ct2">Set a new password</h2>
     <form data-form="setpw" novalidate>
-      <div class="field"><label class="lab-s" for="np">New password</label><input id="np" class="in" type="password" name="password" autocomplete="new-password"></div>
-      <div class="field"><label class="lab-s" for="cp">Confirm new password</label><input id="cp" class="in" type="password" name="confirm" autocomplete="new-password"></div>
+      ${pwField('np', 'New password', 'password', 'new-password')}
+      ${pwField('cp', 'Confirm new password', 'confirm', 'new-password')}
       ${err}
       <div class="row-end"><button class="submit-pill" type="submit"><span>Save password</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form></div>`;
-  if (S.screen === 'create') return `${head}<div class="auth-card">${mid}
+  const fieldErr = S.authFieldErr ? `<p class="field-err" role="alert">${esc(S.authFieldErr)}</p>` : '';
+  const credBad = S.authFieldErr ? 'invalid' : '';
+  if (S.screen === 'create') {
+    const userOk = /^[a-z]{3,20}$/.test(String(S.authVals.username || '').trim().toLowerCase());
+    return `${head}<div class="auth-card">${mid}
     <form data-form="create" novalidate>
       <div class="field"><label class="lab-s" for="nn">Full name</label><input id="nn" class="in" name="name" value="${av('name')}" placeholder="Your full name" autocomplete="name"></div>
-      <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"></div>
-      <div class="field"><label class="lab-s" for="nw">Password</label><input id="nw" class="in" type="password" name="password" placeholder="At least 10 characters" autocomplete="new-password"></div>
-      <div class="field"><label class="lab-s" for="cw">Confirm password</label><input id="cw" class="in" type="password" name="confirm" autocomplete="new-password"></div>
+      <div class="field"><label class="lab-s" for="nu">Username</label><input id="nu" class="in" name="username" value="${av('username')}" placeholder="3 to 20 lowercase letters" autocomplete="username" autocapitalize="none"><p class="hint${userOk ? ' ok' : ''}" data-hint="user">3 to 20 lowercase letters${authTick()}</p></div>
+      ${pwField('nw', 'Password', 'password', 'new-password', {placeholder: 'At least 10 characters', after: `<p class="hint" data-hint="pw">At least 10 characters${authTick()}</p>`})}
+      ${pwField('cw', 'Confirm password', 'confirm', 'new-password', {after: '<p class="field-err" data-hint="match" hidden>Passwords do not match</p>'})}
       ${err}
-      <div class="row-end"><button class="submit-pill" type="submit"><span>Create account</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
+      <div class="row-end"><button class="submit-pill" type="submit" disabled><span class="submit-label">Create account</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form>
     <p class="foot-link"><button class="link" type="button" data-go="signin">Sign in</button></p></div>`;
+  }
   return `${head}<div class="auth-card">${mid}
     <form data-form="signin" novalidate>
-      <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
-      <div class="field"><label class="lab-s" for="sp">Password</label><input id="sp" class="in" type="password" name="password" autocomplete="current-password"></div>
+      <div class="field"><label class="lab-s" for="su">Username</label><input id="su" class="in${credBad ? ' ' + credBad : ''}" name="username" value="${av('username')}" autocomplete="username" autocapitalize="none"></div>
+      ${pwField('sp', 'Password', 'password', 'current-password', {cls: credBad, after: fieldErr})}
       ${err}
-      <div class="row-end"><button class="submit-pill" type="submit"><span>Sign in</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
+      <div class="row-end"><button class="submit-pill" type="submit"><span class="submit-label">Sign in</span><span class="submit-arrow" aria-hidden="true">→</span></button></div>
     </form>
     <p class="foot-link"><button class="link" type="button" data-go="create">Create account</button></p></div>`;
 }

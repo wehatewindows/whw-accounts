@@ -996,7 +996,8 @@ function mapTask(s){
     id: s.id, title: s.title, details: s.detailsHtml, attachments: s.attachments.map(mapAtt),
     to: s.assignees.map(x => x.username).filter(Boolean), from: by ? by.u : '',
     due: s.dueOn, pri: s.priority, done: !!(mine && mine.status === 'done'), doneAt: mine && mine.doneAt ? Date.parse(mine.doneAt) : null,
-    cleared: false, subs, myStatus: s.myStatus, canEdit: s.canEdit
+    cleared: false, subs, myStatus: s.myStatus, canEdit: s.canEdit,
+    doneBy: s.assignees.filter(x => x.status === 'done').map(x => x.username).filter(Boolean)
   };
 }
 async function loadTasks(){
@@ -1352,10 +1353,11 @@ function editTaskHtml(id){
 }
 function turninHtml(id){
   const t = tasks.find(x => x.id === id);
-  return `<h2 id="mtitle">Turn in</h2>
+  return `<h2 id="mtitle">Turn in work</h2>
     <p>${esc(t ? t.title : '')}</p>
     <div class="field"><span class="lab-s">Your work</span>${rteHtml('turnin', 'Describe what you finished')}</div>
     <div class="field"><span class="lab-s">Attachments</span>${attHtml('turnin')}</div>
+    <p class="meta">Both are optional. Turning in without either marks the task as done.</p>
     <p class="err-line" data-turn-err role="alert"></p>
     <div class="modal-actions"><button type="button" class="pbtn" data-act="modal-cancel">Cancel</button><button type="button" class="primary" data-act="submit-turnin" data-id="${id}">Turn in</button></div>`;
 }
@@ -1842,16 +1844,18 @@ function taskRow(t, mode, me){
   const meta = mode === 'to'
     ? `From ${esc(who(t.from))} · ${dueText(t)}`
     : `To ${t.to.map(u => esc(who(u))).join(', ')} · ${dueText(t)}`;
-  const subCount = Object.keys(t.subs || {}).length;
-  const turned = mode === 'to'
-    ? (t.subs && t.subs[me.u] ? '<span class="pill">Turned in</span>' : '')
-    : (subCount ? `<span class="pill">Turned in · ${subCount}</span>` : '');
-  const status = t.done ? '<span class="pill ok">Done</span>' : (t.pri === 'High' ? '<span class="pill ink">High</span>' : '');
-  return `<div class="row task-row ${t.done ? 'done' : ''}" data-task="${t.id}">
-    <button type="button" class="task-check ${t.done ? 'on' : ''}" data-act="${t.done ? 'reopen' : 'done'}" data-id="${t.id}" aria-label="${t.done ? 'Reopen task' : 'Mark task done'}">${I.check}</button>
+  const mineDone = t.doneBy.includes(me.u);
+  // Done is per person. On "To you" the check is your own assignment; on "By you" the count shows how many have finished.
+  const progress = mode === 'by' && t.to.length ? `<span class="pill">${t.doneBy.length} of ${t.to.length} done</span>` : '';
+  const status = mode === 'to' && mineDone ? '<span class="pill ok">Done</span>' : (t.pri === 'High' ? '<span class="pill ink">High</span>' : '');
+  const check = mode === 'to'
+    ? `<button type="button" class="task-check ${mineDone ? 'on' : ''}" data-act="${mineDone ? 'reopen' : 'done'}" data-id="${t.id}" aria-label="${mineDone ? 'Reopen task' : 'Mark as done'}">${I.check}</button>`
+    : '<span class="task-check-ph" aria-hidden="true"></span>';
+  return `<div class="row task-row ${mineDone ? 'done' : ''}" data-task="${t.id}">
+    ${check}
     <button type="button" class="task-open" data-act="open-task" data-id="${t.id}"><span class="grow"><span class="name">${esc(t.title)}</span><span class="meta">${meta}</span></span></button>
-    ${status}${turned}
-    ${t.done ? `<button type="button" class="minus-round" data-act="clear-task" data-id="${t.id}" aria-label="Clear from list">${I.minus}</button>` : ''}
+    ${status}${progress}
+    ${mineDone && mode === 'to' ? `<button type="button" class="minus-round" data-act="clear-task" data-id="${t.id}" aria-label="Clear from list">${I.minus}</button>` : ''}
   </div>`;
 }
 
@@ -1926,20 +1930,26 @@ function taskDetailHtml(id){
   const mine = t.to.includes(me.u);
   const mineFrom = t.from === me.u;
   const subs = Object.entries(t.subs || {});
+  const mineDone = t.doneBy.includes(me.u);
   const actions = [];
-  if (mine && !t.done) actions.push(`<button type="button" class="primary" data-act="turnin" data-id="${t.id}">Turn in</button>`);
-  if (mineFrom || isSHR(me)) {
-    actions.push(`<button type="button" class="pbtn" data-act="edit-task" data-id="${t.id}">Edit title</button>`);
-    actions.push(t.done
-      ? `<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`
-      : `<button type="button" class="primary" data-act="done" data-id="${t.id}">Mark done</button>`);
+  if (mine) {
+    if (mineDone) actions.push(`<button type="button" class="pbtn" data-act="reopen" data-id="${t.id}">Reopen</button>`);
+    else {
+      actions.push(`<button type="button" class="pbtn" data-act="turnin" data-id="${t.id}">Turn in work</button>`);
+      actions.push(`<button type="button" class="primary" data-act="done" data-id="${t.id}">Mark as done</button>`);
+    }
   }
+  if (mineFrom || isSHR(me)) actions.unshift(`<button type="button" class="pbtn" data-act="edit-task" data-id="${t.id}">Edit task</button>`);
+  const assigneeStatus = t.to.length
+    ? `<h3 class="lab2">Status</h3><div class="chips">${t.to.map(u => `<span class="chip-u">${t.doneBy.includes(u) ? '<span class="pill ok">Done</span>' : '<span class="pill">Not done</span>'}${esc(who(u))}</span>`).join('')}</div>`
+    : '';
   return `<h2 id="mtitle">${esc(t.title)}</h2>
     <p class="meta">From ${esc(who(t.from))} · ${dueText(t)} · ${esc(t.pri)}${t.done ? ' · Done' : ''}</p>
     <div class="doc-scroll doc-body">${t.details ? sanitize(t.details) : '<p class="meta">No details.</p>'}</div>
     ${attListHtml(t.attachments)}
     <h3 class="lab2">Assigned to</h3>
     <div class="chips">${t.to.map(u => `<span class="chip-u">${byU(u) ? avatar(byU(u), 'av-sm') : ''}${esc(who(u))}</span>`).join('')}</div>
+    ${assigneeStatus}
     ${subs.length ? `<h3 class="lab2">Turned in</h3>${subs.map(([u, s]) => `<div class="sub-item"><span class="name">${esc(who(u))}</span><span class="meta">${fmtStamp(s.at)}</span><div class="doc-body">${sanitize(s.html)}</div>${attListHtml(s.files)}</div>`).join('')}` : ''}
     <div class="modal-actions split"><button type="button" class="pbtn" data-act="modal-cancel">Close</button><div>${actions.join('')}</div></div>`;
 }
@@ -2630,8 +2640,10 @@ document.addEventListener('click', e => {
       const t = taskById(el.dataset.id);
       if (!t) return;
       const want = el.dataset.act === 'done';
-      const wasDone = t.done, wasAt = t.doneAt;
-      optimistic(() => { t.done = want; t.doneAt = want ? Date.now() : null; }, () => { t.done = wasDone; t.doneAt = wasAt; },
+      const wasDone = t.done, wasAt = t.doneAt, wasBy = t.doneBy.slice();
+      const me = byU(S.me);
+      optimistic(() => { t.done = want; t.doneAt = want ? Date.now() : null; t.doneBy = want ? [...new Set([...wasBy, me.u])] : wasBy.filter(u => u !== me.u); },
+        () => { t.done = wasDone; t.doneAt = wasAt; t.doneBy = wasBy; },
         () => srv('whw_task_set_done', {taskId: t.id, done: want}),
         () => afterChange(() => toast(want ? 'Marked done. It clears from the list in 3 days.' : 'Reopened')));
       return;
@@ -2697,8 +2709,11 @@ document.addEventListener('click', e => {
       const files = S.att.turnin.slice();
       if (!t || !me) return;
       if (!plain(html) && !files.length) {
-        const err = document.querySelector('[data-turn-err]'); if (err) err.textContent = 'Add a note or an attachment first.';
-        return;
+        // Nothing to hand in: this is the same as marking it done.
+        const wasDone = t.done, wasAt = t.doneAt, wasBy = t.doneBy.slice();
+        return optimistic(() => { t.done = true; t.doneAt = Date.now(); t.doneBy = [...new Set([...wasBy, me.u])]; }, () => { t.done = wasDone; t.doneAt = wasAt; t.doneBy = wasBy; },
+          () => srv('whw_task_set_done', {taskId: t.id, done: true}),
+          () => closeModal(() => { toast('Marked as done'); render({keep: true}); }));
       }
       srv('whw_task_turnin', {taskId: t.id, bodyHtml: html, attachments: files.map(toServerAtt)}).then(async res => {
         if (!res.ok) {

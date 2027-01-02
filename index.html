@@ -879,6 +879,23 @@ async function srv(action, body){
   try { return await authed({action, ...body}); }
   catch (e) { return {ok: false, message: 'We Hate Windows One could not be reached. Nothing was changed.'}; }
 }
+// Shows a change at once, sends it, and undoes it with the reason if the server refuses or cannot be reached.
+// While a change is in flight, live refresh waits so it cannot overwrite the change with older data.
+let pendingOps = 0;
+async function optimistic(apply, undo, run, onOk){
+  pendingOps++;
+  apply(); render({keep: true});
+  let res = null;
+  try { res = await run(); } catch (e) { res = null; }
+  pendingOps--;
+  if (!res || !res.ok) {
+    undo(); render({keep: true});
+    toast(res && res.message ? res.message : 'We Hate Windows One could not be reached. Nothing was changed.');
+    return false;
+  }
+  if (onOk) onOk(res);
+  return true;
+}
 const posId = name => String(name).toLowerCase().replace(/\s+/g, '-');
 // Temporary passwords are made in the browser from the secure random source, and are shown once.
 const tempPw = () => { const set = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; const b = new Uint32Array(14); crypto.getRandomValues(b); return Array.from(b, x => set[x % set.length]).join(''); };
@@ -900,18 +917,57 @@ async function loadPositions(){
 }
 // Loads the people this account may see, and the signed-in person's unacknowledged warnings.
 async function loadPeople(){
-  const me = byU(S.me);
-  if (!me || !sessionToken) return;
+  if (!byU(S.me) || !sessionToken) return;
+  await pullAll();
+  render({keep: true});
+  startLive();
+}
+// Fetches everything the screens show. Keeps what was loaded per person (history, enrolment) so a refresh never blanks it.
+async function pullAll(){
+  if (!byU(S.me) || !sessionToken) return;
   await loadPositions();
   const [list, mine] = await Promise.all([srv('whw_people_list', {}), srv('whw_my_warnings', {})]);
   const cur = byU(S.me);
   if (!cur) return;
   if (mine.ok) cur.warnings = mine.warnings.map(w => ({id: w.id, text: w.message, at: Date.parse(w.created_at)}));
-  if (list.ok) accounts = [cur, ...list.people.filter(p => p.username !== S.me).map(mapPerson)];
+  if (list.ok) {
+    const prev = new Map(accounts.map(a => [a.u, a]));
+    accounts = [cur, ...list.people.filter(p => p.username !== S.me).map(p => {
+      const o = mapPerson(p), old = prev.get(o.u);
+      if (old) { o.enrolled = old.enrolled; o.history = old.history; o.loaded = old.loaded; o.warnings = old.warnings; o.sessions = old.sessions; o.pendingDel = old.pendingDel; o.mustChange = old.mustChange; }
+      return o;
+    })];
+  }
   await loadTasks();
   await loadAnnounce();
   await loadServices();
-  render({keep: true});
+}
+// What the screens show, as one string, so a refresh only redraws when something actually changed.
+function liveKey(){
+  return JSON.stringify([
+    accounts.map(a => [a.u, a.name, a.pos, a.disabled, a.color, a.initials, a.warnings.length, a.enrolled]),
+    tasks.map(t => [t.id, t.title, t.done, t.due, t.pri, t.myStatus, t.to, t.from, Object.keys(t.subs).length, t.attachments.length]),
+    S.ann.live ? S.ann.live.id : null, S.sw, S.offUntil, S.whwaiSync, S.canManageServices
+  ]);
+}
+let liveTimer = null, liveBusy = false;
+function startLive(){
+  if (liveTimer) return;
+  liveTimer = setInterval(refreshLive, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshLive(); });
+  window.addEventListener('focus', refreshLive);
+}
+// Pulls fresh data without a page reload. Waits while a dialog is open, someone is typing, or a change is still being sent.
+async function refreshLive(){
+  if (!S.me || !sessionToken || document.hidden || S.modal || liveBusy || pendingOps > 0) return;
+  const el = document.activeElement;
+  if (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return;
+  liveBusy = true;
+  try {
+    const before = liveKey();
+    await pullAll();
+    if (liveKey() !== before && !S.modal && pendingOps === 0) render({keep: true});
+  } finally { liveBusy = false; }
 }
 // Maps a server attachment to the shape the screens use. Files are fetched with a short-lived link when opened.
 function mapAtt(a){
@@ -2159,36 +2215,26 @@ document.addEventListener('click', e => {
   if (el.dataset.act === 'enroll-now' || el.dataset.act === 'enroll-later') return handleEnroll(el.dataset.act);
   if (el.dataset.doc !== undefined) return openDoc(el.dataset.doc);
   if (el.dataset.sw === 'enabled') {
-    const want = !S.sw.enabled;
-    srv('whw_service_set', {service: 'whwai', enabled: want}).then(res => {
-      if (!res.ok) return toast(res.message || 'Could not change the service.');
-      S.sw.enabled = want;
-      el.setAttribute('aria-checked', String(want));
-      toast(want ? 'We Hate Windows AI is on' : 'We Hate Windows AI is off');
-      loadServices().then(() => render({keep: true}));
-    });
+    const was = S.sw.enabled, want = !was;
+    optimistic(() => { S.sw.enabled = want; }, () => { S.sw.enabled = was; },
+      () => srv('whw_service_set', {service: 'whwai', enabled: want}),
+      () => { toast(want ? 'We Hate Windows AI is on' : 'We Hate Windows AI is off'); loadServices().then(() => render({keep: true})); });
     return;
   }
   if (el.dataset.enroll) {
-    const want = el.dataset.enroll === 'normal';
-    if (want === !!S.sw.allowEnroll) return;
-    srv('whw_service_set', {service: 'whwai', allowEnrollments: want}).then(res => {
-      if (!res.ok) return toast(res.message || 'Could not save that setting.');
-      S.sw.allowEnroll = want;
-      render({keep: true});
-    });
+    const was = !!S.sw.allowEnroll, want = el.dataset.enroll === 'normal';
+    if (want === was) return;
+    optimistic(() => { S.sw.allowEnroll = want; }, () => { S.sw.allowEnroll = was; },
+      () => srv('whw_service_set', {service: 'whwai', allowEnrollments: want}));
     return;
   }
   if (el.dataset.sw === 'offToday') {
     const key = el.dataset.sw;
-    const want = !S.sw[key];
-    const body = {service: 'whwai', accountOffUntil: want ? nextResetIso() : null};
-    srv('whw_service_set', body).then(res => {
-      if (!res.ok) return toast(res.message || 'Could not save that setting.');
-      S.sw[key] = want;
-      S.offUntil = want ? Date.parse(body.accountOffUntil) : 0;
-      render({keep: true});
-    });
+    const was = S.sw[key], was2 = S.offUntil, want = !was;
+    const until = want ? nextResetIso() : null;
+    optimistic(() => { S.sw[key] = want; S.offUntil = want ? Date.parse(until) : 0; },
+      () => { S.sw[key] = was; S.offUntil = was2; },
+      () => srv('whw_service_set', {service: 'whwai', accountOffUntil: until}));
     return;
   }
   if (el.dataset.sw !== undefined) {
@@ -2362,14 +2408,13 @@ document.addEventListener('click', e => {
       return render({fields:true});
     case 'toggle-disabled': {
       if (!a || !isSHR(me) || !canManage(me, a)) return;
-      const want = !a.disabled;
-      srv('whw_set_disabled', {target: a.id, disabled: want}).then(res => {
-        if (!res.ok) return toast(res.message || 'Could not change this account.');
-        a.disabled = want;
-        log(a, want ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
-        toast(want ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
-        render({keep: true});
-      });
+      const was = !!a.disabled, want = !was;
+      optimistic(() => { a.disabled = want; }, () => { a.disabled = was; },
+        () => srv('whw_set_disabled', {target: a.id, disabled: want}),
+        () => {
+          log(a, want ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
+          toast(want ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
+        });
       return;
     }
     case 'history':
@@ -2532,11 +2577,10 @@ document.addEventListener('click', e => {
       const t = taskById(el.dataset.id);
       if (!t) return;
       const want = el.dataset.act === 'done';
-      srv('whw_task_set_done', {taskId: t.id, done: want}).then(res => {
-        if (!res.ok) return toast(res.message || 'Could not update the task.');
-        t.done = want; t.doneAt = want ? Date.now() : null;
-        afterChange(() => toast(want ? 'Marked done. It clears from the list in 3 days.' : 'Reopened'));
-      });
+      const wasDone = t.done, wasAt = t.doneAt;
+      optimistic(() => { t.done = want; t.doneAt = want ? Date.now() : null; }, () => { t.done = wasDone; t.doneAt = wasAt; },
+        () => srv('whw_task_set_done', {taskId: t.id, done: want}),
+        () => afterChange(() => toast(want ? 'Marked done. It clears from the list in 3 days.' : 'Reopened')));
       return;
     }
     case 'clear-task': {

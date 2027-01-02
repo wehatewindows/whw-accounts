@@ -1616,42 +1616,48 @@ function actionRow(name, meta, btn, act, u, cls){
   return `<div class="arow"><div class="grow"><span class="name">${esc(name)}</span><span class="meta">${esc(meta)}</span></div><div class="btn-col"><button type="button" class="${cls}" data-act="${act}" data-u="${esc(u)}">${esc(btn)}</button></div></div>`;
 }
 
-function expandHtml(a, me){
+// The account's actions, shown in the detail panel. Drastic changes go through a confirmation dialog, not a password.
+function accountRowsHtml(a, me, locked){
+  if (locked) return '<div class="arow"><div class="grow"><span class="meta">You can view this account but not change it.</span></div></div>';
   const rows = [];
-  rows.push(`<div class="arow"><div class="grow"><span class="name">Rank and position</span><span class="meta">${isStaff(a) ? `${esc(a.pos)} · ${rankOf(a)}` : 'Regular user, not staff'}</span></div></div>`);
-  if (!canManage(me, a)) {
-    rows.push(`<div class="arow"><div class="grow"><span class="meta">You can view this account but not change it.</span></div></div>`);
-    return `<div class="acc-more">${rows.join('')}</div>`;
-  }
   if (isSHR(me)) {
     rows.push(`<div class="arow"><div class="grow"><span class="name">Account enabled</span><span class="meta">Turn off to stop this person signing in</span></div><div class="switch-wrap"><button type="button" class="switch" role="switch" aria-checked="${!a.disabled}" aria-label="Account enabled" data-act="toggle-disabled" data-u="${esc(a.u)}"></button></div></div>`);
-    rows.push(actionRow('Reset password', 'Creates a temporary password, shown once', 'Reset', 'reset-pw', a.u, 'pbtn'));
-    rows.push(actionRow('Name and username', 'Set or correct the full name and username', 'Edit', 'edit-ident', a.u, 'pbtn'));
-    rows.push(actionRow('Warn account', 'Shows a warning the next time they open their account', 'Warn', 'warn', a.u, 'pbtn'));
-    rows.push(actionRow('Account history', 'Sign-ins, changes and warnings', 'View', 'history', a.u, 'pbtn'));
-    rows.push(actionRow('Clear all sessions', 'Signs this account out everywhere', 'Clear', 'clear-sessions', a.u, 'pbtn'));
+    rows.push(actionRow('Reset password', 'Creates a temporary password, shown once', 'Reset password', 'reset-pw', a.u, 'pbtn'));
+    rows.push(actionRow('Name and username', 'Correct the full name, username or initials', 'Edit details', 'edit-ident', a.u, 'pbtn'));
   }
-  if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll', 'unenroll-other', a.u, 'pbtn danger-fill'));
+  rows.push(actionRow('Warn account', 'Shows a warning the next time they open their account', 'Send warning', 'warn', a.u, 'pbtn'));
+  rows.push(actionRow('Account history', 'Sign-ins, changes and warnings', 'View history', 'history', a.u, 'pbtn'));
+  if (isSHR(me)) rows.push(actionRow('Clear all sessions', 'Signs this account out everywhere', 'Clear sessions', 'clear-sessions', a.u, 'pbtn'));
+  if (a.enrolled) rows.push(actionRow('We Hate Windows AI', 'Deletes their We Hate Windows AI data', 'Unenroll from WHWAI', 'unenroll-other', a.u, 'pbtn danger-fill'));
   if (a.pendingDel) {
     rows.push(actionRow('Deletion scheduled', `Takes effect ${fmtStamp(a.pendingDel.due)}`, 'Cancel deletion', 'cancel-del', a.u, 'pbtn'));
   } else {
     rows.push(isSHR(me)
-      ? actionRow('Delete account', 'Permanently removes this account', 'Delete', 'delete-other', a.u, 'pbtn danger-fill')
-      : actionRow('Delete account', 'Takes effect after 24 hours. You or an SHR can cancel it.', 'Delete', 'delete-other', a.u, 'pbtn danger-fill'));
+      ? actionRow('Delete account', 'Permanently removes this account', 'Delete account', 'delete-other', a.u, 'pbtn danger-fill')
+      : actionRow('Delete account', 'Takes effect after 24 hours. You or an SHR can cancel it.', 'Schedule deletion', 'delete-other', a.u, 'pbtn danger-fill'));
   }
-  return `<div class="acc-more">${rows.join('')}</div>`;
+  return rows.join('');
+}
+
+// The position row. Change position opens the position picker inside the same panel.
+function positionHtml(a, me, staff, locked){
+  const current = staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'Regular user, not in a position';
+  if (!S.mgr.posOpen || locked) {
+    return `<div class="arow"><div class="grow"><span class="name">Current position</span><span class="meta">${current}</span></div>${locked ? '' : `<div class="btn-col"><button type="button" class="pbtn" data-act="pos-open">${staff ? 'Change position' : 'Choose position'}</button></div>`}</div>`;
+  }
+  return `<div class="pos-edit"><span class="lab">Choose a position</span><div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
+    <div class="dfoot"><div>${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}">Remove from position</button>` : ''}</div>
+      <div class="dact"><button type="button" class="pbtn" data-act="pos-close">Cancel</button><button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}">${staff ? 'Save position' : 'Make employee'}</button></div></div></div>`;
 }
 
 function rowHtml(a, me){
-  const open = S.expanded === a.u;
   return `<div class="acc-row">
     <button type="button" class="acc ${S.mgr.sel === a.u ? 'on' : ''}" data-pick="${esc(a.u)}">
       ${avatar(a, 'av')}
       <span class="grow"><span class="name name-cut" style="display:block">${esc(a.name)}${a.disabled ? ' <span class="pill none">Disabled</span>' : ''}</span><span class="sub2">${esc(a.u)} · ${esc(a.pos || 'User')}</span></span>
       <span class="pill ${rankOf(a) ? '' : 'none'}">${rankOf(a) || 'User'}</span>
     </button>
-    <button type="button" class="acc-chev ${open ? 'open' : ''}" data-act="expand" data-u="${esc(a.u)}" aria-expanded="${open}" aria-label="Options for ${esc(a.name)}">${I.chevDown}</button>
-  </div>${open ? expandHtml(a, me) : ''}`;
+  </div>`;
 }
 
 function addFormHtml(me){
@@ -1697,17 +1703,10 @@ function renderMgr(me, listOnly){
   d.innerHTML = `
     <div class="dhead">${avatar(a, 'av-lg')}<div><h2 class="dname">${esc(a.name)}</h2>
       <p class="dsub">${esc(a.u)} · ${staff ? `${esc(a.pos)} · ${rankOf(a)}` : 'User'}${a.disabled ? ' · Disabled' : ''}</p></div></div>
-    <div>
-      <span class="lab">Position</span>
-      <div class="ladder">${ladderHtml(a.pos, me, locked)}</div>
-    </div>
-    <div class="dfoot">
-      ${staff ? `<button type="button" class="pbtn danger" data-act="remove" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>Remove from position</button>` : '<span></span>'}
-      <div class="dact">
-        ${staff ? '<button type="button" class="pbtn" data-act="mgr-cancel">Cancel</button>' : ''}
-        <button type="button" class="primary" data-act="set-pos" data-u="${esc(a.u)}" ${locked ? 'disabled' : ''}>${staff ? 'Save' : 'Make employee'}</button>
-      </div>
-    </div>`;
+    <h3 class="hsec">Position</h3>
+    ${positionHtml(a, me, staff, locked)}
+    <h3 class="hsec">Account</h3>
+    <div class="acc-more">${accountRowsHtml(a, me, locked)}</div>`;
 }
 
 /* Critical prompts: enroll-style card. Own data needs the password. Other accounts get a 24-hour delay. */
@@ -1749,6 +1748,18 @@ function applyAccount(acc){
 function openCritical(m){
   openModal(Object.assign({kind: 'critical'}, m));
 }
+// Confirms a drastic change to another account. No password: the dialog is the check. The change is shown only after the server accepts it.
+function confirmOther(m){
+  let res = null;
+  openCritical({
+    title: m.title, body: m.body, ok: m.ok, danger: !!m.danger, icon: m.icon,
+    serverRun: async () => {
+      res = await m.send();
+      return res && res.ok ? null : ((res && res.message) || 'We Hate Windows One could not be reached. Nothing was changed.');
+    },
+    after: () => m.done(res)
+  });
+}
 function deleteOtherPrompt(me, a){
   const shr = isSHR(me);
   let result = null;
@@ -1756,10 +1767,9 @@ function deleteOtherPrompt(me, a){
     title: shr ? `Delete ${a.name}'s account?` : `Schedule deletion for ${a.name}?`,
     body: shr ? 'This permanently removes the account and all of its data. This cannot be undone.'
       : 'The account is deleted in 24 hours unless it is cancelled. The account holder or any SHR can cancel it before then.',
-    fine: 'Enter your password to confirm.',
-    ok: shr ? 'Delete account' : 'Schedule deletion', danger: true, needPw: true, icon: I.trash,
-    serverRun: async pw => {
-      const res = await srv('whw_delete_request', {target: a.id, derived: await derivedFor(pw)});
+    ok: shr ? 'Delete account' : 'Schedule deletion', danger: true, icon: I.trash,
+    serverRun: async () => {
+      const res = await srv('whw_delete_request', {target: a.id});
       if (!res.ok) return res.message || 'Could not continue.';
       result = res;
       return null;
@@ -2250,7 +2260,7 @@ document.addEventListener('click', e => {
     if (target === 'manage') S.mgr.mode = null;
     return render({keep: same});
   }
-  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.view = 'detail'; S.mgr.open = true; return render({fields:false}); }
+  if (el.dataset.pick) { S.mgr.sel = el.dataset.pick; S.mgr.mode = null; S.mgr.view = 'detail'; S.mgr.open = true; S.mgr.posOpen = false; return render({fields:false}); }
   if (el.dataset.seg) { S.mgr.type = el.dataset.seg; return render(); }
   if (el.dataset.rank) { S.mgr.rank = el.dataset.rank; return render(); }
 
@@ -2408,14 +2418,19 @@ document.addEventListener('click', e => {
       return render({fields:true});
     case 'toggle-disabled': {
       if (!a || !isSHR(me) || !canManage(me, a)) return;
-      const was = !!a.disabled, want = !was;
-      optimistic(() => { a.disabled = want; }, () => { a.disabled = was; },
-        () => srv('whw_set_disabled', {target: a.id, disabled: want}),
-        () => {
+      const want = !a.disabled;
+      return confirmOther({
+        title: want ? `Turn off ${a.name}'s account?` : `Turn on ${a.name}'s account?`,
+        body: want ? `${a.name} will not be able to sign in until the account is turned on again.` : `${a.name} will be able to sign in again.`,
+        ok: want ? 'Turn off account' : 'Turn on account', danger: want, icon: I.ban,
+        send: () => srv('whw_set_disabled', {target: a.id, disabled: want}),
+        done: () => {
+          a.disabled = want;
           log(a, want ? `Account turned off by ${me.name}` : `Account turned on by ${me.name}`);
           toast(want ? `${a.name} can no longer sign in` : `${a.name} can sign in again`);
-        });
-      return;
+          render({keep: true});
+        }
+      });
     }
     case 'history':
       if (!a) return;
@@ -2427,16 +2442,14 @@ document.addEventListener('click', e => {
       return openCritical({
         title: `Reset ${a.name}'s password?`,
         body: 'A temporary password is created and shown once. The user must change it at their next sign-in.',
-        fine: 'Enter your password to confirm.',
-        ok: 'Reset password', needPw: true, icon: I.key,
-        serverRun: async pw => {
+        ok: 'Reset password', icon: I.key,
+        serverRun: async () => {
           const target = a;
-          const derived = await derivedFor(pw);
           const pre = await api({action: 'whw_prelogin', username: target.u});
           const tempPassword = tempPw();
           const tempSalt = randomSalt();
           const tempDerived = await deriveKey(tempPassword, pre.kdfSalt);
-          const res = await srv('whw_reset_password', {target: target.id, derived, tempDerived, tempSalt});
+          const res = await srv('whw_reset_password', {target: target.id, tempDerived, tempSalt});
           if (!res.ok) return res.message || 'Could not reset the password.';
           target.mustChange = true; target.sessions = 0;
           S.notice = {u: target.u, pw: tempPassword, kind: 'reset'}; S.mgr.sel = target.u;
@@ -2468,11 +2481,10 @@ document.addEventListener('click', e => {
       return openCritical({
         title: `Clear all sessions for ${a.name}?`,
         body: 'Everyone signed in to this account is signed out right away.',
-        fine: 'Enter your password to confirm.',
-        ok: 'Clear sessions', danger: true, needPw: true, icon: I.ban,
-        serverRun: async pw => {
+        ok: 'Clear sessions', danger: true, icon: I.ban,
+        serverRun: async () => {
           const target = a;
-          const res = await srv('whw_revoke_sessions', {target: target.id, derived: await derivedFor(pw)});
+          const res = await srv('whw_revoke_sessions', {target: target.id});
           if (!res.ok) return res.message || 'Could not clear the sessions.';
           if (target.u === S.me) { saveSession(''); accounts = []; pendingChange = null; S.me = null; S.screen = 'signin'; S.authVals = {}; }
           return null;
@@ -2490,10 +2502,9 @@ document.addEventListener('click', e => {
         logo: true,
         title: `Unenroll ${a.name} from We Hate Windows AI?`,
         body: 'This deletes all of their We Hate Windows AI data.',
-        fine: 'Enter your password to confirm.',
-        ok: 'Unenroll', danger: true, needPw: true,
-        serverRun: async pw => {
-          const res = await srv('whw_unenroll_account', {target: a.id, service: 'whwai', derived: await derivedFor(pw)});
+        ok: 'Unenroll', danger: true,
+        serverRun: async () => {
+          const res = await srv('whw_unenroll_account', {target: a.id, service: 'whwai'});
           if (!res.ok) return res.message || 'Could not unenroll.';
           a.enrolled = false;
           return null;
@@ -2532,28 +2543,42 @@ document.addEventListener('click', e => {
       if (!canManage(me, target)) { toast('You cannot change this account'); return; }
       if (!canSetPos(me, posOf(pos))) { toast('You cannot give that position'); return; }
       if (target.pos === pos) { toast('No change'); return; }
-      srv('whw_convert_account', {target: target.id, positionId: posId(pos)}).then(res => {
-        if (!res.ok) return toast(res.message || 'Could not change the position.');
-        target.pos = res.account.position ? res.account.position.name : null;
-        log(target, `Position set to ${pos} by ${me.name}`);
-        toast(`${target.name} is now ${target.pos}`);
-        render({keep: true});
+      return confirmOther({
+        title: `Change ${target.name}'s position?`,
+        body: `${target.name} moves from ${target.pos || 'no position'} to ${pos}.`,
+        ok: 'Change position', icon: I.warn,
+        send: () => srv('whw_convert_account', {target: target.id, positionId: posId(pos)}),
+        done: res => {
+          target.pos = res.account.position ? res.account.position.name : null;
+          S.mgr.posOpen = false;
+          log(target, `Position set to ${pos} by ${me.name}`);
+          toast(`${target.name} is now ${target.pos}`);
+          render({keep: true});
+        }
       });
-      return;
     }
     case 'remove': {
       const target = byU(el.dataset.u);
       if (!target) return;
       if (!canManage(me, target)) { toast('You cannot change this account'); return; }
-      srv('whw_convert_account', {target: target.id, positionId: null}).then(res => {
-        if (!res.ok) return toast(res.message || 'Could not change the position.');
-        target.pos = null;
-        log(target, `Removed from position by ${me.name}`);
-        toast(`${target.name} is no longer in a position`);
-        render({keep: true});
+      return confirmOther({
+        title: `Remove ${target.name} from ${target.pos}?`,
+        body: 'They keep their account but lose this position and its powers.',
+        ok: 'Remove from position', danger: true, icon: I.warn,
+        send: () => srv('whw_convert_account', {target: target.id, positionId: null}),
+        done: () => {
+          target.pos = null;
+          S.mgr.posOpen = false;
+          log(target, `Removed from position by ${me.name}`);
+          toast(`${target.name} is no longer in a position`);
+          render({keep: true});
+        }
       });
-      return;
     }
+    case 'pos-open':
+      S.mgr.posOpen = true; return render({fields: false});
+    case 'pos-close':
+      S.mgr.posOpen = false; return render({fields: false});
     case 'copy':
       return copyText(el, el.dataset.v);
     case 'notice-close':
